@@ -121,6 +121,16 @@ describe('index.ts app wiring', () => {
     expect(typeof res.body.timestamp).toBe('string');
   });
 
+  it('answers unknown routes with a JSON 404', async () => {
+    const app = await loadApp();
+
+    const res = await request(app).get('/does-not-exist');
+
+    expect(res.status).toBe(404);
+    expect(res.headers['content-type']).toContain('application/json');
+    expect(res.body).toEqual({ error: 'Not found' });
+  });
+
   // ── CORS ────────────────────────────────────────────────────────────────────
 
   it('allows the origin configured in CORS_ORIGIN', async () => {

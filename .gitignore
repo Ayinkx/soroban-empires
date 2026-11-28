@@ -59,3 +59,9 @@ Thumbs.db
 backups/
 *.dump
 *.dump.partial
+
+# Test coverage output
+coverage/
+frontend/coverage/
+
+.tmp-issues/
