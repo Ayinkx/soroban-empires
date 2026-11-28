@@ -3,6 +3,7 @@
 > A fully on-chain strategy game built on the Stellar network. Conquer star systems, mine resources, build fleets, and battle other players — all on-chain, all verifiable, all yours.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![CI](https://github.com/Ayinkx/soroban-empires/actions/workflows/ci.yml/badge.svg)](https://github.com/Ayinkx/soroban-empires/actions/workflows/ci.yml)
 [![Built on Stellar](https://img.shields.io/badge/Built%20on-Stellar-7B2D8B)](https://stellar.org)
 [![Soroban](https://img.shields.io/badge/Smart%20Contracts-Soroban-blue)](https://soroban.stellar.org)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
@@ -148,13 +149,14 @@ All battle outcomes are emitted as contract events, indexed by the backend, and 
 
 | Layer           | Technology                              |
 | --------------- | --------------------------------------- |
-| Smart Contracts | Rust · Soroban SDK v25                  |
-| TypeScript SDK  | TypeScript · `@stellar/stellar-sdk` v13 |
-| Frontend        | React 18 · Vite · TypeScript            |
+| Smart Contracts | Rust · Soroban SDK v22                  |
+| TypeScript SDK  | TypeScript · `@stellar/stellar-sdk` v17 |
+| Frontend        | React 18 · Vite 6 · TypeScript          |
 | Wallet          | Freighter (browser extension)           |
 | Backend         | Node.js · Express · TypeScript          |
 | Database        | PostgreSQL                              |
 | Indexer         | Soroban event streaming                 |
+| Testing         | Vitest · Playwright · axe-core          |
 | Infra           | Docker · Docker Compose                 |
 | CI              | GitHub Actions                          |
 
@@ -199,7 +201,12 @@ soroban-empires/
 - [Docker & Docker Compose](https://docs.docker.com/get-docker/)
 - [Freighter wallet](https://freighter.app/) (browser extension)
 
-### 1. Fork the repository
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Ayinkx/soroban-empires.git
+cd soroban-empires
+```
 
 ### 2. Install dependencies
 
@@ -252,6 +259,36 @@ Open [http://localhost:5173](http://localhost:5173), connect Freighter, and star
 
 ---
 
+## Running the checks
+
+CI runs the same commands on every push and pull request:
+
+```bash
+# Formatting and lint (repo root)
+pnpm exec prettier --check .
+pnpm lint
+
+# SDK, backend and frontend unit tests + type checks
+(cd sdk && pnpm test && pnpm exec tsc --noEmit && pnpm run build)
+(cd backend && pnpm test && pnpm exec tsc --noEmit)
+(cd frontend && pnpm run build && pnpm test && pnpm exec tsc --noEmit)
+
+# Contracts
+cargo fmt --all -- --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+cargo build --target wasm32-unknown-unknown --release
+cargo audit
+
+# Browser tests (Chromium must be installed)
+(cd frontend && pnpm exec playwright install chromium)
+(cd frontend && pnpm test:e2e)
+```
+
+The backend's full-stack integration test needs Postgres: set `INTEGRATION_DATABASE_URL`, or have Docker available so it can start the compose service itself.
+
+---
+
 ## Contributing
 
 Soroban Empires is actively looking for contributors. Whether you write Rust, TypeScript, or just want to improve documentation — there's a place for you here.
@@ -295,15 +332,15 @@ New to the project? Start here:
 - [x] Project architecture & design
 - [x] `galaxy-map` contract — core world state (types, storage, `claim_system`)
 - [x] `resources` contract — resource token issuance (mint, burn, balance)
-- [ ] `fleet` contract — unit management
-- [ ] `battle` contract — combat resolution
+- [x] `fleet` contract — unit management
+- [x] `battle` contract — combat resolution
 - [x] TypeScript SDK — `SorobanEmpiresClient` RPC setup
-- [ ] SDK — galaxy, fleet, battle, resources modules
-- [ ] Backend indexer — Soroban event listener
-- [ ] Backend REST API — full implementation (galaxy, player, fleet, battle)
-- [ ] Frontend — galaxy map renderer
-- [ ] Frontend — fleet builder UI
-- [ ] Frontend — battle log & wallet integration
+- [x] SDK — galaxy, fleet, battle, resources modules
+- [x] Backend indexer — Soroban event listener
+- [x] Backend REST API — full implementation (galaxy, player, fleet, battle)
+- [x] Frontend — galaxy map renderer
+- [x] Frontend — fleet builder UI
+- [x] Frontend — battle log & wallet integration
 - [x] Testnet deployment — live, see [Live on Testnet](#-live-on-testnet) above
 - [ ] Mainnet launch — see [Mainnet Migration Plan](docs/mainnet-migration-plan.md)
 
