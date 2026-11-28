@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@starbound-realms/sdk": "workspace:*",
-    "@stellar/freighter-api": "^2.0.0",
+    "@stellar/freighter-api": "^6.0.1",
     "@stellar/stellar-sdk": "17.2.1",
     "i18next": "^27.2.2",
     "react": "^18.2.0",
