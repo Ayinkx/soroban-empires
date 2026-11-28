@@ -1,0 +1,6 @@
+[advisories]
+# crypto-bigint 0.5.5 (RUSTSEC-2026-0387) only reaches the dependency tree
+# through soroban-env-host, which soroban-sdk pulls in for tests. The deployed
+# wasm does not contain it, and soroban-sdk 22 pins k256 0.13 / elliptic-curve
+# 0.13, which cannot use a patched crypto-bigint.
+ignore = ['RUSTSEC-2026-0387']

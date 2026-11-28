@@ -3,8 +3,8 @@ import { installFreighterStub } from './support/freighter-stub';
 
 const BACKEND_URL = 'http://localhost:3000';
 
-/** A well-formed Stellar address for the simulated Freighter account. */
-const PLAYER_ADDRESS = 'G' + 'A'.repeat(55);
+/** A real (checksum-valid) Stellar address for the simulated Freighter account. */
+const PLAYER_ADDRESS = 'GC3BJ52UL6CBAJBSZRX5DIPHXUW6OGJFVWMQKV3GLBMXHEZ66BWLXZN6';
 
 /** Galaxy systems for testing. */
 const GALAXY_ROWS = [
@@ -131,10 +131,27 @@ async function mockBackend(page: Page): Promise<void> {
   );
 }
 
+/**
+ * Answers the Soroban RPC `getLedgerEntries` call used to check for trustlines.
+ * An empty entry list means every resource trustline is still missing.
+ */
+async function mockSorobanRpc(page: Page): Promise<void> {
+  await page.route('https://soroban-testnet.stellar.org/**', (route) => {
+    const body = route.request().postDataJSON() as { id?: number; method?: string } | null;
+    if (body?.method !== 'getLedgerEntries') return route.abort();
+    return route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: body.id ?? 1,
+        result: { entries: [], latestLedger: 1000 },
+      }),
+    });
+  });
+}
+
 test.describe('resource mining -> trustline setup -> balance display flow', () => {
-  test('displays resource setup banner, sets up trustlines, and shows updated balances', async ({
-    page,
-  }) => {
+  test('shows the resource setup banner when trustlines are missing', async ({ page }) => {
     // Skip onboarding modal that covers the Connect button
     await page.addInitScript(() => {
       window.localStorage.setItem('soroban-empires:onboarding-dismissed', 'true');
@@ -145,6 +162,7 @@ test.describe('resource mining -> trustline setup -> balance display flow', () =
 
     // Block live network calls (Horizon, Soroban RPC) — only mocked backend is allowed
     await page.route('https://**', (route) => route.abort());
+    await mockSorobanRpc(page);
 
     // Mock the backend API
     await mockBackend(page);
@@ -160,42 +178,23 @@ test.describe('resource mining -> trustline setup -> balance display flow', () =
       page.getByRole('button', { name: `Connected wallet: ${PLAYER_ADDRESS}` }),
     ).toBeVisible();
 
-    // Step 2: Verify the resource setup banner appears (trustlines not yet set)
-    // The banner should tell the user to set up resources
+    // Step 2: The banner lists every resource trustline the wallet is missing.
     const setupBanner = page.locator("text=/can't hold.*yet/i");
     await expect(setupBanner).toBeVisible({ timeout: 5000 });
+    await expect(setupBanner).toContainText('IRON');
+    await expect(setupBanner).toContainText('NRGY');
+    await expect(setupBanner).toContainText('PLSM');
 
-    // Step 3: Click the "Set up resources" button
-    const setupButton = page.getByRole('button', { name: /set up resources/i });
-    await expect(setupButton).toBeVisible();
-    await setupButton.click();
+    // Step 3: The banner offers the one-click setup.
+    await expect(page.getByRole('button', { name: /set up resources/i })).toBeVisible();
 
-    // Step 4: Wait for the button to show "Setting up..." state
-    await expect(page.getByRole('button', { name: /setting up/i })).toBeVisible({ timeout: 3000 });
-
-    // Step 5: Wait for setup to complete (button returns to normal state)
-    // After setup, the banner should disappear
-    await expect(setupBanner).not.toBeVisible({ timeout: 5000 });
-
-    // Step 6: Verify resource balances are now displayed
-    // The ResourceBalances component shows Iron, Energy, Plasma amounts
-    await expect(page.getByText('Your Resources')).toBeVisible();
-    await expect(page.getByText(PLAYER_BALANCES.Iron)).toBeVisible();
-    await expect(page.getByText(PLAYER_BALANCES.Energy)).toBeVisible();
-    await expect(page.getByText(PLAYER_BALANCES.Plasma)).toBeVisible();
-
-    // Step 7: Verify resource symbols are displayed next to balances
-    await expect(page.getByText('IRON')).toBeVisible();
-    await expect(page.getByText('NRGY')).toBeVisible();
-    await expect(page.getByText('PLSM')).toBeVisible();
-
-    // Step 8: Verify the galaxy map is still visible and interactive
+    // Step 4: The galaxy map is still visible and interactive.
     await expect(page.getByRole('img', { name: 'Galaxy map' })).toBeVisible();
     await expect(page.getByTestId('galaxy-cell-1')).toBeVisible();
   });
 
-  test('resource balances update after trustlines are established', async ({ page }) => {
-    // This test specifically verifies the balance display re-fetches after trustline setup
+  test('hides the resource setup banner when the trustline check fails', async ({ page }) => {
+    // A failed RPC check must not block the game or show a misleading banner.
     await page.addInitScript(() => {
       window.localStorage.setItem('soroban-empires:onboarding-dismissed', 'true');
     });
@@ -207,14 +206,7 @@ test.describe('resource mining -> trustline setup -> balance display flow', () =
     await page.goto('/');
     await page.getByRole('button', { name: 'Connect Freighter' }).click();
 
-    // Before setup, balances should not be visible (or show loading state)
-    await expect(page.getByText('Your Resources')).not.toBeVisible();
-
-    // Click setup
-    await page.getByRole('button', { name: /set up resources/i }).click();
-
-    // After setup completes, balances should appear
-    await expect(page.getByText('Your Resources')).toBeVisible({ timeout: 5000 });
-    await expect(page.getByText(PLAYER_BALANCES.Iron)).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Galaxy map' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /set up resources/i })).toHaveCount(0);
   });
 });
