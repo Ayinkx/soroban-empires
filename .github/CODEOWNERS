@@ -1,0 +1,21 @@
+# CODEOWNERS file for starbound-realms (#112)
+# PRs touching each area automatically request the right reviewer.
+
+# Contracts
+/contracts/ @Ayinkx
+
+# Frontend
+/frontend/ @Ayinkx
+
+# Backend
+/backend/ @Ayinkx
+
+# SDK
+/sdk/ @Ayinkx
+
+# CI/CD
+/.github/ @Ayinkx
+
+# Documentation
+/docs/ @Ayinkx
+*.md @Ayinkx
