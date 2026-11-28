@@ -356,4 +356,5 @@ New to the project? Start here:
 
 Built on [Stellar](https://stellar.org) and [Soroban](https://soroban.stellar.org).  
 Wallet integration via [Freighter](https://freighter.app).  
+This project started from [Starbound Realms](https://github.com/OlaGreat/starbound-realms) by OlaGreat, used under the MIT License.  
 Inspired by the vision of a truly on-chain game economy where players own everything.
