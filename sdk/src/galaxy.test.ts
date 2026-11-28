@@ -7,7 +7,10 @@ const PLAYER = Keypair.random().publicKey();
 const GALAXY_MAP = StrKey.encodeContract(Buffer.alloc(32, 6));
 
 function makeClient(overrides: Record<string, ReturnType<typeof vi.fn>>): SorobanEmpiresClient {
-  return { contractIds: { galaxyMap: GALAXY_MAP }, ...overrides } as unknown as SorobanEmpiresClient;
+  return {
+    contractIds: { galaxyMap: GALAXY_MAP },
+    ...overrides,
+  } as unknown as SorobanEmpiresClient;
 }
 
 describe('getGridSize', () => {
@@ -30,12 +33,14 @@ describe('getPlayerSystems', () => {
     const systems = await galaxy.getPlayerSystems(PLAYER);
 
     expect(systems).toEqual([2, 5, 9]);
-    expect(simulateReadCall).toHaveBeenCalledWith(GALAXY_MAP, 'get_player_systems', [expect.anything()]);
+    expect(simulateReadCall).toHaveBeenCalledWith(GALAXY_MAP, 'get_player_systems', [
+      expect.anything(),
+    ]);
   });
 });
 
 describe('getSystem', () => {
-  it('maps the contract\'s snake_case StarSystem fields to the SDK\'s camelCase shape', async () => {
+  it("maps the contract's snake_case StarSystem fields to the SDK's camelCase shape", async () => {
     // Shape exactly as scValToNative would decode the real Rust struct —
     // field names are the struct's own, not a JS naming convention.
     const simulateReadCall = vi.fn().mockResolvedValue({
@@ -63,7 +68,7 @@ describe('getSystem', () => {
     });
   });
 
-  it('maps an unclaimed system\'s null owner to null', async () => {
+  it("maps an unclaimed system's null owner to null", async () => {
     const simulateReadCall = vi.fn().mockResolvedValue({
       owner: null,
       coord_x: 0,

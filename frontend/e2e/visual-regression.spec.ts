@@ -64,7 +64,7 @@ async function mockBackend(page: Page): Promise<void> {
       headers: cors,
       contentType: 'application/json',
       body: JSON.stringify({ error: 'not mocked in this test' }),
-    })
+    }),
   );
 
   await page.route(`${BACKEND_URL}/galaxy`, (route) =>
@@ -72,7 +72,7 @@ async function mockBackend(page: Page): Promise<void> {
       headers: cors,
       contentType: 'application/json',
       body: JSON.stringify({ systems: GALAXY_ROWS, pagination: null }),
-    })
+    }),
   );
 }
 
@@ -82,7 +82,7 @@ async function connectWallet(page: Page): Promise<void> {
   await page.goto('/');
   await page.getByRole('button', { name: 'Connect Freighter' }).click();
   await expect(
-    page.getByRole('button', { name: `Connected wallet: ${PLAYER_ADDRESS}` })
+    page.getByRole('button', { name: `Connected wallet: ${PLAYER_ADDRESS}` }),
   ).toBeVisible();
 }
 
@@ -92,7 +92,7 @@ async function useTheme(page: Page, theme: Theme): Promise<void> {
     ({ key, value }) => {
       window.localStorage.setItem(key, JSON.stringify({ theme: value }));
     },
-    { key: PREFERENCES_STORAGE_KEY, value: theme }
+    { key: PREFERENCES_STORAGE_KEY, value: theme },
   );
 }
 

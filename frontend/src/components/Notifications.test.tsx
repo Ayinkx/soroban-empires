@@ -5,7 +5,13 @@ import { NotificationProvider, useNotification, BackendNotificationsBridge } fro
 
 // Mock useNotificationsData so component tests don't need a real backend
 vi.mock('../hooks/useNotifications', () => ({
-  useNotificationsData: vi.fn(() => ({ notifications: [], unreadCount: 0, isLoading: false, error: null, refetch: vi.fn() })),
+  useNotificationsData: vi.fn(() => ({
+    notifications: [],
+    unreadCount: 0,
+    isLoading: false,
+    error: null,
+    refetch: vi.fn(),
+  })),
   NOTIFICATIONS_POLL_INTERVAL_MS: 15000,
 }));
 
@@ -69,7 +75,7 @@ describe('Notifications', () => {
       <>
         <Emitter initial="claim failed" />
         <Emitter initial="build failed" />
-      </>
+      </>,
     );
 
     const alerts = screen.getAllByRole('alert');
@@ -112,7 +118,15 @@ describe('BackendNotificationsBridge', () => {
   it('shows a toast for each unread backend notification', async () => {
     vi.mocked(useNotificationsData).mockReturnValue({
       notifications: [
-        { id: 1, player: 'G' + 'A'.repeat(55), type: 'battle_lost', message: 'You lost at system 5.', payload: null, read: false, createdAt: 1000 },
+        {
+          id: 1,
+          player: 'G' + 'A'.repeat(55),
+          type: 'battle_lost',
+          message: 'You lost at system 5.',
+          payload: null,
+          read: false,
+          createdAt: 1000,
+        },
       ],
       unreadCount: 1,
       isLoading: false,
@@ -122,17 +136,30 @@ describe('BackendNotificationsBridge', () => {
 
     render(
       <NotificationProvider>
-        <BackendNotificationsBridge backendUrl="http://backend.test" address={'G' + 'A'.repeat(55)} />
-      </NotificationProvider>
+        <BackendNotificationsBridge
+          backendUrl="http://backend.test"
+          address={'G' + 'A'.repeat(55)}
+        />
+      </NotificationProvider>,
     );
 
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('You lost at system 5.'));
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent('You lost at system 5.'),
+    );
   });
 
   it('does not show already-read notifications as toasts', () => {
     vi.mocked(useNotificationsData).mockReturnValue({
       notifications: [
-        { id: 2, player: 'G' + 'A'.repeat(55), type: 'battle_won', message: 'You won!', payload: null, read: true, createdAt: 1000 },
+        {
+          id: 2,
+          player: 'G' + 'A'.repeat(55),
+          type: 'battle_won',
+          message: 'You won!',
+          payload: null,
+          read: true,
+          createdAt: 1000,
+        },
       ],
       unreadCount: 0,
       isLoading: false,
@@ -142,8 +169,11 @@ describe('BackendNotificationsBridge', () => {
 
     render(
       <NotificationProvider>
-        <BackendNotificationsBridge backendUrl="http://backend.test" address={'G' + 'A'.repeat(55)} />
-      </NotificationProvider>
+        <BackendNotificationsBridge
+          backendUrl="http://backend.test"
+          address={'G' + 'A'.repeat(55)}
+        />
+      </NotificationProvider>,
     );
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -151,7 +181,15 @@ describe('BackendNotificationsBridge', () => {
 
   it('does not duplicate toasts across re-renders for the same notification id', async () => {
     const notifications = [
-      { id: 3, player: 'G' + 'A'.repeat(55), type: 'battle_lost', message: 'Lost again.', payload: null, read: false, createdAt: 1000 },
+      {
+        id: 3,
+        player: 'G' + 'A'.repeat(55),
+        type: 'battle_lost',
+        message: 'Lost again.',
+        payload: null,
+        read: false,
+        createdAt: 1000,
+      },
     ];
     vi.mocked(useNotificationsData).mockReturnValue({
       notifications,
@@ -163,16 +201,22 @@ describe('BackendNotificationsBridge', () => {
 
     const { rerender } = render(
       <NotificationProvider>
-        <BackendNotificationsBridge backendUrl="http://backend.test" address={'G' + 'A'.repeat(55)} />
-      </NotificationProvider>
+        <BackendNotificationsBridge
+          backendUrl="http://backend.test"
+          address={'G' + 'A'.repeat(55)}
+        />
+      </NotificationProvider>,
     );
 
     await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(1));
 
     rerender(
       <NotificationProvider>
-        <BackendNotificationsBridge backendUrl="http://backend.test" address={'G' + 'A'.repeat(55)} />
-      </NotificationProvider>
+        <BackendNotificationsBridge
+          backendUrl="http://backend.test"
+          address={'G' + 'A'.repeat(55)}
+        />
+      </NotificationProvider>,
     );
 
     // Still only one toast — not doubled on re-render

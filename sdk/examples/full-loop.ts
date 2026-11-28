@@ -64,10 +64,22 @@ function loadTestnetEnv(): Record<string, string> {
 const envFile = loadTestnetEnv();
 
 const CONTRACT_IDS = {
-  galaxyMap: process.env.CONTRACT_GALAXY_MAP ?? envFile.CONTRACT_GALAXY_MAP ?? 'CBT7KWIY6VGJ7UO4H3EEEJEFEJGFYKBRMORLP6ZZHDIGJNWIIBERQHCD',
-  resources: process.env.CONTRACT_RESOURCES ?? envFile.CONTRACT_RESOURCES ?? 'CCXFTWABMR2464IUGYSCSTHJSLRQY237BXCQLDOOYC7TZR7XGLH47FSL',
-  fleet: process.env.CONTRACT_FLEET ?? envFile.CONTRACT_FLEET ?? 'CDN4HG6MEGVEON5OXLNBXVISLYA47EFDFI6DWBHS7GNLONGGNBMVXJNF',
-  battle: process.env.CONTRACT_BATTLE ?? envFile.CONTRACT_BATTLE ?? 'CDOFURGGF2CCGEKUSWFRMNVA7T25VGOKCQDNJYEP52WYQJUNC65DJXCU',
+  galaxyMap:
+    process.env.CONTRACT_GALAXY_MAP ??
+    envFile.CONTRACT_GALAXY_MAP ??
+    'CBT7KWIY6VGJ7UO4H3EEEJEFEJGFYKBRMORLP6ZZHDIGJNWIIBERQHCD',
+  resources:
+    process.env.CONTRACT_RESOURCES ??
+    envFile.CONTRACT_RESOURCES ??
+    'CCXFTWABMR2464IUGYSCSTHJSLRQY237BXCQLDOOYC7TZR7XGLH47FSL',
+  fleet:
+    process.env.CONTRACT_FLEET ??
+    envFile.CONTRACT_FLEET ??
+    'CDN4HG6MEGVEON5OXLNBXVISLYA47EFDFI6DWBHS7GNLONGGNBMVXJNF',
+  battle:
+    process.env.CONTRACT_BATTLE ??
+    envFile.CONTRACT_BATTLE ??
+    'CDOFURGGF2CCGEKUSWFRMNVA7T25VGOKCQDNJYEP52WYQJUNC65DJXCU',
 };
 
 const RESOURCE_ISSUER =
@@ -80,7 +92,10 @@ const MINING_PERIOD_SECONDS = 300;
 /**
  * Creates a {@link TransactionSigner} backed by a raw `Keypair`.
  */
-function createKeypairSigner(keypair: Keypair, networkPassphrase = Networks.TESTNET): TransactionSigner {
+function createKeypairSigner(
+  keypair: Keypair,
+  networkPassphrase = Networks.TESTNET,
+): TransactionSigner {
   return async (unsignedXdr: string): Promise<string> => {
     const tx = TransactionBuilder.fromXDR(unsignedXdr, networkPassphrase);
     tx.sign(keypair);
@@ -94,7 +109,9 @@ async function ensureFunded(serverUrl: string, address: string): Promise<void> {
     // Account may already be funded on testnet; ignore 400 "createAccountAlreadyExist".
     const text = await res.text();
     if (!text.includes('createAccountAlreadyExist')) {
-      throw new Error(`Friendbot funding failed for ${address} (${ serverUrl }): ${res.status} ${text}`);
+      throw new Error(
+        `Friendbot funding failed for ${address} (${serverUrl}): ${res.status} ${text}`,
+      );
     }
   }
 }
@@ -135,7 +152,10 @@ async function main(): Promise<void> {
 
   // ── Step 2: Establish resource trustlines ───────────────────────────────────
   console.log(`\n[2/6] Checking & establishing resource trustlines (IRON, NRGY, PLSM)...`);
-  const missingBefore = await resources.findMissingTrustlines(attacker.publicKey(), RESOURCE_ISSUER);
+  const missingBefore = await resources.findMissingTrustlines(
+    attacker.publicKey(),
+    RESOURCE_ISSUER,
+  );
   console.log(`  Missing trustlines before: [${missingBefore.join(', ')}]`);
   await resources.establishTrustlines(attacker.publicKey(), RESOURCE_ISSUER, signAttacker);
   const missingAfter = await resources.findMissingTrustlines(attacker.publicKey(), RESOURCE_ISSUER);
@@ -166,11 +186,7 @@ async function main(): Promise<void> {
       else if (rType === 'Energy' && unclaimedEnergySys === null) unclaimedEnergySys = id;
       else if (unclaimedDefenderSys === null) unclaimedDefenderSys = id;
     }
-    if (
-      attackerIronSys !== null &&
-      attackerEnergySys !== null &&
-      defenderTargetSys !== null
-    ) {
+    if (attackerIronSys !== null && attackerEnergySys !== null && defenderTargetSys !== null) {
       break;
     }
   }
@@ -210,17 +226,22 @@ async function main(): Promise<void> {
   // ── Step 4: Obtain Iron & Energy (via mine or admin mint) ───────────────────
   console.log(`\n[4/6] Ensuring attacker has resources to build a Scout (10 Iron, 5 Energy)...`);
   let balances = await resources.getAllBalances(attacker.publicKey());
-  console.log(`  Current balances: Iron=${balances.Iron}, Energy=${balances.Energy}, Plasma=${balances.Plasma}`);
+  console.log(
+    `  Current balances: Iron=${balances.Iron}, Energy=${balances.Energy}, Plasma=${balances.Plasma}`,
+  );
 
   if (balances.Iron < 10n || balances.Energy < 5n) {
     const resourcesContract = new Contract(CONTRACT_IDS.resources);
     const ironSysInfo = await galaxy.getSystem(attackerIronSys);
     const energySysInfo = await galaxy.getSystem(attackerEnergySys);
     const nowSec = Math.floor(Date.now() / 1000);
-    const readyAt = Math.max(ironSysInfo.lastClaimed, energySysInfo.lastClaimed) + MINING_PERIOD_SECONDS;
+    const readyAt =
+      Math.max(ironSysInfo.lastClaimed, energySysInfo.lastClaimed) + MINING_PERIOD_SECONDS;
     if (nowSec < readyAt + 5) {
       const waitSec = readyAt + 5 - nowSec;
-      console.log(`  Waiting ${waitSec}s for one ${MINING_PERIOD_SECONDS}s mining period to elapse on-chain...`);
+      console.log(
+        `  Waiting ${waitSec}s for one ${MINING_PERIOD_SECONDS}s mining period to elapse on-chain...`,
+      );
       await sleep(waitSec * 1000);
     }
 
@@ -231,7 +252,7 @@ async function main(): Promise<void> {
         operation: resourcesContract.call(
           'mine',
           nativeToScVal(attacker.publicKey(), { type: 'address' }),
-          nativeToScVal(attackerIronSys, { type: 'u32' })
+          nativeToScVal(attackerIronSys, { type: 'u32' }),
         ),
         sign: signAttacker,
       });
@@ -245,7 +266,7 @@ async function main(): Promise<void> {
         operation: resourcesContract.call(
           'mine',
           nativeToScVal(attacker.publicKey(), { type: 'address' }),
-          nativeToScVal(attackerEnergySys, { type: 'u32' })
+          nativeToScVal(attackerEnergySys, { type: 'u32' }),
         ),
         sign: signAttacker,
       });
@@ -253,7 +274,9 @@ async function main(): Promise<void> {
     }
 
     balances = await resources.getAllBalances(attacker.publicKey());
-    console.log(`  Updated balances: Iron=${balances.Iron}, Energy=${balances.Energy}, Plasma=${balances.Plasma}`);
+    console.log(
+      `  Updated balances: Iron=${balances.Iron}, Energy=${balances.Energy}, Plasma=${balances.Plasma}`,
+    );
   }
 
   // ── Step 5: Build fleet unit ────────────────────────────────────────────────
@@ -268,7 +291,7 @@ async function main(): Promise<void> {
     attacker.publicKey(),
     defender.publicKey(),
     defenderTargetSys,
-    signAttacker
+    signAttacker,
   );
   const battleResult = await battle.getBattle(battleId);
   const postBattleSystem = await galaxy.getSystem(defenderTargetSys);

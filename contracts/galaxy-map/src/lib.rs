@@ -117,9 +117,7 @@ impl GalaxyMapContract {
         }
 
         env.storage().instance().set(&DataKey::Admin, &admin);
-        env.storage()
-            .instance()
-            .set(&DataKey::GridSize, &grid_size);
+        env.storage().instance().set(&DataKey::GridSize, &grid_size);
 
         let total = grid_size * grid_size;
         let mut id: u32 = 0;
@@ -147,9 +145,7 @@ impl GalaxyMapContract {
             id += 1;
         }
 
-        env.storage()
-            .instance()
-            .set(&DataKey::Initialized, &true);
+        env.storage().instance().set(&DataKey::Initialized, &true);
     }
 
     /// Claim an unclaimed star system.
@@ -231,7 +227,8 @@ impl GalaxyMapContract {
 
         remove_system_from_player_list(&env, &player, system_id);
 
-        env.events().publish((Symbol::new(&env, "system_abandoned"), player), system_id);
+        env.events()
+            .publish((Symbol::new(&env, "system_abandoned"), player), system_id);
     }
 
     /// Upgrade a system's defense by one level, costing 100 * (level + 1) Plasma.
@@ -260,8 +257,10 @@ impl GalaxyMapContract {
             .persistent()
             .set(&DataKey::System(system_id), &system);
 
-        env.events()
-            .publish((symbol_short!("upgraded"), player), (system_id, next_level, cost));
+        env.events().publish(
+            (symbol_short!("upgraded"), player),
+            (system_id, next_level, cost),
+        );
     }
 
     /// Registers the battle contract allowed to call `transfer_ownership_after_battle`. Admin only.
@@ -277,7 +276,12 @@ impl GalaxyMapContract {
     /// Force-transfers a system away from its current owner. Callable only by
     /// the registered battle contract, for handing a conquered system to the
     /// battle's winner without the defeated owner's cooperation.
-    pub fn transfer_ownership_after_battle(env: Env, caller: Address, system_id: u32, new_owner: Address) {
+    pub fn transfer_ownership_after_battle(
+        env: Env,
+        caller: Address,
+        system_id: u32,
+        new_owner: Address,
+    ) {
         caller.require_auth();
         verify_caller_is_battle_contract(&env, &caller);
         require_not_paused(&env);
@@ -300,8 +304,10 @@ impl GalaxyMapContract {
         }
         add_system_to_player_list(&env, &new_owner, system_id);
 
-        env.events()
-            .publish((symbol_short!("transfer"), system_id), (old_owner, new_owner));
+        env.events().publish(
+            (symbol_short!("transfer"), system_id),
+            (old_owner, new_owner),
+        );
     }
 
     // ── View functions ────────────────────────────────────────────────────────
@@ -359,17 +365,18 @@ impl GalaxyMapContract {
 
         if event_roll == 0 {
             // Pirate raid: reduce defense, floor at 1.
-            let new_defense = system.defense_rating.saturating_sub(RAID_DEFENSE_PENALTY).max(1);
+            let new_defense = system
+                .defense_rating
+                .saturating_sub(RAID_DEFENSE_PENALTY)
+                .max(1);
             let magnitude = system.defense_rating - new_defense;
             system.defense_rating = new_defense;
             env.storage()
                 .persistent()
                 .set(&DataKey::System(system_id), &system);
 
-            env.events().publish(
-                (Symbol::new(&env, "pirate_raid"), system_id),
-                magnitude,
-            );
+            env.events()
+                .publish((Symbol::new(&env, "pirate_raid"), system_id), magnitude);
         } else {
             // Resource surge: increase yield.
             system.resource_yield += SURGE_YIELD_BONUS;
@@ -492,8 +499,10 @@ impl GalaxyMapContract {
             .instance()
             .set(&DataKey::NextAllianceId, &(alliance_id + 1));
 
-        env.events()
-            .publish((Symbol::new(&env, "alliance_created"), leader), (alliance_id, name));
+        env.events().publish(
+            (Symbol::new(&env, "alliance_created"), leader),
+            (alliance_id, name),
+        );
 
         alliance_id
     }
@@ -509,7 +518,9 @@ impl GalaxyMapContract {
             .get(&DataKey::Alliance(alliance_id))
             .expect("alliance not found");
 
-        require!(alliance.members.len() < MAX_ALLIANCE_MEMBERS as usize, "alliance is full");
+        if alliance.members.len() >= MAX_ALLIANCE_MEMBERS {
+            panic!("alliance is full");
+        }
 
         if alliance.members.iter().any(|member| member == player) {
             return;
@@ -555,7 +566,9 @@ impl GalaxyMapContract {
             .persistent()
             .set(&DataKey::Alliance(alliance_id), &alliance);
 
-        env.storage().instance().remove(&DataKey::PlayerAlliance(player.clone()));
+        env.storage()
+            .instance()
+            .remove(&DataKey::PlayerAlliance(player.clone()));
 
         env.events()
             .publish((Symbol::new(&env, "alliance_left"), player), alliance_id);
@@ -569,7 +582,9 @@ impl GalaxyMapContract {
     }
 
     pub fn get_player_alliance(env: Env, player: Address) -> Option<u32> {
-        env.storage().instance().get(&DataKey::PlayerAlliance(player))
+        env.storage()
+            .instance()
+            .get(&DataKey::PlayerAlliance(player))
     }
 
     // ── Pause ─────────────────────────────────────────────────────────────────
@@ -828,7 +843,10 @@ mod tests {
 
         let (contract, topics, data) = env.events().all().last().unwrap();
         assert_eq!(contract, client.address);
-        assert_eq!(topics, (Symbol::new(&env, "system_abandoned"), owner).into_val(&env));
+        assert_eq!(
+            topics,
+            (Symbol::new(&env, "system_abandoned"), owner).into_val(&env)
+        );
         let system_id: u32 = data.into_val(&env);
         assert_eq!(system_id, 3);
     }
@@ -890,7 +908,10 @@ mod tests {
         client.claim_system(&player, &5);
         client.claim_system(&player, &7);
 
-        assert_eq!(client.get_player_systems_page(&player, &0, &2), vec![&env, 2u32, 5u32]);
+        assert_eq!(
+            client.get_player_systems_page(&player, &0, &2),
+            vec![&env, 2u32, 5u32]
+        );
     }
 
     #[test]
@@ -902,7 +923,10 @@ mod tests {
         client.claim_system(&player, &5);
         client.claim_system(&player, &7);
 
-        assert_eq!(client.get_player_systems_page(&player, &2, &2), vec![&env, 7u32]);
+        assert_eq!(
+            client.get_player_systems_page(&player, &2, &2),
+            vec![&env, 7u32]
+        );
     }
 
     #[test]
@@ -1263,7 +1287,12 @@ mod tests {
         assert_eq!(client.get_grid_size(), MAX_GRID_SIZE);
         // First and last system must exist.
         assert_eq!(client.get_system(&0).owner, None);
-        assert_eq!(client.get_system(&(MAX_GRID_SIZE * MAX_GRID_SIZE - 1)).owner, None);
+        assert_eq!(
+            client
+                .get_system(&(MAX_GRID_SIZE * MAX_GRID_SIZE - 1))
+                .owner,
+            None
+        );
     }
 
     // ── alliances (#193, #194, #195, #196) ────────────────────────────────
@@ -1338,10 +1367,7 @@ mod tests {
 
         assert_eq!(client.get_player_alliance(&player), None);
         let alliance = client.get_alliance(&0);
-        assert_eq!(
-            alliance.members.iter().filter(|m| *m == player).count(),
-            0
-        );
+        assert_eq!(alliance.members.iter().filter(|m| *m == player).count(), 0);
     }
 
     #[test]
@@ -1495,11 +1521,13 @@ mod tests {
             .events()
             .all()
             .into_iter()
-            .filter(|(c, _, _)| *c == client.address)
-            .last()
+            .rfind(|(c, _, _)| *c == client.address)
             .unwrap();
         assert_eq!(contract, client.address);
-        assert_eq!(topics, (symbol_short!("upgraded"), player.clone()).into_val(&env));
+        assert_eq!(
+            topics,
+            (symbol_short!("upgraded"), player.clone()).into_val(&env)
+        );
         let payload: (u32, u32, u128) = data.into_val(&env);
         assert_eq!(payload, (0, 1, 100u128));
     }

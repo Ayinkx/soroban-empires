@@ -72,7 +72,11 @@ export interface MainnetConfirmationDialogProps {
  * Confirmation dialog shown before executing state-mutating transactions on mainnet.
  * Requires explicit user confirmation to proceed.
  */
-export function MainnetConfirmationDialog({ action, onConfirm, onCancel }: MainnetConfirmationDialogProps) {
+export function MainnetConfirmationDialog({
+  action,
+  onConfirm,
+  onCancel,
+}: MainnetConfirmationDialogProps) {
   const { t } = useTranslation();
 
   return (
@@ -86,14 +90,17 @@ export function MainnetConfirmationDialog({ action, onConfirm, onCancel }: Mainn
           <p style={{ marginBottom: '1rem' }}>
             {t(
               'mainnet_confirmation.message',
-              'You are about to execute a transaction on the Stellar mainnet using real assets.'
+              'You are about to execute a transaction on the Stellar mainnet using real assets.',
             )}
           </p>
           <p style={{ marginBottom: '1rem', fontWeight: 600 }}>
             {t('mainnet_confirmation.action', 'Action: {{action}}', { action })}
           </p>
           <p style={{ color: 'var(--red)', fontWeight: 600 }}>
-            {t('mainnet_confirmation.warning', 'This action cannot be undone. Do you want to proceed?')}
+            {t(
+              'mainnet_confirmation.warning',
+              'This action cannot be undone. Do you want to proceed?',
+            )}
           </p>
         </div>
         <div style={styles.actions}>

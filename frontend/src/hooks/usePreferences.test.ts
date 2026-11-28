@@ -85,7 +85,7 @@ describe('usePreferences', () => {
   it('restores preferences from localStorage', () => {
     mockLocalStorage.setItem(
       'soroban-empires-preferences',
-      JSON.stringify({ theme: 'light', soundEffects: false, notifications: true })
+      JSON.stringify({ theme: 'light', soundEffects: false, notifications: true }),
     );
 
     const { result } = renderHook(() => usePreferences());

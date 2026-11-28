@@ -20,7 +20,7 @@ export interface UseTrustlinesResult {
  */
 export function useTrustlines(
   walletAddress: string | null,
-  signTransaction: (xdr: string, networkPassphrase: string) => Promise<string>
+  signTransaction: (xdr: string, networkPassphrase: string) => Promise<string>,
 ): UseTrustlinesResult {
   const [missing, setMissing] = useState<string[] | null>(null);
   const [isLoading, setIsLoading] = useState(Boolean(walletAddress));
@@ -71,7 +71,7 @@ export function useTrustlines(
       const client = getSorobanEmpiresClient();
       const resources = new ResourcesClient(client);
       await resources.establishTrustlines(walletAddress, getResourceIssuer(), (xdr) =>
-        signTransaction(xdr, client.networkPassphrase)
+        signTransaction(xdr, client.networkPassphrase),
       );
       await checkTrustlines();
     } catch (err) {

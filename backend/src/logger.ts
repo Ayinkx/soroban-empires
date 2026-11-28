@@ -38,34 +38,34 @@ export function requestLogger(metricsRecorder?: MetricsRecorder): RequestHandler
   return (req: Request, res: Response, next: NextFunction) => {
     const correlationId = req.header('x-correlation-id') || randomUUID();
     res.setHeader('x-correlation-id', correlationId);
-    
+
     const started = Date.now();
-    
+
     asyncLocalStorage.run({ correlationId }, () => {
       log('info', 'http request started', {
         method: req.method,
         path: req.originalUrl,
       });
-      
+
       if (metricsRecorder) {
         metricsRecorder.recordHttpRequest();
       }
-      
+
       res.on('finish', () => {
         const durationMs = Date.now() - started;
-        
+
         log('info', 'http request completed', {
           method: req.method,
           path: req.originalUrl,
           status: res.statusCode,
           durationMs,
         });
-        
+
         if (metricsRecorder) {
           metricsRecorder.recordHttpDuration(durationMs);
         }
       });
-      
+
       next();
     });
   };

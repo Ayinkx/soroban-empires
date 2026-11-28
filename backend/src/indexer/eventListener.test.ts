@@ -77,7 +77,7 @@ describe('decodeContractEvents', () => {
 
   it('decodes events with unexpected value types without throwing', () => {
     const complexValueEvent = makeRawEvent({
-      value: nativeToScVal({ nested: { field: 'value' } }, { type: 'map' }),
+      value: nativeToScVal({ nested: { field: 'value' } }),
     });
     const [decoded] = decodeContractEvents([complexValueEvent]);
     expect(decoded.value).toBeDefined();
@@ -101,9 +101,18 @@ describe('fetchContractEvents', () => {
   });
 
   it('paginates through a large ledger gap using response cursors', async () => {
-    const getEvents = vi.fn()
-      .mockResolvedValueOnce({ events: [makeRawEvent({ ledger: 51 })], latestLedger: 100, cursor: 'page-2' })
-      .mockResolvedValueOnce({ events: [makeRawEvent({ ledger: 52 })], latestLedger: 100, cursor: 'page-3' })
+    const getEvents = vi
+      .fn()
+      .mockResolvedValueOnce({
+        events: [makeRawEvent({ ledger: 51 })],
+        latestLedger: 100,
+        cursor: 'page-2',
+      })
+      .mockResolvedValueOnce({
+        events: [makeRawEvent({ ledger: 52 })],
+        latestLedger: 100,
+        cursor: 'page-3',
+      })
       .mockResolvedValueOnce({ events: [makeRawEvent({ ledger: 53 })], latestLedger: 100 });
     const server = { getEvents } as unknown as rpc.Server;
 
@@ -115,14 +124,22 @@ describe('fetchContractEvents', () => {
       filters: [{ type: 'contract', contractIds: [CONTRACT_ID] }],
       limit: 100,
     });
-    expect(getEvents).toHaveBeenNthCalledWith(2, expect.objectContaining({ cursor: 'page-2', limit: 100 }));
-    expect(getEvents).toHaveBeenNthCalledWith(3, expect.objectContaining({ cursor: 'page-3', limit: 100 }));
+    expect(getEvents).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ cursor: 'page-2', limit: 100 }),
+    );
+    expect(getEvents).toHaveBeenNthCalledWith(
+      3,
+      expect.objectContaining({ cursor: 'page-3', limit: 100 }),
+    );
     expect(response.events).toHaveLength(3);
   });
 
   it('stops before RPC cursor pagination can loop indefinitely', async () => {
     const getEvents = vi.fn().mockResolvedValue({
-      events: [], latestLedger: 100, cursor: 'same-cursor',
+      events: [],
+      latestLedger: 100,
+      cursor: 'same-cursor',
     });
     const server = { getEvents } as unknown as rpc.Server;
 
@@ -147,12 +164,21 @@ describe('runIndexerPollCycle', () => {
     await runIndexerPollCycle(server, db, [CONTRACT_ID], 1);
 
     expect(processEvent).toHaveBeenCalledTimes(1);
-    expect(processEvent).toHaveBeenCalledWith(db, expect.objectContaining({ contractId: CONTRACT_ID }));
+    expect(processEvent).toHaveBeenCalledWith(
+      db,
+      expect.objectContaining({ contractId: CONTRACT_ID }),
+      undefined,
+    );
   });
 
   it('persists large catches in bounded pages', async () => {
-    const getEvents = vi.fn()
-      .mockResolvedValueOnce({ events: [makeRawEvent({ ledger: 51 })], latestLedger: 100, cursor: 'next' })
+    const getEvents = vi
+      .fn()
+      .mockResolvedValueOnce({
+        events: [makeRawEvent({ ledger: 51 })],
+        latestLedger: 100,
+        cursor: 'next',
+      })
       .mockResolvedValueOnce({ events: [makeRawEvent({ ledger: 52 })], latestLedger: 100 });
     const server = { getEvents } as unknown as rpc.Server;
 
@@ -207,7 +233,10 @@ describe('startEventListener', () => {
 
   it('reports errors from a failed poll cycle without stopping the loop', async () => {
     const onError = vi.fn();
-    const runPollCycle = vi.fn().mockRejectedValueOnce(new Error('rpc down')).mockResolvedValueOnce(11);
+    const runPollCycle = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('rpc down'))
+      .mockResolvedValueOnce(11);
 
     startEventListener({ runPollCycle, startLedger: 1, pollIntervalMs: 1000, onError });
 
@@ -224,7 +253,8 @@ describe('startEventListener', () => {
 
   it('skips malformed events without crashing the indexer loop', async () => {
     const onError = vi.fn();
-    const runPollCycle = vi.fn()
+    const runPollCycle = vi
+      .fn()
       .mockRejectedValueOnce(new Error('invalid event: missing topic'))
       .mockResolvedValueOnce(11);
 
@@ -232,7 +262,9 @@ describe('startEventListener', () => {
 
     await vi.advanceTimersByTimeAsync(1000);
     expect(onError).toHaveBeenCalledTimes(1);
-    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining('invalid event') }));
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: expect.stringContaining('invalid event') }),
+    );
 
     await vi.advanceTimersByTimeAsync(1000);
     expect(runPollCycle).toHaveBeenCalledTimes(2);

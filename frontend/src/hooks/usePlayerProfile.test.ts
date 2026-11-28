@@ -34,9 +34,7 @@ describe('usePlayerProfile', () => {
   it('fetches from /player/:address and maps snake_case fields to the camelCase shape', async () => {
     mockProfileResponse(rawPlayer());
 
-    const { result } = renderHook(() =>
-      usePlayerProfile('http://backend.example', PLAYER_ADDRESS)
-    );
+    const { result } = renderHook(() => usePlayerProfile('http://backend.example', PLAYER_ADDRESS));
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(fetch).toHaveBeenCalledTimes(1);
@@ -74,7 +72,7 @@ describe('usePlayerProfile', () => {
     const { result, rerender } = renderHook(
       ({ address }: { address: string | null }) =>
         usePlayerProfile('http://backend.example', address),
-      { initialProps: { address: PLAYER_ADDRESS as string | null } }
+      { initialProps: { address: PLAYER_ADDRESS as string | null } },
     );
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.profile?.systemsOwned).toBe(3);
@@ -91,9 +89,7 @@ describe('usePlayerProfile', () => {
       json: async () => ({ error: 'Player not found' }),
     } as Response);
 
-    const { result } = renderHook(() =>
-      usePlayerProfile('http://backend.example', PLAYER_ADDRESS)
-    );
+    const { result } = renderHook(() => usePlayerProfile('http://backend.example', PLAYER_ADDRESS));
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.profile).toBeNull();
@@ -107,9 +103,7 @@ describe('usePlayerProfile', () => {
       json: async () => ({}),
     } as Response);
 
-    const { result } = renderHook(() =>
-      usePlayerProfile('http://backend.example', PLAYER_ADDRESS)
-    );
+    const { result } = renderHook(() => usePlayerProfile('http://backend.example', PLAYER_ADDRESS));
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.error).toMatch(/500/);
@@ -119,9 +113,7 @@ describe('usePlayerProfile', () => {
   it('sets an error instead of throwing when the network request fails', async () => {
     vi.mocked(fetch).mockRejectedValue(new Error('network down'));
 
-    const { result } = renderHook(() =>
-      usePlayerProfile('http://backend.example', PLAYER_ADDRESS)
-    );
+    const { result } = renderHook(() => usePlayerProfile('http://backend.example', PLAYER_ADDRESS));
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.error).toMatch(/network down/);

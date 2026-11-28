@@ -1,6 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
 import { Keypair, Operation, scValToNative, xdr } from '@stellar/stellar-sdk';
-import { ResourcesClient, resourceTypeToScVal, buildTrustlineKey, RESOURCE_ASSET_CODES } from './resources.js';
+import {
+  ResourcesClient,
+  resourceTypeToScVal,
+  buildTrustlineKey,
+  RESOURCE_ASSET_CODES,
+} from './resources.js';
 
 const PLAYER = Keypair.random().publicKey();
 
@@ -59,10 +64,19 @@ function existingTrustline(code: string) {
   return { key: buildTrustlineKey(PLAYER, code, ISSUER) };
 }
 
-function trustlineClient(existingCodes: string[], submitClassicTransaction = vi.fn().mockResolvedValue({})) {
-  const getLedgerEntries = vi.fn().mockResolvedValue({ entries: existingCodes.map(existingTrustline) });
+function trustlineClient(
+  existingCodes: string[],
+  submitClassicTransaction = vi.fn().mockResolvedValue({}),
+) {
+  const getLedgerEntries = vi
+    .fn()
+    .mockResolvedValue({ entries: existingCodes.map(existingTrustline) });
   return {
-    client: { server: { getLedgerEntries }, submitClassicTransaction, contractIds: { resources: 'CRESOURCES' } } as any,
+    client: {
+      server: { getLedgerEntries },
+      submitClassicTransaction,
+      contractIds: { resources: 'CRESOURCES' },
+    } as any,
     getLedgerEntries,
     submitClassicTransaction,
   };
@@ -90,23 +104,25 @@ describe('ResourcesClient.findMissingTrustlines', () => {
   it('returns every resource code when the player has no trustlines', async () => {
     const { client } = trustlineClient([]);
 
-    await expect(new ResourcesClient(client).findMissingTrustlines(PLAYER, ISSUER)).resolves.toEqual([
-      'IRON',
-      'NRGY',
-      'PLSM',
-    ]);
+    await expect(
+      new ResourcesClient(client).findMissingTrustlines(PLAYER, ISSUER),
+    ).resolves.toEqual(['IRON', 'NRGY', 'PLSM']);
   });
 
   it('returns only the codes the player has no trustline for', async () => {
     const { client } = trustlineClient(['IRON', 'NRGY']);
 
-    await expect(new ResourcesClient(client).findMissingTrustlines(PLAYER, ISSUER)).resolves.toEqual(['PLSM']);
+    await expect(
+      new ResourcesClient(client).findMissingTrustlines(PLAYER, ISSUER),
+    ).resolves.toEqual(['PLSM']);
   });
 
   it('returns nothing when all trustlines exist', async () => {
     const { client } = trustlineClient(['IRON', 'NRGY', 'PLSM']);
 
-    await expect(new ResourcesClient(client).findMissingTrustlines(PLAYER, ISSUER)).resolves.toEqual([]);
+    await expect(
+      new ResourcesClient(client).findMissingTrustlines(PLAYER, ISSUER),
+    ).resolves.toEqual([]);
   });
 
   it('asks the ledger about all three trustlines in one request', async () => {

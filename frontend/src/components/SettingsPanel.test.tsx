@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { SettingsPanel } from './SettingsPanel';
 
@@ -53,7 +53,7 @@ describe('SettingsPanel', () => {
       <div>
         <SettingsPanel network="Testnet" />
         <div data-testid="outside">Outside</div>
-      </div>
+      </div>,
     );
 
     const settingsBtn = screen.getByRole('button', { name: /settings/i });

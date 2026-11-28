@@ -50,7 +50,9 @@ describe('useAudio', () => {
       currentTime: 0,
     };
 
-    global.AudioContext = vi.fn(() => audioContextMock) as any;
+    global.AudioContext = vi.fn(function () {
+      return audioContextMock;
+    }) as any;
   });
 
   afterEach(() => {
@@ -85,7 +87,10 @@ describe('useAudio', () => {
   });
 
   it('does not play sound when sound effects are disabled', () => {
-    mockLocalStorage.setItem('soroban-empires-preferences', JSON.stringify({ soundEffects: false }));
+    mockLocalStorage.setItem(
+      'soroban-empires-preferences',
+      JSON.stringify({ soundEffects: false }),
+    );
 
     const { result } = renderHook(() => useAudio());
 

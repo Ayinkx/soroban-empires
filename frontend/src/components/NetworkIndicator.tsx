@@ -36,21 +36,18 @@ export function NetworkIndicator({ client }: NetworkIndicatorProps) {
       data-testid="network-indicator"
       className={`
         inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold
-        ${isTestnet
-          ? 'bg-amber-100 text-amber-800 border border-amber-200'
-          : isMainnet
-            ? 'bg-green-100 text-green-800 border border-green-200'
-            : 'bg-gray-100 text-gray-800 border border-gray-200'
+        ${
+          isTestnet
+            ? 'bg-amber-100 text-amber-800 border border-amber-200'
+            : isMainnet
+              ? 'bg-green-100 text-green-800 border border-green-200'
+              : 'bg-gray-100 text-gray-800 border border-gray-200'
         }
       `}
     >
       <span
         className={`w-2 h-2 rounded-full ${
-          isTestnet
-            ? 'bg-amber-500'
-            : isMainnet
-              ? 'bg-green-500'
-              : 'bg-gray-500'
+          isTestnet ? 'bg-amber-500' : isMainnet ? 'bg-green-500' : 'bg-gray-500'
         }`}
       />
       {isTestnet ? 'Testnet' : isMainnet ? 'Mainnet' : 'Unknown'}

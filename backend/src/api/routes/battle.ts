@@ -47,9 +47,9 @@ function fetchSingleBattle(db: Pool) {
 }
 
 /** Parses and validates pagination query params */
-function parsePaginationParams(query: Record<string, any>): { limit: number; offset: number } {
-  const limit = Math.min(parseInt(query.limit ?? '20', 10) || 20, 100);
-  const offset = parseInt(query.offset ?? '0', 10) || 0;
+function parsePaginationParams(query: Record<string, unknown>): { limit: number; offset: number } {
+  const limit = Math.min(parseInt(String(query.limit ?? '20'), 10) || 20, 100);
+  const offset = parseInt(String(query.offset ?? '0'), 10) || 0;
   return { limit, offset };
 }
 

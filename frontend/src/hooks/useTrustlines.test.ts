@@ -5,10 +5,14 @@ const findMissingTrustlines = vi.fn();
 const establishTrustlines = vi.fn();
 
 vi.mock('@soroban-empires/sdk', () => ({
-  ResourcesClient: vi.fn().mockImplementation(() => ({ findMissingTrustlines, establishTrustlines })),
+  ResourcesClient: vi.fn(function () {
+    return { findMissingTrustlines, establishTrustlines };
+  }),
 }));
 vi.mock('../lib/sorobanEmpiresClient', () => ({
-  getSorobanEmpiresClient: vi.fn().mockReturnValue({ networkPassphrase: 'Test SDF Network ; September 2015' }),
+  getSorobanEmpiresClient: vi
+    .fn()
+    .mockReturnValue({ networkPassphrase: 'Test SDF Network ; September 2015' }),
   getResourceIssuer: vi.fn().mockReturnValue('GISSUER'),
 }));
 

@@ -13,6 +13,7 @@ Describe the problem or opportunity this design addresses. Why is this needed no
 ## Proposed Approach
 
 Describe the proposed solution in detail. Include:
+
 - Architecture changes
 - New contracts or contract modifications
 - Data structures
@@ -30,6 +31,7 @@ What remains uncertain or needs discussion before implementation?
 ## Impact on Existing Behavior
 
 What does this change about existing contract behavior? Consider:
+
 - Breaking changes to APIs
 - Migration requirements
 - Backward compatibility
@@ -37,10 +39,7 @@ What does this change about existing contract behavior? Consider:
 
 ## Implementation Plan
 
-High-level steps for implementation:
-1. 
-2. 
-3. 
+High-level steps for implementation: 1. 2. 3.
 
 ## Testing Strategy
 

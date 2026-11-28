@@ -129,9 +129,15 @@ impl ResourcesContract {
         }
 
         env.storage().instance().set(&DataKey::Admin, &admin);
-        env.storage().instance().set(&DataKey::IronToken, &iron_token);
-        env.storage().instance().set(&DataKey::EnergyToken, &energy_token);
-        env.storage().instance().set(&DataKey::PlasmaToken, &plasma_token);
+        env.storage()
+            .instance()
+            .set(&DataKey::IronToken, &iron_token);
+        env.storage()
+            .instance()
+            .set(&DataKey::EnergyToken, &energy_token);
+        env.storage()
+            .instance()
+            .set(&DataKey::PlasmaToken, &plasma_token);
         env.storage().instance().set(&DataKey::Initialized, &true);
     }
 
@@ -195,7 +201,9 @@ impl ResourcesContract {
         caller.require_auth();
         require_not_paused(&env);
         verify_caller_is_admin(&env, &caller);
-        env.storage().instance().set(&DataKey::GalaxyMap, &galaxy_map);
+        env.storage()
+            .instance()
+            .set(&DataKey::GalaxyMap, &galaxy_map);
     }
 
     /// Mines accrued resources for `system_id`, paying `player` the system's `resource_yield`
@@ -246,9 +254,10 @@ impl ResourcesContract {
         token::StellarAssetClient::new(&env, &token_addr).mint(&player, &amount);
 
         // Advance by whole periods only, so a partial period carries over.
-        env.storage()
-            .persistent()
-            .set(&DataKey::LastMined(system_id), &(start + periods * MINING_PERIOD_SECONDS));
+        env.storage().persistent().set(
+            &DataKey::LastMined(system_id),
+            &(start + periods * MINING_PERIOD_SECONDS),
+        );
 
         env.events().publish(
             (symbol_short!("mined"), player),
@@ -313,8 +322,10 @@ impl ResourcesContract {
         Self::burn_plasma(&env, &player, cost);
         galaxy_map.upgrade_system(&player, &system_id);
 
-        env.events()
-            .publish((symbol_short!("upgraded"), player), (system_id, system.upgrade_level + 1, cost));
+        env.events().publish(
+            (symbol_short!("upgraded"), player),
+            (system_id, system.upgrade_level + 1, cost),
+        );
     }
 
     /// Queries and returns `player`'s current balance of `resource` from the underlying
@@ -525,7 +536,9 @@ impl ResourcesContract {
         let now = env.ledger().timestamp();
         let mut id: u32 = 0;
         while id < total {
-            env.storage().persistent().set(&DataKey::LastMined(id), &now);
+            env.storage()
+                .persistent()
+                .set(&DataKey::LastMined(id), &now);
             id += 1;
         }
     }
@@ -683,7 +696,12 @@ mod tests {
 
         let contract_id = env.register(ResourcesContract, ());
         let client = ResourcesContractClient::new(env, &contract_id);
-        client.initialize(&admin, &iron.address(), &energy.address(), &plasma.address());
+        client.initialize(
+            &admin,
+            &iron.address(),
+            &energy.address(),
+            &plasma.address(),
+        );
 
         Fixture { client, admin }
     }
@@ -771,8 +789,7 @@ mod tests {
             .events()
             .all()
             .into_iter()
-            .filter(|(c, _, _)| *c == fx.client.address)
-            .last()
+            .rfind(|(c, _, _)| *c == fx.client.address)
             .unwrap();
         assert_eq!(contract, fx.client.address);
         assert_eq!(topics, (symbol_short!("minted"), player).into_val(&env));
@@ -816,8 +833,7 @@ mod tests {
             .events()
             .all()
             .into_iter()
-            .filter(|(c, _, _)| *c == fx.client.address)
-            .last()
+            .rfind(|(c, _, _)| *c == fx.client.address)
             .unwrap();
         assert_eq!(contract, fx.client.address);
         assert_eq!(topics, (symbol_short!("burned"), player).into_val(&env));
@@ -858,7 +874,13 @@ mod tests {
 
     #[contractimpl]
     impl MockGalaxy {
-        pub fn seed_system(env: Env, owner: Address, resource_type: ResourceType, resource_yield: u32, last_claimed: u64) {
+        pub fn seed_system(
+            env: Env,
+            owner: Address,
+            resource_type: ResourceType,
+            resource_yield: u32,
+            last_claimed: u64,
+        ) {
             let system = StarSystem {
                 owner: Some(owner),
                 coord_x: 0,
@@ -869,11 +891,16 @@ mod tests {
                 last_claimed,
                 upgrade_level: 0,
             };
-            env.storage().instance().set(&symbol_short!("system"), &system);
+            env.storage()
+                .instance()
+                .set(&symbol_short!("system"), &system);
         }
 
         pub fn get_system(env: Env, _system_id: u32) -> StarSystem {
-            env.storage().instance().get(&symbol_short!("system")).unwrap()
+            env.storage()
+                .instance()
+                .get(&symbol_short!("system"))
+                .unwrap()
         }
     }
 
@@ -894,19 +921,34 @@ mod tests {
         let energy = env.register_stellar_asset_contract_v2(contract_id.clone());
         let plasma = env.register_stellar_asset_contract_v2(contract_id.clone());
         let client = ResourcesContractClient::new(env, &contract_id);
-        client.initialize(&admin, &iron.address(), &energy.address(), &plasma.address());
+        client.initialize(
+            &admin,
+            &iron.address(),
+            &energy.address(),
+            &plasma.address(),
+        );
 
         let galaxy_id = env.register(MockGalaxy, ());
         client.set_galaxy_map(&admin, &galaxy_id);
 
-        MiningFixture { client, galaxy: MockGalaxyClient::new(env, &galaxy_id), admin }
+        MiningFixture {
+            client,
+            galaxy: MockGalaxyClient::new(env, &galaxy_id),
+            admin,
+        }
     }
 
     const YIELD: u32 = 25;
 
-    fn owned_system(env: &Env, fx: &MiningFixture<'_>, resource: ResourceType, acquired_at: u64) -> Address {
+    fn owned_system(
+        env: &Env,
+        fx: &MiningFixture<'_>,
+        resource: ResourceType,
+        acquired_at: u64,
+    ) -> Address {
         let player = Address::generate(env);
-        fx.galaxy.seed_system(&player, &resource, &YIELD, &acquired_at);
+        fx.galaxy
+            .seed_system(&player, &resource, &YIELD, &acquired_at);
         player
     }
 
@@ -920,7 +962,10 @@ mod tests {
         let amount = fx.client.mine(&player, &3);
 
         assert_eq!(amount, YIELD as i128);
-        assert_eq!(fx.client.balance(&player, &ResourceType::Iron), YIELD as i128);
+        assert_eq!(
+            fx.client.balance(&player, &ResourceType::Iron),
+            YIELD as i128
+        );
     }
 
     #[test]
@@ -928,7 +973,8 @@ mod tests {
         let env = Env::default();
         let fx = setup_mining(&env);
         let player = owned_system(&env, &fx, ResourceType::Iron, 1_000);
-        env.ledger().set_timestamp(1_000 + 3 * MINING_PERIOD_SECONDS + 100);
+        env.ledger()
+            .set_timestamp(1_000 + 3 * MINING_PERIOD_SECONDS + 100);
 
         assert_eq!(fx.client.mine(&player, &3), 3 * YIELD as i128);
     }
@@ -938,11 +984,13 @@ mod tests {
         let env = Env::default();
         let fx = setup_mining(&env);
         let player = owned_system(&env, &fx, ResourceType::Iron, 1_000);
-        env.ledger().set_timestamp(1_000 + 3 * MINING_PERIOD_SECONDS + 100);
+        env.ledger()
+            .set_timestamp(1_000 + 3 * MINING_PERIOD_SECONDS + 100);
         fx.client.mine(&player, &3);
 
         // 100s were left over; one more full period completes at 4 periods in.
-        env.ledger().set_timestamp(1_000 + 4 * MINING_PERIOD_SECONDS);
+        env.ledger()
+            .set_timestamp(1_000 + 4 * MINING_PERIOD_SECONDS);
         assert_eq!(fx.client.mine(&player, &3), YIELD as i128);
     }
 
@@ -964,7 +1012,8 @@ mod tests {
         let env = Env::default();
         let fx = setup_mining(&env);
         let player = owned_system(&env, &fx, ResourceType::Iron, 1_000);
-        env.ledger().set_timestamp(1_000 + MINING_PERIOD_SECONDS - 1);
+        env.ledger()
+            .set_timestamp(1_000 + MINING_PERIOD_SECONDS - 1);
 
         fx.client.mine(&player, &3);
     }
@@ -990,7 +1039,10 @@ mod tests {
 
         fx.client.mine(&player, &3);
 
-        assert_eq!(fx.client.balance(&player, &ResourceType::Energy), YIELD as i128);
+        assert_eq!(
+            fx.client.balance(&player, &ResourceType::Energy),
+            YIELD as i128
+        );
         assert_eq!(fx.client.balance(&player, &ResourceType::Iron), 0);
     }
 
@@ -999,14 +1051,17 @@ mod tests {
         let env = Env::default();
         let fx = setup_mining(&env);
         let first = owned_system(&env, &fx, ResourceType::Iron, 1_000);
-        env.ledger().set_timestamp(1_000 + 2 * MINING_PERIOD_SECONDS);
+        env.ledger()
+            .set_timestamp(1_000 + 2 * MINING_PERIOD_SECONDS);
         fx.client.mine(&first, &3);
 
         // Conquered much later: galaxy-map resets last_claimed to the conquest time.
         let conquered_at = 1_000 + 20 * MINING_PERIOD_SECONDS;
         let second = Address::generate(&env);
-        fx.galaxy.seed_system(&second, &ResourceType::Iron, &YIELD, &conquered_at);
-        env.ledger().set_timestamp(conquered_at + MINING_PERIOD_SECONDS);
+        fx.galaxy
+            .seed_system(&second, &ResourceType::Iron, &YIELD, &conquered_at);
+        env.ledger()
+            .set_timestamp(conquered_at + MINING_PERIOD_SECONDS);
 
         assert_eq!(fx.client.mine(&second, &3), YIELD as i128);
     }
@@ -1044,11 +1099,21 @@ mod tests {
         let plasma = env.register_stellar_asset_contract_v2(admin.clone());
         let contract_id = env.register(ResourcesContract, ());
         let client = ResourcesContractClient::new(&env, &contract_id);
-        client.initialize(&admin, &iron.address(), &energy.address(), &plasma.address());
+        client.initialize(
+            &admin,
+            &iron.address(),
+            &energy.address(),
+            &plasma.address(),
+        );
         let galaxy_id = env.register(MockGalaxy, ());
         client.set_galaxy_map(&admin, &galaxy_id);
         let player = Address::generate(&env);
-        MockGalaxyClient::new(&env, &galaxy_id).seed_system(&player, &ResourceType::Iron, &YIELD, &1_000);
+        MockGalaxyClient::new(&env, &galaxy_id).seed_system(
+            &player,
+            &ResourceType::Iron,
+            &YIELD,
+            &1_000,
+        );
         env.ledger().set_timestamp(1_000 + MINING_PERIOD_SECONDS);
 
         env.mock_auths(&[MockAuth {
@@ -1077,8 +1142,7 @@ mod tests {
             .events()
             .all()
             .into_iter()
-            .filter(|(c, _, _)| *c == fx.client.address)
-            .last()
+            .rfind(|(c, _, _)| *c == fx.client.address)
             .unwrap();
         assert_eq!(topics, (symbol_short!("mined"), player).into_val(&env));
         let payload: (u32, ResourceType, i128) = data.into_val(&env);
@@ -1131,7 +1195,8 @@ mod tests {
         // Seed a system with resource_yield = 0 — not reachable via normal
         // initialize (which always assigns 10–50), but plausible after a future
         // contract upgrade or a direct storage write during an attack scenario.
-        fx.galaxy.seed_system(&player, &ResourceType::Iron, &0u32, &1_000);
+        fx.galaxy
+            .seed_system(&player, &ResourceType::Iron, &0u32, &1_000);
         env.ledger().set_timestamp(1_000 + MINING_PERIOD_SECONDS);
 
         let amount = fx.client.mine(&player, &3);
@@ -1152,7 +1217,8 @@ mod tests {
         env.mock_all_auths();
 
         let player = Address::generate(&env);
-        fx.galaxy.seed_system(&player, &ResourceType::Iron, &0u32, &1_000);
+        fx.galaxy
+            .seed_system(&player, &ResourceType::Iron, &0u32, &1_000);
         env.ledger().set_timestamp(1_000 + MINING_PERIOD_SECONDS);
         fx.client.mine(&player, &3); // first mine — mints 0 but advances clock
 

@@ -12,7 +12,9 @@ describe('i18n configuration', () => {
   });
 
   it('interpolates parameters correctly', () => {
-    expect(i18n.t('galaxy.title', { systemId: 42, resourceType: 'Plasma' })).toBe('System 42 — Plasma');
+    expect(i18n.t('galaxy.title', { systemId: 42, resourceType: 'Plasma' })).toBe(
+      'System 42 — Plasma',
+    );
     expect(i18n.t('hero.connected', { address: 'G123...456' })).toBe('✓ Connected — G123...456');
   });
 });

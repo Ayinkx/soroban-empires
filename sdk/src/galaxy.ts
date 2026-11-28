@@ -63,9 +63,11 @@ export class GalaxyClient {
    */
   async getSystem(systemId: number): Promise<StarSystem> {
     validateNonNegativeInteger(systemId, 'systemId');
-    const raw = await this.client.simulateReadCall(this.client.contractIds.galaxyMap, 'get_system', [
-      nativeToScVal(systemId, { type: 'u32' }),
-    ]);
+    const raw = await this.client.simulateReadCall(
+      this.client.contractIds.galaxyMap,
+      'get_system',
+      [nativeToScVal(systemId, { type: 'u32' })],
+    );
     return toStarSystem(systemId, raw);
   }
 
@@ -131,7 +133,11 @@ export class GalaxyClient {
    * @throws If the system is already owned, the system ID is out of range, or the
    *   transaction fails.
    */
-  async claimSystem(playerAddress: string, systemId: number, sign: TransactionSigner): Promise<void> {
+  async claimSystem(
+    playerAddress: string,
+    systemId: number,
+    sign: TransactionSigner,
+  ): Promise<void> {
     validateStellarAddress(playerAddress);
     validateNonNegativeInteger(systemId, 'systemId');
     const contract = new Contract(this.client.contractIds.galaxyMap);
@@ -140,7 +146,7 @@ export class GalaxyClient {
       operation: contract.call(
         'claim_system',
         nativeToScVal(playerAddress, { type: 'address' }),
-        nativeToScVal(systemId, { type: 'u32' })
+        nativeToScVal(systemId, { type: 'u32' }),
       ),
       sign,
     });

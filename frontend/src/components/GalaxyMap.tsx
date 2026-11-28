@@ -19,7 +19,7 @@ export interface GalaxyFilterState {
 export function filterSystems(
   systems: GalaxySystem[],
   filters: GalaxyFilterState,
-  walletAddress: string | null
+  walletAddress: string | null,
 ): GalaxySystem[] {
   return systems.filter((system) => {
     if (filters.resource && filters.resource !== 'all') {
@@ -76,7 +76,10 @@ export function getSystemAriaLabel(system: GalaxySystem, walletAddress: string |
       : i18n.t('galaxy.ownedBy', { owner: system.owner, defaultValue: `owned by ${system.owner}` });
 
   const event = system.activeEvent
-    ? i18n.t('galaxy.activeEvent', { type: system.activeEvent.type, defaultValue: `, active event: ${system.activeEvent.type}` })
+    ? i18n.t('galaxy.activeEvent', {
+        type: system.activeEvent.type,
+        defaultValue: `, active event: ${system.activeEvent.type}`,
+      })
     : '';
 
   return i18n.t('galaxy.ariaLabel', {

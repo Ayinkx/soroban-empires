@@ -60,7 +60,7 @@ async function mockBackend(page: Page): Promise<void> {
       headers: cors,
       contentType: 'application/json',
       body: JSON.stringify({ error: 'not mocked in this test' }),
-    })
+    }),
   );
 
   // Galaxy data
@@ -69,7 +69,7 @@ async function mockBackend(page: Page): Promise<void> {
       headers: cors,
       contentType: 'application/json',
       body: JSON.stringify({ systems: GALAXY_ROWS, pagination: null }),
-    })
+    }),
   );
 
   // Player balances
@@ -78,7 +78,7 @@ async function mockBackend(page: Page): Promise<void> {
       headers: cors,
       contentType: 'application/json',
       body: JSON.stringify(PLAYER_BALANCES),
-    })
+    }),
   );
 
   // Player fleet
@@ -87,7 +87,7 @@ async function mockBackend(page: Page): Promise<void> {
       headers: cors,
       contentType: 'application/json',
       body: JSON.stringify(PLAYER_FLEET),
-    })
+    }),
   );
 
   // Player profile
@@ -100,7 +100,7 @@ async function mockBackend(page: Page): Promise<void> {
         systems_owned: 1,
         total_fleet_power: 100,
       }),
-    })
+    }),
   );
 
   // Recently active players (empty list is fine)
@@ -109,7 +109,7 @@ async function mockBackend(page: Page): Promise<void> {
       headers: cors,
       contentType: 'application/json',
       body: JSON.stringify({ players: [], pagination: null }),
-    })
+    }),
   );
 
   // Leaderboard (empty list is fine)
@@ -118,7 +118,7 @@ async function mockBackend(page: Page): Promise<void> {
       headers: cors,
       contentType: 'application/json',
       body: JSON.stringify({ players: [], pagination: null }),
-    })
+    }),
   );
 
   // Recent battles (empty list is fine)
@@ -127,12 +127,14 @@ async function mockBackend(page: Page): Promise<void> {
       headers: cors,
       contentType: 'application/json',
       body: JSON.stringify({ battles: [], pagination: null }),
-    })
+    }),
   );
 }
 
 test.describe('resource mining -> trustline setup -> balance display flow', () => {
-  test('displays resource setup banner, sets up trustlines, and shows updated balances', async ({ page }) => {
+  test('displays resource setup banner, sets up trustlines, and shows updated balances', async ({
+    page,
+  }) => {
     // Skip onboarding modal that covers the Connect button
     await page.addInitScript(() => {
       window.localStorage.setItem('soroban-empires:onboarding-dismissed', 'true');
@@ -155,12 +157,12 @@ test.describe('resource mining -> trustline setup -> balance display flow', () =
 
     // Verify wallet is connected
     await expect(
-      page.getByRole('button', { name: `Connected wallet: ${PLAYER_ADDRESS}` })
+      page.getByRole('button', { name: `Connected wallet: ${PLAYER_ADDRESS}` }),
     ).toBeVisible();
 
     // Step 2: Verify the resource setup banner appears (trustlines not yet set)
     // The banner should tell the user to set up resources
-    const setupBanner = page.locator('text=/can\'t hold.*yet/i');
+    const setupBanner = page.locator("text=/can't hold.*yet/i");
     await expect(setupBanner).toBeVisible({ timeout: 5000 });
 
     // Step 3: Click the "Set up resources" button

@@ -38,7 +38,13 @@ describe('PlayerProfile', () => {
   });
 
   it('shows the full player address', () => {
-    render(<PlayerProfile profile={profile({ address: 'GPROFILEADDR' })} isLoading={false} error={null} />);
+    render(
+      <PlayerProfile
+        profile={profile({ address: 'GPROFILEADDR' })}
+        isLoading={false}
+        error={null}
+      />,
+    );
 
     expect(screen.getByText('GPROFILEADDR')).toBeInTheDocument();
   });
@@ -49,7 +55,7 @@ describe('PlayerProfile', () => {
         profile={profile({ systemsOwned: 0, battlesWon: 0, battlesLost: 0 })}
         isLoading={false}
         error={null}
-      />
+      />,
     );
 
     expect(screen.getByText(/systems owned/i)).toBeInTheDocument();

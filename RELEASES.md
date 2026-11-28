@@ -44,3 +44,4 @@ Create a release branch from the latest `main`:
 git switch main
 git pull --ff-only origin main
 git switch -c release/<version>
+```

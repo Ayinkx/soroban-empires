@@ -53,7 +53,7 @@ app.use(
         defaultSrc: ["'none'"],
       },
     },
-  })
+  }),
 );
 
 const corsOrigins = readCorsOrigins(process.env);
@@ -190,10 +190,10 @@ async function handleReadinessCheck(_req: express.Request, res: express.Response
   }
 
   const ready = Object.values(checks).every((value) => value === 'ok');
-  res.status(ready ? 200 : 503).json({ 
-    status: ready ? 'ready' : 'not_ready', 
-    checks, 
-    timestamp: new Date().toISOString() 
+  res.status(ready ? 200 : 503).json({
+    status: ready ? 'ready' : 'not_ready',
+    checks,
+    timestamp: new Date().toISOString(),
   });
 }
 
@@ -203,7 +203,11 @@ async function handleReadinessCheck(_req: express.Request, res: express.Response
  */
 async function handleHealthCheck(_req: express.Request, res: express.Response, pool: Pool) {
   const checks: Record<string, string> = { database: 'ok', rpc: 'ok' };
-  try { await pool.query('SELECT 1'); } catch { checks.database = 'unreachable'; }
+  try {
+    await pool.query('SELECT 1');
+  } catch {
+    checks.database = 'unreachable';
+  }
   const rpcUrl = process.env.SOROBAN_RPC_URL;
   if (!rpcUrl) checks.rpc = 'not_configured';
   else {
@@ -215,8 +219,12 @@ async function handleHealthCheck(_req: express.Request, res: express.Response, p
         signal: AbortSignal.timeout(3000),
       });
       if (!rpc.ok) checks.rpc = 'unreachable';
-    } catch { checks.rpc = 'unreachable'; }
+    } catch {
+      checks.rpc = 'unreachable';
+    }
   }
   const healthy = Object.values(checks).every((value) => value === 'ok');
-  res.status(healthy ? 200 : 503).json({ status: healthy ? 'ok' : 'degraded', checks, timestamp: new Date().toISOString() });
+  res
+    .status(healthy ? 200 : 503)
+    .json({ status: healthy ? 'ok' : 'degraded', checks, timestamp: new Date().toISOString() });
 }

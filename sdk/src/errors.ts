@@ -105,7 +105,9 @@ export function validateStellarAddress(address: string): void {
     throw new ValidationError('Address must be a non-empty string');
   }
   if (address.length !== 56) {
-    throw new ValidationError(`Invalid address length: expected 56 characters, got ${address.length}`);
+    throw new ValidationError(
+      `Invalid address length: expected 56 characters, got ${address.length}`,
+    );
   }
   if (!address.startsWith('G') && !address.startsWith('C')) {
     throw new ValidationError('Address must start with G (account) or C (contract)');

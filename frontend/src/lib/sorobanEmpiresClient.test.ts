@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { buildSorobanEmpiresClientConfig, getNetworkLabel, readResourceIssuer } from './sorobanEmpiresClient';
+import {
+  buildSorobanEmpiresClientConfig,
+  getNetworkLabel,
+  readResourceIssuer,
+} from './sorobanEmpiresClient';
 
 function validEnv(): Record<string, string | undefined> {
   return {

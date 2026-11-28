@@ -1,23 +1,30 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { log, getCorrelationId, correlationMiddleware } from './logger';
+import { log, getCorrelationId } from './logger';
 
-const originalConsoleLog = console.log;
-const logSpy = vi.fn();
+function spyOnStdoutWrite() {
+  return vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+}
+
+let writeSpy: ReturnType<typeof spyOnStdoutWrite>;
 
 beforeEach(() => {
-  logSpy.mockReset();
-  console.log = logSpy;
+  writeSpy = spyOnStdoutWrite();
 });
 
 afterEach(() => {
-  console.log = originalConsoleLog;
+  writeSpy.mockRestore();
 });
+
+function lastLog(): Record<string, unknown> {
+  const call = writeSpy.mock.calls.at(-1);
+  return JSON.parse(String(call?.[0]));
+}
 
 describe('logger', () => {
   it('logs structured JSON with level and message', () => {
     log('info', 'test message');
-    expect(logSpy).toHaveBeenCalledTimes(1);
-    const parsed = JSON.parse(logSpy.mock.calls[0][0]);
+    expect(writeSpy).toHaveBeenCalledTimes(1);
+    const parsed = lastLog();
     expect(parsed.level).toBe('info');
     expect(parsed.message).toBe('test message');
     expect(parsed.timestamp).toBeDefined();
@@ -25,7 +32,7 @@ describe('logger', () => {
 
   it('includes extra fields in the log output', () => {
     log('warn', 'slow query', { duration: 500, table: 'fleets' });
-    const parsed = JSON.parse(logSpy.mock.calls[0][0]);
+    const parsed = lastLog();
     expect(parsed.level).toBe('warn');
     expect(parsed.message).toBe('slow query');
     expect(parsed.duration).toBe(500);
@@ -34,7 +41,7 @@ describe('logger', () => {
 
   it('logs at error level', () => {
     log('error', 'something broke', { code: 'E_X' });
-    const parsed = JSON.parse(logSpy.mock.calls[0][0]);
+    const parsed = lastLog();
     expect(parsed.level).toBe('error');
     expect(parsed.code).toBe('E_X');
   });

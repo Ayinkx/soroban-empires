@@ -1,6 +1,10 @@
 import { Contract, nativeToScVal, xdr } from '@stellar/stellar-sdk';
 import { SorobanEmpiresClient, TransactionSigner } from './client.js';
-import { validateStellarAddress, validateNonNegativeInteger, validatePositiveInteger } from './errors.js';
+import {
+  validateStellarAddress,
+  validateNonNegativeInteger,
+  validatePositiveInteger,
+} from './errors.js';
 
 export type UnitType = 'Scout' | 'Fighter' | 'Cruiser' | 'Dreadnought';
 
@@ -26,10 +30,10 @@ export interface UnitCost {
  */
 export function getUnitCost(unit: UnitType): UnitCost {
   const costs: Record<UnitType, UnitCost> = {
-    Scout:        { iron: 10n,  energy: 5n  },
-    Fighter:      { iron: 25n,  energy: 15n },
-    Cruiser:      { iron: 60n,  energy: 40n },
-    Dreadnought:  { iron: 150n, energy: 100n },
+    Scout: { iron: 10n, energy: 5n },
+    Fighter: { iron: 25n, energy: 15n },
+    Cruiser: { iron: 60n, energy: 40n },
+    Dreadnought: { iron: 150n, energy: 100n },
   };
   return costs[unit];
 }
@@ -46,14 +50,13 @@ export interface UnitUpkeep {
  */
 export function getUnitUpkeep(unit: UnitType): UnitUpkeep {
   const upkeep: Record<UnitType, UnitUpkeep> = {
-    Scout:        { energy: 1n },
-    Fighter:      { energy: 2n },
-    Cruiser:      { energy: 5n },
-    Dreadnought:  { energy: 12n },
+    Scout: { energy: 1n },
+    Fighter: { energy: 2n },
+    Cruiser: { energy: 5n },
+    Dreadnought: { energy: 12n },
   };
   return upkeep[unit];
 }
-
 
 /**
  * Returns total attack power of a fleet.
@@ -62,12 +65,7 @@ export function getUnitUpkeep(unit: UnitType): UnitUpkeep {
  * @returns The sum of each unit type's count multiplied by its attack stat.
  */
 export function calculateFleetAttack(fleet: Fleet): number {
-  return (
-    fleet.scouts * 2 +
-    fleet.fighters * 5 +
-    fleet.cruisers * 12 +
-    fleet.dreadnoughts * 30
-  );
+  return fleet.scouts * 2 + fleet.fighters * 5 + fleet.cruisers * 12 + fleet.dreadnoughts * 30;
 }
 
 /**
@@ -77,12 +75,7 @@ export function calculateFleetAttack(fleet: Fleet): number {
  * @returns The sum of each unit type's count multiplied by its defense stat.
  */
 export function calculateFleetDefense(fleet: Fleet): number {
-  return (
-    fleet.scouts * 1 +
-    fleet.fighters * 3 +
-    fleet.cruisers * 8 +
-    fleet.dreadnoughts * 20
-  );
+  return fleet.scouts * 1 + fleet.fighters * 3 + fleet.cruisers * 8 + fleet.dreadnoughts * 20;
 }
 
 /**
@@ -93,10 +86,7 @@ export function calculateFleetDefense(fleet: Fleet): number {
  */
 export function isFleetEmpty(fleet: Fleet): boolean {
   return (
-    fleet.scouts === 0 &&
-    fleet.fighters === 0 &&
-    fleet.cruisers === 0 &&
-    fleet.dreadnoughts === 0
+    fleet.scouts === 0 && fleet.fighters === 0 && fleet.cruisers === 0 && fleet.dreadnoughts === 0
   );
 }
 
@@ -172,7 +162,12 @@ export class FleetClient {
    * @returns A promise that resolves when the build transaction is confirmed on-chain.
    * @throws If the player has insufficient resources or the transaction fails.
    */
-  async buildUnit(playerAddress: string, unitType: UnitType, count: number, sign: TransactionSigner): Promise<void> {
+  async buildUnit(
+    playerAddress: string,
+    unitType: UnitType,
+    count: number,
+    sign: TransactionSigner,
+  ): Promise<void> {
     validateStellarAddress(playerAddress);
     validatePositiveInteger(count, 'count');
     const contract = new Contract(this.client.contractIds.fleet);
@@ -182,7 +177,7 @@ export class FleetClient {
         'build_unit',
         nativeToScVal(playerAddress, { type: 'address' }),
         unitTypeToScVal(unitType),
-        nativeToScVal(count, { type: 'u32' })
+        nativeToScVal(count, { type: 'u32' }),
       ),
       sign,
     });
@@ -198,7 +193,11 @@ export class FleetClient {
    * @throws If the cooldown period has not elapsed, the target system is not
    *   adjacent, or the transaction fails.
    */
-  async moveFleet(playerAddress: string, targetSystemId: number, sign: TransactionSigner): Promise<void> {
+  async moveFleet(
+    playerAddress: string,
+    targetSystemId: number,
+    sign: TransactionSigner,
+  ): Promise<void> {
     validateStellarAddress(playerAddress);
     validateNonNegativeInteger(targetSystemId, 'targetSystemId');
     const contract = new Contract(this.client.contractIds.fleet);
@@ -207,7 +206,7 @@ export class FleetClient {
       operation: contract.call(
         'move_fleet',
         nativeToScVal(playerAddress, { type: 'address' }),
-        nativeToScVal(targetSystemId, { type: 'u32' })
+        nativeToScVal(targetSystemId, { type: 'u32' }),
       ),
       sign,
     });

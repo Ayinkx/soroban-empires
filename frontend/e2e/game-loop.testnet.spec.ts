@@ -19,7 +19,7 @@ import { test, expect, type Page } from '@playwright/test';
  */
 test.skip(
   !process.env.E2E_TESTNET || !process.env.E2E_MOVE_TARGET,
-  'testnet-only: set E2E_TESTNET=1 and E2E_MOVE_TARGET=<adjacent system id>'
+  'testnet-only: set E2E_TESTNET=1 and E2E_MOVE_TARGET=<adjacent system id>',
 );
 
 /** Each transaction waits for testnet confirmation, so the wait budget is generous. */
@@ -27,7 +27,10 @@ const CHAIN_WAIT = { timeout: 120_000 };
 
 /** Reads the count shown for a unit type in the "Your Fleet" panel, e.g. 5 from "5Scouts". */
 async function readUnitCount(page: Page, label: string): Promise<number> {
-  const cell = page.locator('div').filter({ hasText: new RegExp(`^\\d+${label}$`) }).first();
+  const cell = page
+    .locator('div')
+    .filter({ hasText: new RegExp(`^\\d+${label}$`) })
+    .first();
   const text = await cell.locator('span').first().textContent();
   return Number(text);
 }
@@ -54,14 +57,10 @@ test('claim -> build -> move -> battle reflects the on-chain outcome at each ste
   await page.goto('/');
   await page.getByRole('button', { name: 'Connect Freighter' }).click();
   // Approve the connection in the Freighter window when it opens.
-  await expect(page.getByRole('button', { name: /^Connected wallet: G/ })).toBeVisible(
-    CHAIN_WAIT
-  );
+  await expect(page.getByRole('button', { name: /^Connected wallet: G/ })).toBeVisible(CHAIN_WAIT);
 
   // 1. Claim the first unclaimed system.
-  const unclaimed = page
-    .locator('[data-testid^="galaxy-cell-"][aria-label*="unclaimed"]')
-    .first();
+  const unclaimed = page.locator('[data-testid^="galaxy-cell-"][aria-label*="unclaimed"]').first();
   await expect(unclaimed).toBeVisible(CHAIN_WAIT);
   const claimedId = await systemIdOf(unclaimed);
 
@@ -72,7 +71,7 @@ test('claim -> build -> move -> battle reflects the on-chain outcome at each ste
   await expect(galaxyCell(page, claimedId)).toHaveAttribute(
     'aria-label',
     /owned by you/,
-    CHAIN_WAIT
+    CHAIN_WAIT,
   );
 
   // 2. Build one Scout and check the fleet count goes up by one.

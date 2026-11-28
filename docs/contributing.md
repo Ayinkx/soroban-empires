@@ -58,11 +58,11 @@ cd frontend && pnpm dev
 
 ## Branch Naming
 
-| Type | Pattern | Example |
-|---|---|---|
-| Feature | `feat/<short-description>` | `feat/fleet-contract` |
-| Bug fix | `fix/<short-description>` | `fix/claim-system-panic` |
-| Docs | `docs/<short-description>` | `docs/battle-mechanics` |
+| Type     | Pattern                        | Example                    |
+| -------- | ------------------------------ | -------------------------- |
+| Feature  | `feat/<short-description>`     | `feat/fleet-contract`      |
+| Bug fix  | `fix/<short-description>`      | `fix/claim-system-panic`   |
+| Docs     | `docs/<short-description>`     | `docs/battle-mechanics`    |
 | Refactor | `refactor/<short-description>` | `refactor/indexer-polling` |
 
 Always branch off `main`.
@@ -82,6 +82,7 @@ We follow [Conventional Commits](https://www.conventionalcommits.org/):
 **Scopes:** `contracts`, `sdk`, `frontend`, `backend`, `docs`, `ci`
 
 **Examples:**
+
 ```
 feat(contracts): implement fleet contract unit building
 fix(backend): handle missing system_id in galaxy route

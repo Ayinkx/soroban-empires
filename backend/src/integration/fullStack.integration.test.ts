@@ -117,7 +117,13 @@ async function startMockRpc(events: RawEvent[], latestLedger: number): Promise<M
       res.setHeader('Content-Type', 'application/json');
 
       if (call.method !== 'getEvents') {
-        res.end(JSON.stringify({ jsonrpc: '2.0', id: call.id, error: { code: -32601, message: 'not mocked' } }));
+        res.end(
+          JSON.stringify({
+            jsonrpc: '2.0',
+            id: call.id,
+            error: { code: -32601, message: 'not mocked' },
+          }),
+        );
         return;
       }
 
@@ -136,7 +142,7 @@ async function startMockRpc(events: RawEvent[], latestLedger: number): Promise<M
             oldestLedgerCloseTime: '1763600000',
             cursor: `${latestLedger}-0`,
           },
-        })
+        }),
       );
     });
   });
@@ -196,108 +202,122 @@ async function waitFor<T>(probe: () => Promise<T | undefined>, timeoutMs = 10_00
 
 // ── Test ──────────────────────────────────────────────────────────────────────
 
-describe.skipIf(skipReason !== null)('full stack: mock RPC -> indexer -> processor -> Postgres -> API (#309)', () => {
-  const GALAXY_CONTRACT = StrKey.encodeContract(Buffer.alloc(32, 7));
-  const PLAYER = Keypair.random().publicKey();
-  const SYSTEM_ID = 7;
-  const EVENT_LEDGER = 1_200;
-  const LATEST_LEDGER = 1_234;
-  const testDatabase = `soroban-empires_it_${process.pid}_${Date.now()}`;
+describe.skipIf(skipReason !== null)(
+  'full stack: mock RPC -> indexer -> processor -> Postgres -> API (#309)',
+  () => {
+    const GALAXY_CONTRACT = StrKey.encodeContract(Buffer.alloc(32, 7));
+    const PLAYER = Keypair.random().publicKey();
+    const SYSTEM_ID = 7;
+    const EVENT_LEDGER = 1_200;
+    const LATEST_LEDGER = 1_234;
+    const testDatabase = `soroban-empires_it_${process.pid}_${Date.now()}`;
 
-  let adminUrl: string;
-  let adminPool: Pool;
-  let db: Pool;
-  let rpc: MockRpc;
-  let indexer: EventListenerHandle | undefined;
+    let adminUrl: string;
+    let adminPool: Pool;
+    let db: Pool;
+    let rpc: MockRpc;
+    let indexer: EventListenerHandle | undefined;
 
-  beforeAll(async () => {
-    adminUrl = startPostgres();
-    adminPool = new Pool({ connectionString: adminUrl });
-    await adminPool.query(`CREATE DATABASE ${testDatabase}`);
+    beforeAll(async () => {
+      adminUrl = startPostgres();
+      adminPool = new Pool({ connectionString: adminUrl });
+      await adminPool.query(`CREATE DATABASE ${testDatabase}`);
 
-    const databaseUrl = withDatabase(adminUrl, testDatabase);
-    await runner({
-      databaseUrl,
-      dir: MIGRATIONS_DIR,
-      direction: 'up',
-      migrationsTable: 'pgmigrations',
-      count: Infinity,
-      log: () => {},
-    });
-    db = new Pool({ connectionString: databaseUrl });
+      const databaseUrl = withDatabase(adminUrl, testDatabase);
+      await runner({
+        databaseUrl,
+        dir: MIGRATIONS_DIR,
+        direction: 'up',
+        migrationsTable: 'pgmigrations',
+        count: Infinity,
+        log: () => {},
+      });
+      db = new Pool({ connectionString: databaseUrl });
 
-    // Star systems are created at galaxy initialization, not by the indexer,
-    // so the row the `claimed` event updates has to exist up front.
-    await db.query(
-      `INSERT INTO star_systems (system_id, coord_x, coord_y, resource_type, resource_yield, defense_rating)
+      // Star systems are created at galaxy initialization, not by the indexer,
+      // so the row the `claimed` event updates has to exist up front.
+      await db.query(
+        `INSERT INTO star_systems (system_id, coord_x, coord_y, resource_type, resource_yield, defense_rating)
        VALUES ($1, 3, 0, 'Iron', 10, 5)`,
-      [SYSTEM_ID]
-    );
+        [SYSTEM_ID],
+      );
 
-    rpc = await startMockRpc([claimedEvent(GALAXY_CONTRACT, PLAYER, SYSTEM_ID, EVENT_LEDGER)], LATEST_LEDGER);
-  }, 180_000);
+      rpc = await startMockRpc(
+        [claimedEvent(GALAXY_CONTRACT, PLAYER, SYSTEM_ID, EVENT_LEDGER)],
+        LATEST_LEDGER,
+      );
+    }, 180_000);
 
-  afterAll(async () => {
-    indexer?.stop();
-    await rpc?.close();
-    await db?.end();
-    if (adminPool) {
-      await adminPool.query(`DROP DATABASE IF EXISTS ${testDatabase} WITH (FORCE)`).catch(() => {});
-      await adminPool.end();
-    }
-    stopPostgres();
-  }, 60_000);
+    afterAll(async () => {
+      indexer?.stop();
+      await rpc?.close();
+      await db?.end();
+      if (adminPool) {
+        await adminPool
+          .query(`DROP DATABASE IF EXISTS ${testDatabase} WITH (FORCE)`)
+          .catch(() => {});
+        await adminPool.end();
+      }
+      stopPostgres();
+    }, 60_000);
 
-  it('a claimed event fed through the real indexer is served by the API', async () => {
-    const api = buildApi(db);
-    const indexerErrors: unknown[] = [];
+    it('a claimed event fed through the real indexer is served by the API', async () => {
+      const api = buildApi(db);
+      const indexerErrors: unknown[] = [];
 
-    // Before indexing, the API knows nothing about the player.
-    expect((await request(api).get(`/player/${PLAYER}`)).status).toBe(404);
+      // Before indexing, the API knows nothing about the player.
+      expect((await request(api).get(`/player/${PLAYER}`)).status).toBe(404);
 
-    indexer = await startIndexer({
-      db,
-      rpcUrl: rpc.url,
-      allowHttp: true,
-      contractIds: [GALAXY_CONTRACT],
-      // Comfortably longer than one mock round-trip so poll cycles never
-      // overlap (startEventListener does not guard against that itself).
-      pollIntervalMs: 250,
-      onError: (err) => indexerErrors.push(err),
-    });
+      indexer = await startIndexer({
+        db,
+        rpcUrl: rpc.url,
+        allowHttp: true,
+        contractIds: [GALAXY_CONTRACT],
+        // Comfortably longer than one mock round-trip so poll cycles never
+        // overlap (startEventListener does not guard against that itself).
+        pollIntervalMs: 250,
+        onError: (err) => indexerErrors.push(err),
+      });
 
-    const player = await waitFor(async () => {
-      const res = await request(api).get(`/player/${PLAYER}`);
-      return res.status === 200 ? res.body.player : undefined;
-    });
-    expect(player).toMatchObject({ address: PLAYER, systems_owned: 1 });
+      const player = await waitFor(async () => {
+        const res = await request(api).get(`/player/${PLAYER}`);
+        return res.status === 200 ? res.body.player : undefined;
+      });
+      expect(player).toMatchObject({ address: PLAYER, systems_owned: 1 });
 
-    const system = await request(api).get(`/galaxy/${SYSTEM_ID}`);
-    expect(system.status).toBe(200);
-    expect(system.body).toMatchObject({
-      system: expect.objectContaining({ system_id: SYSTEM_ID, owner: PLAYER, last_claimed: String(EVENT_LEDGER) }),
-    });
+      const system = await request(api).get(`/galaxy/${SYSTEM_ID}`);
+      expect(system.status).toBe(200);
+      expect(system.body).toMatchObject({
+        system: expect.objectContaining({
+          system_id: SYSTEM_ID,
+          owner: PLAYER,
+          last_claimed: String(EVENT_LEDGER),
+        }),
+      });
 
-    const leaderboard = await request(api).get('/leaderboard');
-    expect(leaderboard.body.players.map((p: { address: string }) => p.address)).toContain(PLAYER);
+      const leaderboard = await request(api).get('/leaderboard');
+      expect(leaderboard.body.players.map((p: { address: string }) => p.address)).toContain(PLAYER);
 
-    // The indexer asked the RPC for this contract's events, starting from the
-    // fresh database's cursor, and persisted where to resume.
-    const firstCall = rpc.requests.find((r) => r.method === 'getEvents');
-    expect(firstCall?.params.filters).toEqual([{ type: 'contract', contractIds: [GALAXY_CONTRACT] }]);
+      // The indexer asked the RPC for this contract's events, starting from the
+      // fresh database's cursor, and persisted where to resume.
+      const firstCall = rpc.requests.find((r) => r.method === 'getEvents');
+      expect(firstCall?.params.filters).toEqual([
+        { type: 'contract', contractIds: [GALAXY_CONTRACT] },
+      ]);
 
-    const cursor = await waitFor(async () => {
-      const { rows } = await db.query('SELECT last_ledger FROM indexer_state WHERE id = 1');
-      return Number(rows[0]?.last_ledger) === LATEST_LEDGER + 1 ? rows[0].last_ledger : undefined;
-    });
-    expect(Number(cursor)).toBe(LATEST_LEDGER + 1);
+      const cursor = await waitFor(async () => {
+        const { rows } = await db.query('SELECT last_ledger FROM indexer_state WHERE id = 1');
+        return Number(rows[0]?.last_ledger) === LATEST_LEDGER + 1 ? rows[0].last_ledger : undefined;
+      });
+      expect(Number(cursor)).toBe(LATEST_LEDGER + 1);
 
-    // Later polls resume past the event, so it is not applied twice.
-    await waitFor(async () => (rpc.requests.length >= 3 ? true : undefined));
-    expect(rpc.requests[rpc.requests.length - 1].params.startLedger).toBe(LATEST_LEDGER + 1);
-    const again = await request(api).get(`/player/${PLAYER}`);
-    expect(again.body.player.systems_owned).toBe(1);
+      // Later polls resume past the event, so it is not applied twice.
+      await waitFor(async () => (rpc.requests.length >= 3 ? true : undefined));
+      expect(rpc.requests[rpc.requests.length - 1].params.startLedger).toBe(LATEST_LEDGER + 1);
+      const again = await request(api).get(`/player/${PLAYER}`);
+      expect(again.body.player.systems_owned).toBe(1);
 
-    expect(indexerErrors).toEqual([]);
-  }, 30_000);
-});
+      expect(indexerErrors).toEqual([]);
+    }, 30_000);
+  },
+);

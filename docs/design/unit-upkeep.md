@@ -25,12 +25,12 @@ a steady drain, so a large fleet has to be paid for over time.
 Rates are Energy per unit per period. Each one is set against that unit's build
 Energy cost, so the upkeep is a fixed share of what the unit cost to build:
 
-| Unit | Build cost (Iron / Energy) | Upkeep (Energy / period) | Upkeep as share of build Energy |
-|---|---|---|---|
-| Scout | 10 / 5 | 1 | 20% |
-| Fighter | 25 / 15 | 2 | ~13% |
-| Cruiser | 60 / 40 | 5 | 12.5% |
-| Dreadnought | 150 / 100 | 12 | 12% |
+| Unit        | Build cost (Iron / Energy) | Upkeep (Energy / period) | Upkeep as share of build Energy |
+| ----------- | -------------------------- | ------------------------ | ------------------------------- |
+| Scout       | 10 / 5                     | 1                        | 20%                             |
+| Fighter     | 25 / 15                    | 2                        | ~13%                            |
+| Cruiser     | 60 / 40                    | 5                        | 12.5%                           |
+| Dreadnought | 150 / 100                  | 12                       | 12%                             |
 
 **Recommendation:** keep these values. Cheap units are upkept at a higher
 share of their build cost, so a fleet of Scouts is not a free way to hold

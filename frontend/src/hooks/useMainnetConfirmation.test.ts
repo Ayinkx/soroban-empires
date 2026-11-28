@@ -11,7 +11,7 @@ describe('useMainnetConfirmation', () => {
     const promise = result.current.signTransactionWithConfirmation(
       'TEST_XDR',
       TESTNET_PASSPHRASE,
-      'Test Action'
+      'Test Action',
     );
 
     await waitFor(() => {
@@ -30,7 +30,7 @@ describe('useMainnetConfirmation', () => {
     const promise = result.current.signTransactionWithConfirmation(
       'MAINNET_XDR',
       MAINNET_PASSPHRASE,
-      'Mainnet Action'
+      'Mainnet Action',
     );
 
     await waitFor(() => {
@@ -65,7 +65,7 @@ describe('useMainnetConfirmation', () => {
     const promise = result.current.signTransactionWithConfirmation(
       'MAINNET_XDR',
       MAINNET_PASSPHRASE,
-      'Mainnet Action'
+      'Mainnet Action',
     );
 
     await waitFor(() => {
@@ -88,7 +88,7 @@ describe('useMainnetConfirmation', () => {
     const promise = result.current.signTransactionWithConfirmation(
       'MAINNET_XDR',
       MAINNET_PASSPHRASE,
-      'Mainnet Action'
+      'Mainnet Action',
     );
 
     await waitFor(() => {
@@ -111,7 +111,7 @@ describe('useMainnetConfirmation', () => {
     const promise = result.current.signTransactionWithConfirmation(
       'CUSTOM_XDR',
       'Custom Network Passphrase',
-      'Custom Action'
+      'Custom Action',
     );
 
     await waitFor(() => {

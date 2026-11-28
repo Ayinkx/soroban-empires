@@ -10,20 +10,21 @@ The galaxy is a procedurally generated grid of star systems, initialized once wh
 
 Each star system has:
 
-| Property | Description |
-|---|---|
-| `coord_x`, `coord_y` | Grid coordinates — determines adjacency for fleet movement |
-| `owner` | Stellar address of the current owner, or unclaimed |
-| `resource_type` | One of: Iron, Energy, Plasma |
-| `resource_yield` | Amount of resources produced per mining cycle (10–50 units) |
-| `defense_rating` | Base defense value (5–20), adds to defender fleet stats in battle |
-| `last_claimed` | Ledger timestamp of the last mining action |
+| Property             | Description                                                       |
+| -------------------- | ----------------------------------------------------------------- |
+| `coord_x`, `coord_y` | Grid coordinates — determines adjacency for fleet movement        |
+| `owner`              | Stellar address of the current owner, or unclaimed                |
+| `resource_type`      | One of: Iron, Energy, Plasma                                      |
+| `resource_yield`     | Amount of resources produced per mining cycle (10–50 units)       |
+| `defense_rating`     | Base defense value (5–20), adds to defender fleet stats in battle |
+| `last_claimed`       | Ledger timestamp of the last mining action                        |
 
 ---
 
 ## Claiming a System
 
 Any player can claim an unclaimed star system by calling `galaxy-map.claim_system`. Requirements:
+
 - The system must have no current owner
 - The player must sign the transaction (Soroban auth enforced)
 
@@ -35,13 +36,14 @@ Once claimed, the system appears in the player's owned systems list and begins p
 
 Three resource types exist, each issued as a native Stellar asset:
 
-| Resource | Symbol | Primary use |
-|---|---|---|
-| Iron | `IRON` | Build Scout, Fighter, Cruiser units |
-| Energy | `NRGY` | Build Dreadnoughts, power fleet movement |
-| Plasma | `PLSM` | Advanced units and future upgrades |
+| Resource | Symbol | Primary use                              |
+| -------- | ------ | ---------------------------------------- |
+| Iron     | `IRON` | Build Scout, Fighter, Cruiser units      |
+| Energy   | `NRGY` | Build Dreadnoughts, power fleet movement |
+| Plasma   | `PLSM` | Advanced units and future upgrades       |
 
 Since they are real Stellar assets, players can:
+
 - Hold them in their Freighter wallet
 - Trade them freely on the Stellar DEX
 - Send them to other players
@@ -74,12 +76,12 @@ reads open offers from Soroban. The resources contract must be upgraded before t
 
 Each player has one fleet, tracked by the `fleet` contract. Fleets are composed of units:
 
-| Unit | Attack | Defense | Iron cost | Energy cost |
-|---|---|---|---|---|
-| Scout | 2 | 1 | 10 | 5 |
-| Fighter | 5 | 3 | 25 | 15 |
-| Cruiser | 12 | 8 | 60 | 40 |
-| Dreadnought | 30 | 20 | 150 | 100 |
+| Unit        | Attack | Defense | Iron cost | Energy cost |
+| ----------- | ------ | ------- | --------- | ----------- |
+| Scout       | 2      | 1       | 10        | 5           |
+| Fighter     | 5      | 3       | 25        | 15          |
+| Cruiser     | 12     | 8       | 60        | 40          |
+| Dreadnought | 30     | 20      | 150       | 100         |
 
 **Building units:** Players call `fleet.build_unit`, spending resources from their balance. Units are added to their fleet immediately.
 
@@ -126,11 +128,13 @@ Star systems can be upgraded to increase their defensive capability using plasma
 When a system is upgraded via `galaxy-map.upgrade_system`, its `upgrade_level` increases by 1. Each upgrade level adds **5 defense points** to the system during combat.
 
 **Formula:**
+
 ```
 system_defense = system.defense_rating + (system.upgrade_level * 5)
 ```
 
 **Example:**
+
 - A system with `defense_rating: 10` and `upgrade_level: 0` has 10 defense points in battle
 - After 1 upgrade: `10 + (1 * 5) = 15` defense points
 - After 2 upgrades: `10 + (2 * 5) = 20` defense points
@@ -167,10 +171,10 @@ spam.
 
 ### Event list
 
-| Event | Effect on the targeted system | On-chain emission |
-|---|---|---|
-| **Pirate raid** | Reduces `defense_rating` by 3 (floored at 1) until the next event cycle | `pirate_raid(system_id, magnitude)` |
-| **Resource surge** | Increases `resource_yield` by 10 until the next event cycle | `resource_surge(system_id, bonus)` |
+| Event              | Effect on the targeted system                                           | On-chain emission                   |
+| ------------------ | ----------------------------------------------------------------------- | ----------------------------------- |
+| **Pirate raid**    | Reduces `defense_rating` by 3 (floored at 1) until the next event cycle | `pirate_raid(system_id, magnitude)` |
+| **Resource surge** | Increases `resource_yield` by 10 until the next event cycle             | `resource_surge(system_id, bonus)`  |
 
 ### Trigger mechanism
 
@@ -191,4 +195,3 @@ spam.
 A `galaxy_events` table records every on-chain occurrence. The processor handles
 `pirate_raid` and `resource_surge` topics and writes `(event_type, system_id, magnitude,
 ledger_sequence)` rows. `GET /events` returns recent occurrences paginated like `GET /battles`.
-

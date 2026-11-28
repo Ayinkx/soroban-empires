@@ -30,11 +30,13 @@ SELECT * FROM indexer_cursor ORDER BY updated_at DESC LIMIT 1;
 ```
 
 Output columns:
+
 - `ledger_sequence`: The last ledger the indexer processed
 - `updated_at`: Timestamp of the last successful sync
 - `contract_id`: Which contract this cursor tracks
 
 **How to interpret:**
+
 - If `updated_at` is more than 2 minutes old, lag is likely.
 - If `updated_at` is more than 10 minutes old, lag is severe.
 
@@ -65,31 +67,39 @@ Look for a metric like `indexer_last_poll_ms`. If it's consistently growing (e.g
 ### Checklist
 
 1. **Is the indexer process running?**
+
    ```bash
    systemctl status soroban-empires-indexer
    ```
+
    If stopped, restart it: `systemctl start soroban-empires-indexer`
 
 2. **Are database writes working?**
+
    ```bash
    psql $DATABASE_URL -c "INSERT INTO test_table (id) VALUES (1);"
    ```
+
    If this fails, database connectivity or disk space is the issue.
 
 3. **Can the indexer reach Soroban RPC?**
+
    ```bash
    curl -X POST $SOROBAN_RPC_URL \
      -H "Content-Type: application/json" \
      -d '{"jsonrpc":"2.0", "id":1, "method":"getLatestLedger"}' 2>&1 | head -20
    ```
+
    If timeouts or connection refused, RPC is unreachable.
 
 4. **Are there permission errors?**
+
    ```bash
    journalctl -u soroban-empires-indexer | grep -i "permission\|denied"
    ```
 
 5. **Is disk full?**
+
    ```bash
    df -h /var/lib/postgresql
    ```
@@ -101,13 +111,13 @@ Look for a metric like `indexer_last_poll_ms`. If it's consistently growing (e.g
 
 ### Common Causes
 
-| Symptom | Likely Cause | Fix |
-|---|---|---|
-| Indexer process dead | Service crashed or was stopped | `systemctl start soroban-empires-indexer` |
-| Cursor very old, RPC unreachable | Soroban RPC down | Wait for RPC to recover, or switch to backup RPC |
-| Cursor old, database full | Disk exhausted | Add disk space or archive old events |
-| Cursor old, permission denied in logs | Database user lacks write permission | Grant `INSERT, UPDATE` on all tables to the indexer user |
-| High CPU in indexer process | Event volume spike or N+1 query in processor | Check processor.ts for inefficiencies, restart indexer |
+| Symptom                               | Likely Cause                                 | Fix                                                      |
+| ------------------------------------- | -------------------------------------------- | -------------------------------------------------------- |
+| Indexer process dead                  | Service crashed or was stopped               | `systemctl start soroban-empires-indexer`                |
+| Cursor very old, RPC unreachable      | Soroban RPC down                             | Wait for RPC to recover, or switch to backup RPC         |
+| Cursor old, database full             | Disk exhausted                               | Add disk space or archive old events                     |
+| Cursor old, permission denied in logs | Database user lacks write permission         | Grant `INSERT, UPDATE` on all tables to the indexer user |
+| High CPU in indexer process           | Event volume spike or N+1 query in processor | Check processor.ts for inefficiencies, restart indexer   |
 
 ---
 
@@ -131,7 +141,7 @@ If the cursor is corrupt or pointing to a deleted ledger, manually reset it:
 
 ```bash
 psql $DATABASE_URL <<SQL
-UPDATE indexer_cursor 
+UPDATE indexer_cursor
 SET ledger_sequence = (SELECT MAX(sequence) FROM contract_events) - 1000,
     updated_at = CURRENT_TIMESTAMP
 WHERE contract_id = 'C...';
@@ -173,15 +183,19 @@ systemctl restart soroban-empires-indexer
 After recovery, verify the indexer is healthy:
 
 1. **Check the cursor is advancing:**
+
    ```bash
    psql $DATABASE_URL -c "SELECT updated_at FROM indexer_cursor ORDER BY updated_at DESC LIMIT 1;"
    ```
+
    Run this twice, 10 seconds apart. `updated_at` should change.
 
 2. **Check the API reflects current state:**
+
    ```bash
    curl http://localhost:3000/leaderboard | jq '.[0].systems_owned'
    ```
+
    The numbers should match your in-game state.
 
 3. **Check logs for errors:**
@@ -204,6 +218,7 @@ After recovery, verify the indexer is healthy:
 ## Escalation
 
 If you cannot recover after 30 minutes, contact the maintainers on the project's Slack. Provide:
+
 - Output of `systemctl status soroban-empires-indexer`
 - Output of `journalctl -u soroban-empires-indexer -n 100`
 - Output of `SELECT * FROM indexer_cursor ORDER BY updated_at DESC LIMIT 1;`

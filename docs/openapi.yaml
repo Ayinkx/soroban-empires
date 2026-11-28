@@ -41,7 +41,11 @@ paths:
     get:
       summary: List star systems
       parameters:
-        - { name: limit, in: query, schema: { type: integer, minimum: 0, maximum: 500, default: 100 } }
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 0, maximum: 500, default: 100 },
+          }
         - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
       responses:
         '200':
@@ -128,6 +132,10 @@ paths:
     get:
       summary: Get the player leaderboard
       responses: { '200': { description: Ranked players } }
+  /leaderboard/alliances:
+    get:
+      summary: Get the alliance leaderboard
+      responses: { '200': { description: Ranked alliances } }
   /trades:
     get:
       summary: List open trade offers

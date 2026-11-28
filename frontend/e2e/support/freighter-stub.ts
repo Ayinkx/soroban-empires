@@ -34,7 +34,7 @@ export function installFreighterStub(publicKey: string): void {
         messagedId: request.messageId,
         ...payload,
       },
-      window.location.origin
+      window.location.origin,
     );
   });
 }

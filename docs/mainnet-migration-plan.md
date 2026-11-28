@@ -22,12 +22,13 @@ Use a **Stellar multi-signature account** as the admin address for all four cont
 
 Soroban's `require_auth` works natively against multi-sig Stellar accounts — no custom threshold logic is needed in the contracts. The account's signing thresholds should be configured as follows:
 
-| Operation | Threshold |
-|---|---|
-| General (day-to-day admin) | 2-of-3 signers |
+| Operation                                     | Threshold      |
+| --------------------------------------------- | -------------- |
+| General (day-to-day admin)                    | 2-of-3 signers |
 | High (asset admin changes, contract upgrades) | 3-of-3 signers |
 
 **Signer custody:**
+
 - Signer A: hardware wallet held by core maintainer 1
 - Signer B: hardware wallet held by core maintainer 2
 - Signer C: paper/offline backup stored in a physically separate location
@@ -78,6 +79,7 @@ The pause must be exercised on testnet before mainnet launch to verify the multi
 Soroban supports WASM upgrades via `update_current_contract_wasm`. An upgrade function should be added to each contract (admin-gated) before mainnet launch. Until then, an upgrade requires redeployment and re-initialization, which is destructive to on-chain state.
 
 If a critical bug is found post-launch before an upgrade path exists:
+
 1. Pause the affected contract immediately.
 2. Announce the pause publicly with a brief explanation.
 3. Assess whether a re-deployment with migrated state is feasible or whether a rollback to a previous ledger sequence is necessary (the latter requires coordination with Stellar validators and is a last resort).

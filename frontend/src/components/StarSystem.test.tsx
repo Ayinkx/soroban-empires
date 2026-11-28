@@ -19,7 +19,15 @@ function makeSystem(overrides: Partial<GalaxySystem> = {}): GalaxySystem {
 }
 
 function makeFleet(overrides: Partial<Fleet> = {}): Fleet {
-  return { scouts: 1, fighters: 0, cruisers: 0, dreadnoughts: 0, location: 0, lastMoved: 0, ...overrides };
+  return {
+    scouts: 1,
+    fighters: 0,
+    cruisers: 0,
+    dreadnoughts: 0,
+    location: 0,
+    lastMoved: 0,
+    ...overrides,
+  };
 }
 
 describe('getOwnershipLabel', () => {
@@ -44,14 +52,21 @@ describe('getOwnershipLabel', () => {
 describe('StarSystem', () => {
   it('renders nothing when no system is selected', () => {
     const { container } = render(
-      <StarSystem system={null} walletAddress="GME" onClose={() => {}} />
+      <StarSystem system={null} walletAddress="GME" onClose={() => {}} />,
     );
 
     expect(container).toBeEmptyDOMElement();
   });
 
   it("shows the system's id, coordinates, resource, yield, and defense rating", () => {
-    const system = makeSystem({ systemId: 5, coordX: 2, coordY: 1, resourceType: 'Plasma', resourceYield: 25, defenseRating: 12 });
+    const system = makeSystem({
+      systemId: 5,
+      coordX: 2,
+      coordY: 1,
+      resourceType: 'Plasma',
+      resourceYield: 25,
+      defenseRating: 12,
+    });
 
     render(<StarSystem system={system} walletAddress="GME" onClose={() => {}} />);
 
@@ -81,7 +96,12 @@ describe('StarSystem', () => {
   it('shows a claim button for an unclaimed system and calls onClaim with the system id', () => {
     const onClaim = vi.fn();
     render(
-      <StarSystem system={makeSystem({ systemId: 9, owner: null })} walletAddress="GME" onClose={() => {}} onClaim={onClaim} />
+      <StarSystem
+        system={makeSystem({ systemId: 9, owner: null })}
+        walletAddress="GME"
+        onClose={() => {}}
+        onClaim={onClaim}
+      />,
     );
 
     screen.getByRole('button', { name: /claim/i }).click();
@@ -91,14 +111,21 @@ describe('StarSystem', () => {
 
   it('does not show a claim button for an already-owned system', () => {
     render(
-      <StarSystem system={makeSystem({ owner: 'GME' })} walletAddress="GME" onClose={() => {}} onClaim={vi.fn()} />
+      <StarSystem
+        system={makeSystem({ owner: 'GME' })}
+        walletAddress="GME"
+        onClose={() => {}}
+        onClaim={vi.fn()}
+      />,
     );
 
     expect(screen.queryByRole('button', { name: /claim/i })).not.toBeInTheDocument();
   });
 
   it('does not show a claim button when no onClaim handler is given', () => {
-    render(<StarSystem system={makeSystem({ owner: null })} walletAddress="GME" onClose={() => {}} />);
+    render(
+      <StarSystem system={makeSystem({ owner: null })} walletAddress="GME" onClose={() => {}} />,
+    );
 
     expect(screen.queryByRole('button', { name: /claim/i })).not.toBeInTheDocument();
   });
@@ -112,7 +139,7 @@ describe('StarSystem', () => {
         fleet={makeFleet({ location: 0 })}
         onClose={() => {}}
         onMoveFleet={onMoveFleet}
-      />
+      />,
     );
 
     screen.getByRole('button', { name: /move fleet/i }).click();
@@ -122,7 +149,12 @@ describe('StarSystem', () => {
 
   it('does not show a move-fleet button when no onMoveFleet handler is given', () => {
     render(
-      <StarSystem system={makeSystem({ systemId: 7 })} walletAddress="GME" fleet={makeFleet()} onClose={() => {}} />
+      <StarSystem
+        system={makeSystem({ systemId: 7 })}
+        walletAddress="GME"
+        fleet={makeFleet()}
+        onClose={() => {}}
+      />,
     );
 
     expect(screen.queryByRole('button', { name: /move fleet/i })).not.toBeInTheDocument();
@@ -136,7 +168,7 @@ describe('StarSystem', () => {
         fleet={makeFleet({ scouts: 0 })}
         onClose={() => {}}
         onMoveFleet={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.queryByRole('button', { name: /move fleet/i })).not.toBeInTheDocument();
@@ -144,7 +176,13 @@ describe('StarSystem', () => {
 
   it('does not show a move-fleet button when no fleet data is available', () => {
     render(
-      <StarSystem system={makeSystem({ systemId: 7 })} walletAddress="GME" fleet={null} onClose={() => {}} onMoveFleet={vi.fn()} />
+      <StarSystem
+        system={makeSystem({ systemId: 7 })}
+        walletAddress="GME"
+        fleet={null}
+        onClose={() => {}}
+        onMoveFleet={vi.fn()}
+      />,
     );
 
     expect(screen.queryByRole('button', { name: /move fleet/i })).not.toBeInTheDocument();
@@ -159,7 +197,7 @@ describe('StarSystem', () => {
         fleet={makeFleet()}
         onClose={() => {}}
         onAttack={onAttack}
-      />
+      />,
     );
 
     screen.getByRole('button', { name: /attack/i }).click();
@@ -175,7 +213,7 @@ describe('StarSystem', () => {
         fleet={makeFleet()}
         onClose={() => {}}
         onAttack={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.queryByRole('button', { name: /attack/i })).not.toBeInTheDocument();
@@ -189,7 +227,7 @@ describe('StarSystem', () => {
         fleet={makeFleet()}
         onClose={() => {}}
         onAttack={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.queryByRole('button', { name: /attack/i })).not.toBeInTheDocument();
@@ -203,7 +241,7 @@ describe('StarSystem', () => {
         fleet={makeFleet({ scouts: 0 })}
         onClose={() => {}}
         onAttack={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.queryByRole('button', { name: /attack/i })).not.toBeInTheDocument();
@@ -217,7 +255,7 @@ describe('StarSystem', () => {
         fleet={null}
         onClose={() => {}}
         onAttack={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.queryByRole('button', { name: /attack/i })).not.toBeInTheDocument();
@@ -230,7 +268,7 @@ describe('StarSystem', () => {
         walletAddress="GME"
         fleet={makeFleet()}
         onClose={() => {}}
-      />
+      />,
     );
 
     expect(screen.queryByRole('button', { name: /attack/i })).not.toBeInTheDocument();
@@ -244,7 +282,7 @@ describe('StarSystem', () => {
         fleet={makeFleet({ location: 7 })}
         onClose={() => {}}
         onMoveFleet={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.queryByRole('button', { name: /move fleet/i })).not.toBeInTheDocument();

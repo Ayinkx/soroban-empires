@@ -123,8 +123,8 @@ export function AlliancePanel({
       setError(null);
       await onCreateAlliance(createName.trim());
       setCreateName('');
-    } catch (err: any) {
-      setError(err?.message || 'Failed to create alliance');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create alliance');
     } finally {
       setIsSubmitting(false);
     }
@@ -138,8 +138,8 @@ export function AlliancePanel({
       setError(null);
       await onJoinAlliance(joinId.trim());
       setJoinId('');
-    } catch (err: any) {
-      setError(err?.message || 'Failed to join alliance');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to join alliance');
     } finally {
       setIsSubmitting(false);
     }
@@ -151,8 +151,8 @@ export function AlliancePanel({
       setIsSubmitting(true);
       setError(null);
       await onLeaveAlliance();
-    } catch (err: any) {
-      setError(err?.message || 'Failed to leave alliance');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to leave alliance');
     } finally {
       setIsSubmitting(false);
     }
@@ -195,11 +195,7 @@ export function AlliancePanel({
           </div>
 
           {onLeaveAlliance && (
-            <button
-              onClick={handleLeave}
-              disabled={isSubmitting}
-              style={styles.dangerButton}
-            >
+            <button onClick={handleLeave} disabled={isSubmitting} style={styles.dangerButton}>
               {isSubmitting ? 'Leaving…' : 'Leave Alliance'}
             </button>
           )}
@@ -246,11 +242,7 @@ export function AlliancePanel({
                 disabled={isSubmitting}
                 style={styles.input}
               />
-              <button
-                type="submit"
-                disabled={isSubmitting || !joinId.trim()}
-                style={styles.button}
-              >
+              <button type="submit" disabled={isSubmitting || !joinId.trim()} style={styles.button}>
                 {isSubmitting ? 'Joining…' : 'Join'}
               </button>
             </div>

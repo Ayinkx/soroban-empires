@@ -45,7 +45,7 @@ export interface UsePlayerProfileResult {
  */
 export function usePlayerProfile(
   backendUrl: string,
-  address: string | null
+  address: string | null,
 ): UsePlayerProfileResult {
   const [profile, setProfile] = useState<PlayerProfile | null>(null);
   const [isLoading, setIsLoading] = useState(false);

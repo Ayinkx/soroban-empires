@@ -51,7 +51,12 @@ export interface RecentlyActivePlayersProps {
 }
 
 /** Lists the players with the most recent on-chain activity, newest first (#311). */
-export function RecentlyActivePlayers({ players, isLoading, error, now }: RecentlyActivePlayersProps) {
+export function RecentlyActivePlayers({
+  players,
+  isLoading,
+  error,
+  now,
+}: RecentlyActivePlayersProps) {
   if (isLoading) {
     return <LoadingIndicator label="Loading recent activity…" />;
   }

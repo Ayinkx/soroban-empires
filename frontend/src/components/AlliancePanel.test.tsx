@@ -14,7 +14,7 @@ describe('AlliancePanel component', () => {
         isLoading={true}
         onCreateAlliance={vi.fn()}
         onJoinAlliance={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByText(/loading alliance data/i)).toBeInTheDocument();
@@ -27,7 +27,7 @@ describe('AlliancePanel component', () => {
         currentAlliance={null}
         onCreateAlliance={vi.fn()}
         onJoinAlliance={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByLabelText(/create new alliance/i)).toBeInTheDocument();
@@ -44,7 +44,7 @@ describe('AlliancePanel component', () => {
         currentAlliance={null}
         onCreateAlliance={onCreate}
         onJoinAlliance={vi.fn()}
-      />
+      />,
     );
 
     const input = screen.getByPlaceholderText(/enter alliance name/i);
@@ -66,7 +66,7 @@ describe('AlliancePanel component', () => {
         currentAlliance={null}
         onCreateAlliance={vi.fn()}
         onJoinAlliance={onJoin}
-      />
+      />,
     );
 
     const input = screen.getByPlaceholderText(/enter alliance id/i);
@@ -93,7 +93,7 @@ describe('AlliancePanel component', () => {
         onCreateAlliance={vi.fn()}
         onJoinAlliance={vi.fn()}
         onLeaveAlliance={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByText('Galactic Empire')).toBeInTheDocument();

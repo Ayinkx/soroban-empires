@@ -31,7 +31,7 @@ interface RawTradeOffer {
 export class TradeClient {
   constructor(
     private readonly client: SorobanEmpiresClient,
-    private readonly backendUrl?: string
+    private readonly backendUrl?: string,
   ) {}
 
   /** Lists non-expired open offers using offset pagination. */
@@ -47,7 +47,7 @@ export class TradeClient {
     const raw = (await this.client.simulateReadCall(
       this.client.contractIds.resources,
       'get_open_trade_offers',
-      [nativeToScVal(offset, { type: 'u32' }), nativeToScVal(limit, { type: 'u32' })]
+      [nativeToScVal(offset, { type: 'u32' }), nativeToScVal(limit, { type: 'u32' })],
     )) as RawTradeOffer[];
     return raw.map(toTradeOffer);
   }
@@ -60,7 +60,7 @@ export class TradeClient {
     wantResource: ResourceType,
     wantAmount: bigint,
     expiresAt?: number,
-    sign?: TransactionSigner
+    sign?: TransactionSigner,
   ): Promise<TradeOffer | number> {
     if (this.backendUrl || !sign) {
       const res = await fetch(`${this.backendUrl}/trades`, {
@@ -78,14 +78,19 @@ export class TradeClient {
       const { trade } = (await res.json()) as { trade: RawTradeOffer };
       return toTradeOffer(trade);
     }
-    const result = await this.submit(maker, 'create_trade_offer', [
-      nativeToScVal(maker, { type: 'address' }),
-      resourceTypeToScVal(offerResource),
-      nativeToScVal(offerAmount, { type: 'i128' }),
-      resourceTypeToScVal(wantResource),
-      nativeToScVal(wantAmount, { type: 'i128' }),
-      nativeToScVal(BigInt(expiresAt ?? 0), { type: 'u64' }),
-    ], sign);
+    const result = await this.submit(
+      maker,
+      'create_trade_offer',
+      [
+        nativeToScVal(maker, { type: 'address' }),
+        resourceTypeToScVal(offerResource),
+        nativeToScVal(offerAmount, { type: 'i128' }),
+        resourceTypeToScVal(wantResource),
+        nativeToScVal(wantAmount, { type: 'i128' }),
+        nativeToScVal(BigInt(expiresAt ?? 0), { type: 'u64' }),
+      ],
+      sign,
+    );
     return Number(scValToNative(result.returnValue!));
   }
 
@@ -100,21 +105,30 @@ export class TradeClient {
       if (!res.ok) throw new Error(`Failed to accept offer: ${res.status}`);
       return;
     }
-    await this.submit(taker, 'accept_trade_offer', [
-      nativeToScVal(taker, { type: 'address' }),
-      nativeToScVal(BigInt(offerId), { type: 'u64' }),
-    ], sign);
+    await this.submit(
+      taker,
+      'accept_trade_offer',
+      [nativeToScVal(taker, { type: 'address' }), nativeToScVal(BigInt(offerId), { type: 'u64' })],
+      sign,
+    );
   }
 
   /** Cancels an open offer and returns its escrow to the maker. */
   async cancelOffer(offerId: number, maker: string, sign: TransactionSigner): Promise<void> {
-    await this.submit(maker, 'cancel_trade_offer', [
-      nativeToScVal(maker, { type: 'address' }),
-      nativeToScVal(BigInt(offerId), { type: 'u64' }),
-    ], sign);
+    await this.submit(
+      maker,
+      'cancel_trade_offer',
+      [nativeToScVal(maker, { type: 'address' }), nativeToScVal(BigInt(offerId), { type: 'u64' })],
+      sign,
+    );
   }
 
-  private submit(sourceAddress: string, method: string, args: xdr.ScVal[], sign: TransactionSigner) {
+  private submit(
+    sourceAddress: string,
+    method: string,
+    args: xdr.ScVal[],
+    sign: TransactionSigner,
+  ) {
     return this.client.submitTransaction({
       sourceAddress,
       operation: new Contract(this.client.contractIds.resources).call(method, ...args),
@@ -136,7 +150,8 @@ function toTradeOffer(raw: RawTradeOffer): TradeOffer {
     wantResource: parseResource(raw.want_resource),
     wantAmount: BigInt(raw.want_amount),
     status: parseStatus(raw.status),
-    createdAt: typeof raw.created_at === 'string' ? Date.parse(raw.created_at) : Number(raw.created_at),
+    createdAt:
+      typeof raw.created_at === 'string' ? Date.parse(raw.created_at) : Number(raw.created_at),
     expiresAt: raw.expires_at ? Number(raw.expires_at) : 0,
   };
 }

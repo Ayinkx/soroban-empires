@@ -28,9 +28,7 @@ function makeReplay(roundCount: number): BattleReplay {
 
 describe('BattleReplayViewer', () => {
   it('shows a loading indicator while the replay is being fetched', () => {
-    render(
-      <BattleReplayViewer replay={null} isLoading={true} error={null} onClose={vi.fn()} />
-    );
+    render(<BattleReplayViewer replay={null} isLoading={true} error={null} onClose={vi.fn()} />);
 
     expect(screen.getByText(/loading replay/i)).toBeInTheDocument();
   });
@@ -42,7 +40,7 @@ describe('BattleReplayViewer', () => {
         isLoading={false}
         error="failed to fetch replay: 404"
         onClose={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByText(/failed to fetch replay/i)).toBeInTheDocument();
@@ -50,7 +48,12 @@ describe('BattleReplayViewer', () => {
 
   it('shows a not-indexed message when rounds array is empty', () => {
     render(
-      <BattleReplayViewer replay={makeReplay(0)} isLoading={false} error={null} onClose={vi.fn()} />
+      <BattleReplayViewer
+        replay={makeReplay(0)}
+        isLoading={false}
+        error={null}
+        onClose={vi.fn()}
+      />,
     );
 
     expect(screen.getByText(/per-round data not yet indexed/i)).toBeInTheDocument();
@@ -58,7 +61,12 @@ describe('BattleReplayViewer', () => {
 
   it('shows the battle metadata in the header', () => {
     render(
-      <BattleReplayViewer replay={makeReplay(2)} isLoading={false} error={null} onClose={vi.fn()} />
+      <BattleReplayViewer
+        replay={makeReplay(2)}
+        isLoading={false}
+        error={null}
+        onClose={vi.fn()}
+      />,
     );
 
     expect(screen.getByText(/battle #5/i)).toBeInTheDocument();
@@ -67,7 +75,12 @@ describe('BattleReplayViewer', () => {
 
   it('shows round 1 of N on initial render', () => {
     render(
-      <BattleReplayViewer replay={makeReplay(2)} isLoading={false} error={null} onClose={vi.fn()} />
+      <BattleReplayViewer
+        replay={makeReplay(2)}
+        isLoading={false}
+        error={null}
+        onClose={vi.fn()}
+      />,
     );
 
     expect(screen.getByText(/round 1 of 2/i)).toBeInTheDocument();
@@ -75,7 +88,12 @@ describe('BattleReplayViewer', () => {
 
   it('advances to the next round when Next is clicked', () => {
     render(
-      <BattleReplayViewer replay={makeReplay(2)} isLoading={false} error={null} onClose={vi.fn()} />
+      <BattleReplayViewer
+        replay={makeReplay(2)}
+        isLoading={false}
+        error={null}
+        onClose={vi.fn()}
+      />,
     );
 
     fireEvent.click(screen.getByRole('button', { name: /next round/i }));
@@ -85,7 +103,12 @@ describe('BattleReplayViewer', () => {
 
   it('goes back to the previous round when Prev is clicked', () => {
     render(
-      <BattleReplayViewer replay={makeReplay(2)} isLoading={false} error={null} onClose={vi.fn()} />
+      <BattleReplayViewer
+        replay={makeReplay(2)}
+        isLoading={false}
+        error={null}
+        onClose={vi.fn()}
+      />,
     );
 
     fireEvent.click(screen.getByRole('button', { name: /next round/i }));
@@ -96,7 +119,12 @@ describe('BattleReplayViewer', () => {
 
   it('disables Prev on the first round', () => {
     render(
-      <BattleReplayViewer replay={makeReplay(2)} isLoading={false} error={null} onClose={vi.fn()} />
+      <BattleReplayViewer
+        replay={makeReplay(2)}
+        isLoading={false}
+        error={null}
+        onClose={vi.fn()}
+      />,
     );
 
     expect(screen.getByRole('button', { name: /previous round/i })).toBeDisabled();
@@ -104,7 +132,12 @@ describe('BattleReplayViewer', () => {
 
   it('disables Next on the last round', () => {
     render(
-      <BattleReplayViewer replay={makeReplay(1)} isLoading={false} error={null} onClose={vi.fn()} />
+      <BattleReplayViewer
+        replay={makeReplay(1)}
+        isLoading={false}
+        error={null}
+        onClose={vi.fn()}
+      />,
     );
 
     expect(screen.getByRole('button', { name: /next round/i })).toBeDisabled();
@@ -113,7 +146,12 @@ describe('BattleReplayViewer', () => {
   it('calls onClose when the close button is clicked', () => {
     const onClose = vi.fn();
     render(
-      <BattleReplayViewer replay={makeReplay(1)} isLoading={false} error={null} onClose={onClose} />
+      <BattleReplayViewer
+        replay={makeReplay(1)}
+        isLoading={false}
+        error={null}
+        onClose={onClose}
+      />,
     );
 
     fireEvent.click(screen.getByRole('button', { name: /close replay/i }));
@@ -123,7 +161,12 @@ describe('BattleReplayViewer', () => {
 
   it('shows attacker and defender unit counts for the current round', () => {
     render(
-      <BattleReplayViewer replay={makeReplay(2)} isLoading={false} error={null} onClose={vi.fn()} />
+      <BattleReplayViewer
+        replay={makeReplay(2)}
+        isLoading={false}
+        error={null}
+        onClose={vi.fn()}
+      />,
     );
 
     expect(screen.getByText('Attacker')).toBeInTheDocument();

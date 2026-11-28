@@ -85,7 +85,12 @@ pub enum PactStatus {
 #[contractclient(name = "GalaxyMapClient")]
 pub trait GalaxyMapInterface {
     fn get_system(env: Env, system_id: u32) -> StarSystem;
-    fn transfer_ownership_after_battle(env: Env, caller: Address, system_id: u32, new_owner: Address);
+    fn transfer_ownership_after_battle(
+        env: Env,
+        caller: Address,
+        system_id: u32,
+        new_owner: Address,
+    );
 }
 
 /// The slice of the fleet contract this contract depends on.
@@ -120,7 +125,12 @@ impl BattleContract {
     ///
     /// # Authorization
     /// * `admin.require_auth()` must succeed.
-    pub fn initialize(env: Env, admin: Address, galaxy_map_contract: Address, fleet_contract: Address) {
+    pub fn initialize(
+        env: Env,
+        admin: Address,
+        galaxy_map_contract: Address,
+        fleet_contract: Address,
+    ) {
         admin.require_auth();
 
         let already_init: bool = env
@@ -193,17 +203,41 @@ impl BattleContract {
         let defender_initial = fleet_contract.get_fleet(&defender);
 
         let system_defense = system.defense_rating + system.upgrade_level * 5;
-        let (attacker_final, defender_final, rounds) =
-            run_combat_rounds(&env, attacker_initial.clone(), defender_initial.clone(), system_defense);
+        let (attacker_final, defender_final, rounds) = run_combat_rounds(
+            &env,
+            attacker_initial.clone(),
+            defender_initial.clone(),
+            system_defense,
+        );
 
         let attacker_wins = did_attacker_win(&attacker_final, &defender_final, system_defense);
-        let winner = if attacker_wins { attacker.clone() } else { defender.clone() };
+        let winner = if attacker_wins {
+            attacker.clone()
+        } else {
+            defender.clone()
+        };
 
-        apply_losses_if_any(&env, &fleet_contract, &attacker, &attacker_initial, &attacker_final);
-        apply_losses_if_any(&env, &fleet_contract, &defender, &defender_initial, &defender_final);
+        apply_losses_if_any(
+            &env,
+            &fleet_contract,
+            &attacker,
+            &attacker_initial,
+            &attacker_final,
+        );
+        apply_losses_if_any(
+            &env,
+            &fleet_contract,
+            &defender,
+            &defender_initial,
+            &defender_final,
+        );
 
         if attacker_wins {
-            galaxy_map.transfer_ownership_after_battle(&env.current_contract_address(), &system_id, &attacker);
+            galaxy_map.transfer_ownership_after_battle(
+                &env.current_contract_address(),
+                &system_id,
+                &attacker,
+            );
         }
 
         let battle_id = next_battle_id(&env);
@@ -262,10 +296,8 @@ impl BattleContract {
 
         let proposal_key = DataKey::PactProposal(proposer.clone(), addressee.clone());
         env.storage().persistent().set(&proposal_key, &true);
-        env.events().publish(
-            (Symbol::new(&env, "pact_proposed"), proposer),
-            addressee,
-        );
+        env.events()
+            .publish((Symbol::new(&env, "pact_proposed"), proposer), addressee);
     }
 
     /// Accepts a pending pact proposal from `proposer` directed at `acceptor`.
@@ -319,7 +351,10 @@ impl BattleContract {
         if has_active_pact(&env, &a, &b) {
             return PactStatus::Active;
         }
-        if env.storage().persistent().has(&DataKey::PactProposal(a.clone(), b.clone()))
+        if env
+            .storage()
+            .persistent()
+            .has(&DataKey::PactProposal(a.clone(), b.clone()))
             || env.storage().persistent().has(&DataKey::PactProposal(b, a))
         {
             return PactStatus::Proposed;
@@ -432,7 +467,13 @@ fn compute_losses(initial: &Fleet, remaining: &Fleet) -> Fleet {
     }
 }
 
-fn apply_losses_if_any(env: &Env, fleet_contract: &FleetClient, player: &Address, initial: &Fleet, remaining: &Fleet) {
+fn apply_losses_if_any(
+    env: &Env,
+    fleet_contract: &FleetClient,
+    player: &Address,
+    initial: &Fleet,
+    remaining: &Fleet,
+) {
     let losses = compute_losses(initial, remaining);
     if !is_fleet_empty(&losses) {
         fleet_contract.apply_battle_losses(&env.current_contract_address(), player, &losses);
@@ -442,15 +483,24 @@ fn apply_losses_if_any(env: &Env, fleet_contract: &FleetClient, player: &Address
 /// Returns true if an active pact exists between `a` and `b`.
 /// Checks both key orderings since we always write under both.
 fn has_active_pact(env: &Env, a: &Address, b: &Address) -> bool {
-    env.storage().persistent().has(&DataKey::Pact(a.clone(), b.clone()))
-        || env.storage().persistent().has(&DataKey::Pact(b.clone(), a.clone()))
+    env.storage()
+        .persistent()
+        .has(&DataKey::Pact(a.clone(), b.clone()))
+        || env
+            .storage()
+            .persistent()
+            .has(&DataKey::Pact(b.clone(), a.clone()))
 }
 
 /// Sets the active pact between two players. Writes under both orderings so
 /// that `has_active_pact` finds it regardless of argument order.
 fn set_active_pact(env: &Env, a: &Address, b: &Address) {
-    env.storage().persistent().set(&DataKey::Pact(a.clone(), b.clone()), &true);
-    env.storage().persistent().set(&DataKey::Pact(b.clone(), a.clone()), &true);
+    env.storage()
+        .persistent()
+        .set(&DataKey::Pact(a.clone(), b.clone()), &true);
+    env.storage()
+        .persistent()
+        .set(&DataKey::Pact(b.clone(), a.clone()), &true);
 }
 
 fn is_paused(env: &Env) -> bool {
@@ -545,7 +595,11 @@ fn run_combat_rounds(
 /// zero units loses outright; otherwise (the round cap was hit with both
 /// sides still standing) the higher final power wins, ties favoring the
 /// defender.
-fn did_attacker_win(attacker_final: &Fleet, defender_final: &Fleet, system_defense_rating: u32) -> bool {
+fn did_attacker_win(
+    attacker_final: &Fleet,
+    defender_final: &Fleet,
+    system_defense_rating: u32,
+) -> bool {
     // A depleted defender fleet is a decisive win regardless of the system's
     // base defense rating — that rating alone must not be able to out-vote
     // an attacker whose opponent has no units left. (An empty attacker fleet
@@ -565,7 +619,11 @@ fn did_attacker_win(attacker_final: &Fleet, defender_final: &Fleet, system_defen
 fn calculate_fleet_attack(attacker: &Fleet, defender: &Fleet) -> u32 {
     let boosted = |count: u32, attack: u32, counter_present: bool| {
         let power = count * attack;
-        if counter_present { power * 3 / 2 } else { power }
+        if counter_present {
+            power * 3 / 2
+        } else {
+            power
+        }
     };
     boosted(attacker.scouts, 2, defender.dreadnoughts > 0)
         + boosted(attacker.fighters, 5, defender.scouts > 0)
@@ -585,7 +643,14 @@ mod tests {
     use soroban_sdk::{contract, contractimpl, symbol_short, Address, Env, IntoVal, Vec};
 
     fn empty_fleet_with_location(location: u32) -> Fleet {
-        Fleet { scouts: 0, fighters: 0, cruisers: 0, dreadnoughts: 0, location, last_moved: 0 }
+        Fleet {
+            scouts: 0,
+            fighters: 0,
+            cruisers: 0,
+            dreadnoughts: 0,
+            location,
+            last_moved: 0,
+        }
     }
 
     fn setup_battle(env: &Env) -> (BattleContractClient<'_>, Address) {
@@ -618,18 +683,34 @@ mod tests {
                 last_claimed: 0,
                 upgrade_level: 0,
             };
-            env.storage().instance().set(&symbol_short!("system"), &system);
+            env.storage()
+                .instance()
+                .set(&symbol_short!("system"), &system);
         }
 
         pub fn get_system(env: Env, _system_id: u32) -> StarSystem {
-            env.storage().instance().get(&symbol_short!("system")).unwrap()
+            env.storage()
+                .instance()
+                .get(&symbol_short!("system"))
+                .unwrap()
         }
 
-        pub fn transfer_ownership_after_battle(env: Env, caller: Address, _system_id: u32, new_owner: Address) {
+        pub fn transfer_ownership_after_battle(
+            env: Env,
+            caller: Address,
+            _system_id: u32,
+            new_owner: Address,
+        ) {
             caller.require_auth();
-            let mut system: StarSystem = env.storage().instance().get(&symbol_short!("system")).unwrap();
+            let mut system: StarSystem = env
+                .storage()
+                .instance()
+                .get(&symbol_short!("system"))
+                .unwrap();
             system.owner = Some(new_owner);
-            env.storage().instance().set(&symbol_short!("system"), &system);
+            env.storage()
+                .instance()
+                .set(&symbol_short!("system"), &system);
         }
     }
 
@@ -658,7 +739,9 @@ mod tests {
                 .get(&symbol_short!("losses"))
                 .unwrap_or(Vec::new(&env));
             losses_log.push_back((player, losses));
-            env.storage().instance().set(&symbol_short!("losses"), &losses_log);
+            env.storage()
+                .instance()
+                .set(&symbol_short!("losses"), &losses_log);
         }
 
         pub fn losses_log(env: Env) -> Vec<(Address, Fleet)> {
@@ -691,14 +774,28 @@ mod tests {
     }
 
     fn fleet_of(scouts: u32, fighters: u32, cruisers: u32, dreadnoughts: u32) -> Fleet {
-        Fleet { scouts, fighters, cruisers, dreadnoughts, location: 0, last_moved: 0 }
+        Fleet {
+            scouts,
+            fighters,
+            cruisers,
+            dreadnoughts,
+            location: 0,
+            last_moved: 0,
+        }
     }
 
     // ── damage application ────────────────────────────────────────────────────
 
     #[test]
     fn damage_kills_weakest_units_first() {
-        let mut fleet = Fleet { scouts: 3, fighters: 2, cruisers: 0, dreadnoughts: 0, location: 0, last_moved: 0 };
+        let mut fleet = Fleet {
+            scouts: 3,
+            fighters: 2,
+            cruisers: 0,
+            dreadnoughts: 0,
+            location: 0,
+            last_moved: 0,
+        };
 
         apply_damage_to_fleet(&mut fleet, 2);
 
@@ -707,7 +804,14 @@ mod tests {
 
     #[test]
     fn damage_moves_to_the_next_unit_type_once_the_weaker_one_is_gone() {
-        let mut fleet = Fleet { scouts: 2, fighters: 2, cruisers: 0, dreadnoughts: 0, location: 0, last_moved: 0 };
+        let mut fleet = Fleet {
+            scouts: 2,
+            fighters: 2,
+            cruisers: 0,
+            dreadnoughts: 0,
+            location: 0,
+            last_moved: 0,
+        };
 
         // 2 scouts cost 2 damage (defense 1 each), leaving 3 for fighters (defense 3 each)
         apply_damage_to_fleet(&mut fleet, 5);
@@ -717,7 +821,14 @@ mod tests {
 
     #[test]
     fn damage_that_exceeds_the_whole_fleet_empties_it_without_underflow() {
-        let mut fleet = Fleet { scouts: 1, fighters: 0, cruisers: 0, dreadnoughts: 0, location: 0, last_moved: 0 };
+        let mut fleet = Fleet {
+            scouts: 1,
+            fighters: 0,
+            cruisers: 0,
+            dreadnoughts: 0,
+            location: 0,
+            last_moved: 0,
+        };
 
         apply_damage_to_fleet(&mut fleet, 1_000_000);
 
@@ -728,7 +839,14 @@ mod tests {
     fn a_kill_that_costs_more_toughness_than_remaining_damage_does_not_panic() {
         // fighter toughness is 3, but only 1 damage remains after this unit's kill
         // is credited — must clamp to zero, not underflow.
-        let mut fleet = Fleet { scouts: 0, fighters: 1, cruisers: 0, dreadnoughts: 0, location: 0, last_moved: 0 };
+        let mut fleet = Fleet {
+            scouts: 0,
+            fighters: 1,
+            cruisers: 0,
+            dreadnoughts: 0,
+            location: 0,
+            last_moved: 0,
+        };
 
         apply_damage_to_fleet(&mut fleet, 1);
 
@@ -737,7 +855,14 @@ mod tests {
 
     #[test]
     fn zero_damage_leaves_the_fleet_unchanged() {
-        let mut fleet = Fleet { scouts: 4, fighters: 0, cruisers: 0, dreadnoughts: 0, location: 0, last_moved: 0 };
+        let mut fleet = Fleet {
+            scouts: 4,
+            fighters: 0,
+            cruisers: 0,
+            dreadnoughts: 0,
+            location: 0,
+            last_moved: 0,
+        };
 
         apply_damage_to_fleet(&mut fleet, 0);
 
@@ -873,18 +998,34 @@ mod tests {
 
     #[test]
     fn combat_has_not_ended_one_round_before_the_cap_with_both_fleets_alive() {
-        assert!(!has_combat_ended(MAX_BATTLE_ROUNDS - 1, &fleet_of(1, 0, 0, 0), &fleet_of(1, 0, 0, 0)));
+        assert!(!has_combat_ended(
+            MAX_BATTLE_ROUNDS - 1,
+            &fleet_of(1, 0, 0, 0),
+            &fleet_of(1, 0, 0, 0)
+        ));
     }
 
     #[test]
     fn combat_has_ended_once_the_round_cap_is_reached_even_with_both_fleets_alive() {
-        assert!(has_combat_ended(MAX_BATTLE_ROUNDS, &fleet_of(1, 0, 0, 0), &fleet_of(1, 0, 0, 0)));
+        assert!(has_combat_ended(
+            MAX_BATTLE_ROUNDS,
+            &fleet_of(1, 0, 0, 0),
+            &fleet_of(1, 0, 0, 0)
+        ));
     }
 
     #[test]
     fn combat_has_ended_early_if_either_fleet_is_depleted() {
-        assert!(has_combat_ended(0, &empty_fleet_with_location(0), &fleet_of(1, 0, 0, 0)));
-        assert!(has_combat_ended(0, &fleet_of(1, 0, 0, 0), &empty_fleet_with_location(0)));
+        assert!(has_combat_ended(
+            0,
+            &empty_fleet_with_location(0),
+            &fleet_of(1, 0, 0, 0)
+        ));
+        assert!(has_combat_ended(
+            0,
+            &fleet_of(1, 0, 0, 0),
+            &empty_fleet_with_location(0)
+        ));
     }
 
     #[test]
@@ -892,7 +1033,8 @@ mod tests {
         // Attacker is far weaker than the raw defense rating, but the
         // defender's actual fleet is already empty — the depleted-fleet rule
         // must win regardless of how big system_defense_rating is.
-        let attacker_win = did_attacker_win(&fleet_of(0, 0, 0, 1), &empty_fleet_with_location(0), 1_000);
+        let attacker_win =
+            did_attacker_win(&fleet_of(0, 0, 0, 1), &empty_fleet_with_location(0), 1_000);
 
         assert!(attacker_win);
     }
@@ -929,7 +1071,10 @@ mod tests {
 
         let record = fx.client.get_battle(&battle_id);
         assert_eq!(record.winner, attacker);
-        assert_eq!((record.attacker, record.defender, record.system_id), (attacker, defender, 1));
+        assert_eq!(
+            (record.attacker, record.defender, record.system_id),
+            (attacker, defender, 1)
+        );
     }
 
     #[test]
@@ -966,8 +1111,7 @@ mod tests {
             .events()
             .all()
             .into_iter()
-            .filter(|(c, _, _)| *c == fx.client.address)
-            .last()
+            .rfind(|(c, _, _)| *c == fx.client.address)
             .unwrap();
         assert_eq!(contract, fx.client.address);
         assert_eq!(
@@ -1011,8 +1155,7 @@ mod tests {
         let events = env.events().all();
         let (_, topics, data) = events
             .into_iter()
-            .filter(|(c, _, _)| *c == fx.client.address)
-            .last()
+            .rfind(|(c, _, _)| *c == fx.client.address)
             .unwrap();
         assert_eq!(
             topics,
@@ -1031,9 +1174,15 @@ mod tests {
 
         fx.client.propose_pact(&alice, &bob);
 
-        assert_eq!(fx.client.get_pact_status(&alice, &bob), PactStatus::Proposed);
+        assert_eq!(
+            fx.client.get_pact_status(&alice, &bob),
+            PactStatus::Proposed
+        );
         // Symmetric query
-        assert_eq!(fx.client.get_pact_status(&bob, &alice), PactStatus::Proposed);
+        assert_eq!(
+            fx.client.get_pact_status(&bob, &alice),
+            PactStatus::Proposed
+        );
     }
 
     #[test]
@@ -1052,8 +1201,7 @@ mod tests {
         let events = env.events().all();
         let (_, topics, data) = events
             .into_iter()
-            .filter(|(c, _, _)| *c == fx.client.address)
-            .last()
+            .rfind(|(c, _, _)| *c == fx.client.address)
             .unwrap();
         assert_eq!(
             topics,
@@ -1243,11 +1391,7 @@ mod tests {
     // ── Fuzz tests (#242) ─────────────────────────────────────────────────────
 
     /// Helper to test battle resolution with various fleet compositions
-    fn test_battle_with_fleets(
-        attacker_fleet: Fleet,
-        defender_fleet: Fleet,
-        system_defense: u32,
-    ) {
+    fn test_battle_with_fleets(attacker_fleet: Fleet, defender_fleet: Fleet, system_defense: u32) {
         let env = Env::default();
         let fx = setup_resolvable_battle(&env);
         let attacker = Address::generate(&env);
@@ -1333,7 +1477,8 @@ mod tests {
 
         fx.galaxy.seed_system(&defender, &100);
         fx.fleet.seed_fleet(&attacker, &fleet_of(1, 0, 0, 0));
-        fx.fleet.seed_fleet(&defender, &empty_fleet_with_location(0));
+        fx.fleet
+            .seed_fleet(&defender, &empty_fleet_with_location(0));
 
         let battle_id = fx.client.resolve_battle(&attacker, &defender, &1);
         let record = fx.client.get_battle(&battle_id);
@@ -1393,4 +1538,3 @@ mod tests {
         }
     }
 }
-

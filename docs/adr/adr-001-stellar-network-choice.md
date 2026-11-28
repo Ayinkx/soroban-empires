@@ -29,13 +29,13 @@ We chose **Stellar** as the primary blockchain platform for Soroban Empires, usi
 
 ### Comparison to Alternatives
 
-| Platform | Finality | Cost per tx | Smart Contracts | Native Assets | Notes |
-|----------|----------|-------------|-----------------|---------------|-------|
-| **Stellar** | ~5s | <$0.001 | Soroban | ✅ SACs | **Chosen** — best for gaming |
-| Ethereum | ~15s | $5–$50 | Mature | ✅ ERC-20 | Too expensive for casual gaming |
-| Polygon | ~2s | $0.001–$0.01 | Mature | ✅ ERC-20 | Good cost; centralized validators |
-| Solana | ~400ms | <$0.001 | Mature | ✅ SPL | Fast and cheap; history of instability; high validator requirements |
-| Algorand | ~4s | <$0.001 | Available | ✅ ASA | Smaller ecosystem; less gaming community |
+| Platform    | Finality | Cost per tx  | Smart Contracts | Native Assets | Notes                                                               |
+| ----------- | -------- | ------------ | --------------- | ------------- | ------------------------------------------------------------------- |
+| **Stellar** | ~5s      | <$0.001      | Soroban         | ✅ SACs       | **Chosen** — best for gaming                                        |
+| Ethereum    | ~15s     | $5–$50       | Mature          | ✅ ERC-20     | Too expensive for casual gaming                                     |
+| Polygon     | ~2s      | $0.001–$0.01 | Mature          | ✅ ERC-20     | Good cost; centralized validators                                   |
+| Solana      | ~400ms   | <$0.001      | Mature          | ✅ SPL        | Fast and cheap; history of instability; high validator requirements |
+| Algorand    | ~4s      | <$0.001      | Available       | ✅ ASA        | Smaller ecosystem; less gaming community                            |
 
 ## Consequences
 

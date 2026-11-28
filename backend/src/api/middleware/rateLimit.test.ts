@@ -27,15 +27,13 @@ describe('addressLimiter (#236)', () => {
     // Make many requests from different IPs but same address
     const requests = [];
     for (let i = 0; i < 55; i++) {
-      requests.push(
-        request(app).get(`/player/${addr}`).set('X-Forwarded-For', `1.2.3.${i}`)
-      );
+      requests.push(request(app).get(`/player/${addr}`).set('X-Forwarded-For', `1.2.3.${i}`));
     }
     const results = await Promise.all(requests);
 
     // With default limit of 50, the 51st request should be rate limited
-    const successCount = results.filter(r => r.status === 200).length;
-    const rateLimitedCount = results.filter(r => r.status === 429).length;
+    const successCount = results.filter((r) => r.status === 200).length;
+    const rateLimitedCount = results.filter((r) => r.status === 429).length;
 
     expect(successCount).toBe(50);
     expect(rateLimitedCount).toBe(5);
@@ -44,7 +42,7 @@ describe('addressLimiter (#236)', () => {
   it('allows different addresses to make requests independently', async () => {
     const addr1 = `GTEST1${Date.now()}`;
     const addr2 = `GTEST2${Date.now()}`;
-    
+
     // Max out one address
     const requests1 = [];
     for (let i = 0; i < 50; i++) {

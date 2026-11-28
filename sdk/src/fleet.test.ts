@@ -171,7 +171,12 @@ describe('FleetClient.getFleet', () => {
 
   it('calls get_fleet with the player address', async () => {
     const simulateReadCall = vi.fn().mockResolvedValue({
-      scouts: 0, fighters: 0, cruisers: 0, dreadnoughts: 0, location: 0, last_moved: 0n,
+      scouts: 0,
+      fighters: 0,
+      cruisers: 0,
+      dreadnoughts: 0,
+      location: 0,
+      last_moved: 0n,
     });
     const fleetClient = new FleetClient(makeClient({ simulateReadCall }));
 
@@ -184,7 +189,7 @@ describe('FleetClient.getFleet', () => {
 // ── unitTypeToScVal ──────────────────────────────────────────────────────────
 
 describe('unitTypeToScVal', () => {
-  it('encodes a unit type as a one-symbol vec, matching resourceTypeToScVal\'s pattern', () => {
+  it("encodes a unit type as a one-symbol vec, matching resourceTypeToScVal's pattern", () => {
     const scVal = unitTypeToScVal('Dreadnought');
 
     expect(scValToNative(scVal)).toEqual(['Dreadnought']);

@@ -45,7 +45,9 @@ export function GalaxyEmptyState({ ownedCount, claimedCount }: GalaxyEmptyStateP
   return (
     <div style={styles.callout} role="status" data-testid="galaxy-empty-state">
       <p style={styles.title}>
-        {freshGalaxy ? 'No one has claimed a system yet — be the first!' : 'You have not claimed a system yet'}
+        {freshGalaxy
+          ? 'No one has claimed a system yet — be the first!'
+          : 'You have not claimed a system yet'}
       </p>
       <p style={styles.message}>
         {freshGalaxy

@@ -36,7 +36,7 @@ describe('useRecentBattles', () => {
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(fetch).toHaveBeenCalledWith(
-      `http://backend.example/battles?limit=${RECENT_BATTLES_PAGE_SIZE}&offset=0`
+      `http://backend.example/battles?limit=${RECENT_BATTLES_PAGE_SIZE}&offset=0`,
     );
     expect(result.current.battles).toEqual([
       {
@@ -71,13 +71,13 @@ describe('useRecentBattles', () => {
     act(() => result.current.goToNextPage());
     await waitFor(() => expect(result.current.hasPreviousPage).toBe(true));
     expect(fetch).toHaveBeenLastCalledWith(
-      `http://backend.example/battles?limit=${RECENT_BATTLES_PAGE_SIZE}&offset=${RECENT_BATTLES_PAGE_SIZE}`
+      `http://backend.example/battles?limit=${RECENT_BATTLES_PAGE_SIZE}&offset=${RECENT_BATTLES_PAGE_SIZE}`,
     );
 
     act(() => result.current.goToPreviousPage());
     await waitFor(() => expect(result.current.hasPreviousPage).toBe(false));
     expect(fetch).toHaveBeenLastCalledWith(
-      `http://backend.example/battles?limit=${RECENT_BATTLES_PAGE_SIZE}&offset=0`
+      `http://backend.example/battles?limit=${RECENT_BATTLES_PAGE_SIZE}&offset=0`,
     );
   });
 

@@ -14,18 +14,18 @@
 
 The game is deployed and running on Stellar testnet (deployed 12 October 2026, grid size 8×8). You can inspect every contract directly on [Stellar Expert](https://stellar.expert/explorer/testnet):
 
-| Contract | Address | Explorer |
-|---|---|---|
+| Contract     | Address                                                    | Explorer                                                                                                            |
+| ------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `galaxy-map` | `CBT7KWIY6VGJ7UO4H3EEEJEFEJGFYKBRMORLP6ZZHDIGJNWIIBERQHCD` | [View ↗](https://stellar.expert/explorer/testnet/contract/CBT7KWIY6VGJ7UO4H3EEEJEFEJGFYKBRMORLP6ZZHDIGJNWIIBERQHCD) |
-| `resources` | `CCXFTWABMR2464IUGYSCSTHJSLRQY237BXCQLDOOYC7TZR7XGLH47FSL` | [View ↗](https://stellar.expert/explorer/testnet/contract/CCXFTWABMR2464IUGYSCSTHJSLRQY237BXCQLDOOYC7TZR7XGLH47FSL) |
-| `fleet` | `CDN4HG6MEGVEON5OXLNBXVISLYA47EFDFI6DWBHS7GNLONGGNBMVXJNF` | [View ↗](https://stellar.expert/explorer/testnet/contract/CDN4HG6MEGVEON5OXLNBXVISLYA47EFDFI6DWBHS7GNLONGGNBMVXJNF) |
-| `battle` | `CDOFURGGF2CCGEKUSWFRMNVA7T25VGOKCQDNJYEP52WYQJUNC65DJXCU` | [View ↗](https://stellar.expert/explorer/testnet/contract/CDOFURGGF2CCGEKUSWFRMNVA7T25VGOKCQDNJYEP52WYQJUNC65DJXCU) |
+| `resources`  | `CCXFTWABMR2464IUGYSCSTHJSLRQY237BXCQLDOOYC7TZR7XGLH47FSL` | [View ↗](https://stellar.expert/explorer/testnet/contract/CCXFTWABMR2464IUGYSCSTHJSLRQY237BXCQLDOOYC7TZR7XGLH47FSL) |
+| `fleet`      | `CDN4HG6MEGVEON5OXLNBXVISLYA47EFDFI6DWBHS7GNLONGGNBMVXJNF` | [View ↗](https://stellar.expert/explorer/testnet/contract/CDN4HG6MEGVEON5OXLNBXVISLYA47EFDFI6DWBHS7GNLONGGNBMVXJNF) |
+| `battle`     | `CDOFURGGF2CCGEKUSWFRMNVA7T25VGOKCQDNJYEP52WYQJUNC65DJXCU` | [View ↗](https://stellar.expert/explorer/testnet/contract/CDOFURGGF2CCGEKUSWFRMNVA7T25VGOKCQDNJYEP52WYQJUNC65DJXCU) |
 
 Resource tokens (Stellar Asset Contracts, administered by the `resources` contract so mining only needs the player's signature):
 
-| Asset | Symbol | Contract Address |
-|---|---|---|
-| Iron | `IRON` | `CDOA5MBXJUGWT6AJL5AUFSO47VVRGUDWG7AQS2VXJ3G6HMRKUBBLMU33` |
+| Asset  | Symbol | Contract Address                                           |
+| ------ | ------ | ---------------------------------------------------------- |
+| Iron   | `IRON` | `CDOA5MBXJUGWT6AJL5AUFSO47VVRGUDWG7AQS2VXJ3G6HMRKUBBLMU33` |
 | Energy | `NRGY` | `CADVDTZWE2XU6YZZLMDZUDV22DCENAJDTZWAJJUJEHVHR5CJAKZ5WUZF` |
 | Plasma | `PLSM` | `CDCUCH2UXBHDASSXN2MTW3L4P3ZDL4UAL2YYFI3RI4A6ARACMMOBU3AD` |
 
@@ -91,12 +91,12 @@ All game-state mutations happen on-chain. The backend is read-only — it indexe
 
 ## Smart Contracts
 
-| Contract | Description |
-|---|---|
-| `galaxy-map` | Manages the galaxy grid. Tracks star system ownership, coordinates, and attributes. |
-| `resources` | Issues and manages in-game resource tokens (Iron, Energy, Plasma) as Stellar assets. |
-| `fleet` | Handles fleet composition, unit construction, and fleet movement between systems. |
-| `battle` | Resolves combat between fleets using on-chain randomness via Soroban `Prng`. |
+| Contract     | Description                                                                          |
+| ------------ | ------------------------------------------------------------------------------------ |
+| `galaxy-map` | Manages the galaxy grid. Tracks star system ownership, coordinates, and attributes.  |
+| `resources`  | Issues and manages in-game resource tokens (Iron, Energy, Plasma) as Stellar assets. |
+| `fleet`      | Handles fleet composition, unit construction, and fleet movement between systems.    |
+| `battle`     | Resolves combat between fleets using on-chain randomness via Soroban `Prng`.         |
 
 All contracts are written in Rust, compiled to WASM, and deployed to the Stellar network.
 
@@ -105,29 +105,36 @@ All contracts are written in Rust, compiled to WASM, and deployed to the Stellar
 ## Game Mechanics
 
 ### The Galaxy
+
 The galaxy is a grid of star systems, each with:
+
 - **Coordinates** (x, y) stored on-chain
 - **Resource yield** — how much Iron, Energy, or Plasma it produces per cycle
 - **Owner** — a Stellar address, or unclaimed (`None`)
 - **Defense rating** — base defense value, modified by stationed fleet size
 
 ### Resources
+
 Three resource types, each a native Stellar asset:
-| Resource | Symbol | Use |
-|---|---|---|
-| Iron | `IRON` | Fleet construction |
-| Energy | `NRGY` | Fleet movement & upkeep |
-| Plasma | `PLSM` | Advanced units & upgrades |
+
+| Resource | Symbol | Use                       |
+| -------- | ------ | ------------------------- |
+| Iron     | `IRON` | Fleet construction        |
+| Energy   | `NRGY` | Fleet movement & upkeep   |
+| Plasma   | `PLSM` | Advanced units & upgrades |
 
 Since they're real Stellar assets, players can trade them on the Stellar DEX, and each player sets up a one-time trustline to hold them (the app offers this after connecting a wallet). Resources are minted by an admin, and owners also mine their systems' yield passively: call `resources.mine` once per period to collect `resource_yield` for every full period elapsed since the last claim. The resources contract administers the asset contracts, so mining needs only the player's own signature.
 
 ### Fleets
+
 Fleets are composed of units, each with attack and defense stats stored in the `fleet` contract. Players build units by spending resources, then move fleets between adjacent star systems.
 
 ### Battle
+
 Battle is a separate action from moving — a player explicitly attacks a system owned by someone else by
 calling `battle.resolve_battle`, naming that system's current owner as the defender. There's no location
 requirement: an attacker's fleet doesn't need to be at the target system first. The `battle` contract:
+
 1. Reads attacker and defender fleet stats
 2. Applies combat modifiers (system defense rating, unit types)
 3. Uses `Prng` for verifiable on-chain randomness
@@ -139,17 +146,17 @@ All battle outcomes are emitted as contract events, indexed by the backend, and 
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Smart Contracts | Rust · Soroban SDK v25 |
-| TypeScript SDK | TypeScript · `@stellar/stellar-sdk` v13 |
-| Frontend | React 18 · Vite · TypeScript |
-| Wallet | Freighter (browser extension) |
-| Backend | Node.js · Express · TypeScript |
-| Database | PostgreSQL |
-| Indexer | Soroban event streaming |
-| Infra | Docker · Docker Compose |
-| CI | GitHub Actions |
+| Layer           | Technology                              |
+| --------------- | --------------------------------------- |
+| Smart Contracts | Rust · Soroban SDK v25                  |
+| TypeScript SDK  | TypeScript · `@stellar/stellar-sdk` v13 |
+| Frontend        | React 18 · Vite · TypeScript            |
+| Wallet          | Freighter (browser extension)           |
+| Backend         | Node.js · Express · TypeScript          |
+| Database        | PostgreSQL                              |
+| Indexer         | Soroban event streaming                 |
+| Infra           | Docker · Docker Compose                 |
+| CI              | GitHub Actions                          |
 
 ---
 
@@ -220,6 +227,7 @@ This starts a local PostgreSQL instance. The Soroban contracts run on Stellar te
 ```
 
 This script will:
+
 - Create a testnet keypair
 - Fund it via Friendbot
 - Build and deploy all four Soroban contracts
@@ -249,6 +257,7 @@ Open [http://localhost:5173](http://localhost:5173), connect Freighter, and star
 Soroban Empires is actively looking for contributors. Whether you write Rust, TypeScript, or just want to improve documentation — there's a place for you here.
 
 **Engineering standards we follow:**
+
 - **TDD** — write the failing test first, then the implementation
 - **SOLID principles** — Single Responsibility above all else
 - **One function, one job** — every function does exactly one thing and its name must describe that thing precisely

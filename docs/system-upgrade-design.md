@@ -2,7 +2,7 @@
 
 **Status:** Proposed / Accepted  
 **Issue:** #83  
-**Authors:** Soroban Empires Contributors  
+**Authors:** Soroban Empires Contributors
 
 ---
 
@@ -19,6 +19,7 @@ The **System Upgrade Mechanic** allows players to spend mined resources to perma
 Each star system tracks an integer `upgrade_level: u32` (defaulting to `0` for un-upgraded systems).
 
 Upgrading a system provides the following compounding benefits:
+
 1. **Defense Rating Boost:**
    $$\text{defense\_rating}_{\text{effective}} = \text{defense\_rating}_{\text{base}} + (2 \times \text{upgrade\_level})$$
    Enhances defender fleet resilience in battle resolutions.
@@ -53,6 +54,7 @@ Upgrading a system provides the following compounding benefits:
 ## 5. Storage & Contract Interface
 
 ### Struct Definition
+
 ```rust
 #[contracttype]
 #[derive(Clone, Debug)]
@@ -69,11 +71,13 @@ pub struct StarSystem {
 ```
 
 ### Contract Methods
+
 ```rust
 pub fn upgrade_system(env: Env, player: Address, system_id: u32);
 ```
 
 ### Events Emitted
+
 ```rust
 env.events().publish(
     (symbol_short!("upgraded"), player),

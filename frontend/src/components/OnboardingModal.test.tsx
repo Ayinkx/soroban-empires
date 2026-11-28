@@ -109,9 +109,9 @@ describe('hasDismissedOnboarding', () => {
   });
 
   it('returns true when the flag is set', () => {
-    expect(
-      hasDismissedOnboarding(createMemoryStorage({ [ONBOARDING_STORAGE_KEY]: 'true' }))
-    ).toBe(true);
+    expect(hasDismissedOnboarding(createMemoryStorage({ [ONBOARDING_STORAGE_KEY]: 'true' }))).toBe(
+      true,
+    );
   });
 
   it('returns false when storage access throws', () => {

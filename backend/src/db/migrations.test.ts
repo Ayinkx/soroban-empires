@@ -9,7 +9,7 @@ import { join } from 'path';
  * - the initial migration covers every table the code queries
  * - schema changes are no longer ad hoc (`schema.ts` is reference-only)
  */
-const MIGRATIONS_DIR = join(__dirname, '..', 'migrations');
+const MIGRATIONS_DIR = join(__dirname, '..', '..', 'migrations');
 
 const REQUIRED_TABLES = [
   'star_systems',
@@ -38,7 +38,7 @@ describe('database migrations (#139)', () => {
 
   it('every migration exports up and down', () => {
     for (const file of files) {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      // eslint-disable-next-line @typescript-eslint/no-require-imports -- dynamic load of every migration file
       const migration = require(join(MIGRATIONS_DIR, file));
       expect(typeof migration.up).toBe('function');
       expect(typeof migration.down).toBe('function');
@@ -47,7 +47,14 @@ describe('database migrations (#139)', () => {
 
   it('the initial migration creates every base table the code queries', () => {
     const sql = readFileSync(join(MIGRATIONS_DIR, '001-initial-schema.js'), 'utf8');
-    for (const table of ['star_systems', 'players', 'battles', 'resource_events', 'indexer_state', 'fleet_snapshots']) {
+    for (const table of [
+      'star_systems',
+      'players',
+      'battles',
+      'resource_events',
+      'indexer_state',
+      'fleet_snapshots',
+    ]) {
       expect(sql).toContain(`createTable('${table}'`);
     }
   });
@@ -60,9 +67,7 @@ describe('database migrations (#139)', () => {
   });
 
   it('covers every table the application layer references', () => {
-    const combined = files
-      .map((f) => readFileSync(join(MIGRATIONS_DIR, f), 'utf8'))
-      .join('\n');
+    const combined = files.map((f) => readFileSync(join(MIGRATIONS_DIR, f), 'utf8')).join('\n');
     for (const table of REQUIRED_TABLES) {
       expect(combined).toContain(table);
     }

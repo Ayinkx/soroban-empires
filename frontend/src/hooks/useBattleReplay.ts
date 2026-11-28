@@ -91,7 +91,10 @@ export interface UseBattleReplayResult {
  * Fetches replay data for a single battle from `GET /battles/:battleId/replay`.
  * Pass `null` as `battleId` to skip the fetch (e.g. when no battle is selected).
  */
-export function useBattleReplay(backendUrl: string, battleId: number | null): UseBattleReplayResult {
+export function useBattleReplay(
+  backendUrl: string,
+  battleId: number | null,
+): UseBattleReplayResult {
   const [replay, setReplay] = useState<BattleReplay | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

@@ -105,7 +105,16 @@ export interface StarSystemProps {
 }
 
 /** Detail drawer for a single star system, opened from GalaxyMap. */
-export function StarSystem({ system, walletAddress, fleet, onClose, onClaim, onMoveFleet, onAttack, onAbandon }: StarSystemProps) {
+export function StarSystem({
+  system,
+  walletAddress,
+  fleet,
+  onClose,
+  onClaim,
+  onMoveFleet,
+  onAttack,
+  onAbandon,
+}: StarSystemProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [showAbandonConfirmation, setShowAbandonConfirmation] = useState(false);
 
@@ -121,14 +130,21 @@ export function StarSystem({ system, walletAddress, fleet, onClose, onClaim, onM
 
   const canClaim = !system.owner && Boolean(onClaim);
   const canMoveFleet =
-    Boolean(onMoveFleet) && Boolean(fleet) && !isFleetEmpty(fleet!) && fleet!.location !== system.systemId;
+    Boolean(onMoveFleet) &&
+    Boolean(fleet) &&
+    !isFleetEmpty(fleet!) &&
+    fleet!.location !== system.systemId;
   // resolve_battle has no location requirement — any non-empty fleet can
   // attack any system owned by someone else, regardless of where it is.
   const canAttack =
-    Boolean(onAttack) && Boolean(fleet) && !isFleetEmpty(fleet!) && Boolean(system.owner) && system.owner !== walletAddress;
+    Boolean(onAttack) &&
+    Boolean(fleet) &&
+    !isFleetEmpty(fleet!) &&
+    Boolean(system.owner) &&
+    system.owner !== walletAddress;
   const canAbandon = Boolean(onAbandon) && system.owner === walletAddress;
 
-  const handleAbandon = (systemId: number) => {
+  const handleAbandon = () => {
     setShowAbandonConfirmation(true);
   };
 
@@ -142,7 +158,11 @@ export function StarSystem({ system, walletAddress, fleet, onClose, onClaim, onM
   };
 
   return (
-    <div style={styles.drawer} role="dialog" aria-labelledby={`star-system-title-${system.systemId}`}>
+    <div
+      style={styles.drawer}
+      role="dialog"
+      aria-labelledby={`star-system-title-${system.systemId}`}
+    >
       <div style={styles.header}>
         <span id={`star-system-title-${system.systemId}`} style={styles.title}>
           System {system.systemId}
@@ -211,7 +231,15 @@ export function StarSystem({ system, walletAddress, fleet, onClose, onClaim, onM
       {canAbandon && (
         <div>
           {showAbandonConfirmation ? (
-            <div style={{ marginTop: '1rem', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '8px', padding: '1rem' }}>
+            <div
+              style={{
+                marginTop: '1rem',
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border)',
+                borderRadius: '8px',
+                padding: '1rem',
+              }}
+            >
               <p style={{ margin: '0 0 1rem 0', color: 'var(--error)' }}>
                 Are you sure you want to abandon this system? This action is irreversible.
               </p>

@@ -40,7 +40,7 @@ describe('getSystemColor', () => {
     expect(getSystemColor(makeSystem({ owner: null }), 'GME')).toBe('var(--unclaimed)');
   });
 
-  it("returns the accent color for a system owned by the current player", () => {
+  it('returns the accent color for a system owned by the current player', () => {
     expect(getSystemColor(makeSystem({ owner: 'GME' }), 'GME')).toBe('var(--accent)');
   });
 
@@ -56,19 +56,19 @@ describe('getSystemColor', () => {
 describe('getSystemAriaLabel', () => {
   it('includes the id, unclaimed ownership, and resource type', () => {
     expect(getSystemAriaLabel(makeSystem({ systemId: 7, resourceType: 'Plasma' }), 'GME')).toBe(
-      'System 7, unclaimed, resource Plasma'
+      'System 7, unclaimed, resource Plasma',
     );
   });
 
   it('identifies a system owned by the connected player', () => {
     expect(getSystemAriaLabel(makeSystem({ systemId: 3, owner: 'GME' }), 'GME')).toBe(
-      'System 3, owned by you, resource Iron'
+      'System 3, owned by you, resource Iron',
     );
   });
 
   it("includes another system owner's address", () => {
     expect(getSystemAriaLabel(makeSystem({ systemId: 4, owner: 'GOTHER' }), 'GME')).toBe(
-      'System 4, owned by GOTHER, resource Iron'
+      'System 4, owned by GOTHER, resource Iron',
     );
   });
 });
@@ -113,7 +113,7 @@ describe('GalaxyMap', () => {
     render(<GalaxyMap systems={systems} walletAddress={null} />);
 
     expect(screen.getByTestId('galaxy-cell-7').querySelector('title')?.textContent).toBe(
-      'System 7 — Plasma'
+      'System 7 — Plasma',
     );
   });
 
@@ -121,7 +121,9 @@ describe('GalaxyMap', () => {
     const systems = [makeSystem({ systemId: 3 })];
     let selected: number | null = null;
 
-    render(<GalaxyMap systems={systems} walletAddress={null} onSelectSystem={(id) => (selected = id)} />);
+    render(
+      <GalaxyMap systems={systems} walletAddress={null} onSelectSystem={(id) => (selected = id)} />,
+    );
     fireEvent.click(screen.getByTestId('galaxy-cell-3'));
 
     expect(selected).toBe(3);
@@ -152,7 +154,9 @@ describe('GalaxyMap', () => {
     const systems = [makeSystem({ systemId: 6 })];
     let selected: number | null = null;
 
-    render(<GalaxyMap systems={systems} walletAddress={null} onSelectSystem={(id) => (selected = id)} />);
+    render(
+      <GalaxyMap systems={systems} walletAddress={null} onSelectSystem={(id) => (selected = id)} />,
+    );
     fireEvent.keyDown(screen.getByTestId('galaxy-cell-6'), { key });
 
     expect(selected).toBe(6);
@@ -162,7 +166,9 @@ describe('GalaxyMap', () => {
     const systems = [makeSystem({ systemId: 6 })];
     let selected: number | null = null;
 
-    render(<GalaxyMap systems={systems} walletAddress={null} onSelectSystem={(id) => (selected = id)} />);
+    render(
+      <GalaxyMap systems={systems} walletAddress={null} onSelectSystem={(id) => (selected = id)} />,
+    );
     fireEvent.keyDown(screen.getByTestId('galaxy-cell-6'), { key: 'a' });
 
     expect(selected).toBeNull();
@@ -186,7 +192,9 @@ describe('filterSystems logic', () => {
 
   it('returns all systems when no filters are set or filters are "all"', () => {
     expect(filterSystems(sampleSystems, {}, 'GME')).toHaveLength(5);
-    expect(filterSystems(sampleSystems, { resource: 'all', ownership: 'all' }, 'GME')).toHaveLength(5);
+    expect(filterSystems(sampleSystems, { resource: 'all', ownership: 'all' }, 'GME')).toHaveLength(
+      5,
+    );
   });
 
   it('filters by resource type', () => {
@@ -216,15 +224,11 @@ describe('filterSystems logic', () => {
     const unclaimedPlasma = filterSystems(
       sampleSystems,
       { resource: 'Plasma', ownership: 'unclaimed' },
-      'GME'
+      'GME',
     );
     expect(unclaimedPlasma.map((s) => s.systemId)).toEqual([3]);
 
-    const myPlasma = filterSystems(
-      sampleSystems,
-      { resource: 'Plasma', ownership: 'mine' },
-      'GME'
-    );
+    const myPlasma = filterSystems(sampleSystems, { resource: 'Plasma', ownership: 'mine' }, 'GME');
     expect(myPlasma.map((s) => s.systemId)).toEqual([4]);
   });
 });
@@ -296,7 +300,7 @@ describe('GalaxyMap filtering and integration', () => {
         onSelectSystem={(id) => {
           selectedId = id;
         }}
-      />
+      />,
     );
 
     expect(screen.getByTestId('owned-systems-sidebar')).toBeInTheDocument();

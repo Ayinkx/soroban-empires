@@ -1,14 +1,31 @@
-import tseslint from "typescript-eslint";
-import reactHooks from "eslint-plugin-react-hooks";
+import tseslint from 'typescript-eslint';
+import reactHooks from 'eslint-plugin-react-hooks';
 
 // Shared flat config for frontend, backend, and sdk. Each package's own
 // `lint` script runs this against just its own directory.
 export default tseslint.config(
-  { ignores: ["**/dist/**", "**/node_modules/**", "**/target/**"] },
+  { ignores: ['**/dist/**', '**/coverage/**', '**/node_modules/**', '**/target/**'] },
   ...tseslint.configs.recommended,
   {
-    files: ["frontend/**/*.{ts,tsx}"],
-    plugins: { "react-hooks": reactHooks },
+    rules: {
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_',
+        },
+      ],
+    },
+  },
+  {
+    // Test fixtures are typed loosely on purpose.
+    files: ['**/*.test.ts', '**/*.test.tsx', '**/*.testutil.ts'],
+    rules: { '@typescript-eslint/no-explicit-any': 'off' },
+  },
+  {
+    files: ['frontend/**/*.{ts,tsx}'],
+    plugins: { 'react-hooks': reactHooks },
     rules: reactHooks.configs.recommended.rules,
   },
 );

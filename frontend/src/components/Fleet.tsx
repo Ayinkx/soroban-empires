@@ -1,5 +1,12 @@
 import { useState } from 'react';
-import { Fleet as SdkFleet, UnitType, calculateFleetAttack, calculateFleetDefense, getUnitCost, getUnitUpkeep } from '@soroban-empires/sdk';
+import {
+  Fleet as SdkFleet,
+  UnitType,
+  calculateFleetAttack,
+  calculateFleetDefense,
+  getUnitCost,
+  getUnitUpkeep,
+} from '@soroban-empires/sdk';
 
 const UNIT_TYPES: UnitType[] = ['Scout', 'Fighter', 'Cruiser', 'Dreadnought'];
 
@@ -148,9 +155,7 @@ export function Fleet({ fleet, onBuildUnit }: FleetProps) {
           <span style={styles.cost}>
             Cost: {Number(cost.iron) * count} Iron, {Number(cost.energy) * count} Energy
           </span>
-          <span style={styles.cost}>
-            Upkeep: {Number(upkeep.energy) * count} Energy / period
-          </span>
+          <span style={styles.cost}>Upkeep: {Number(upkeep.energy) * count} Energy / period</span>
 
           <button style={styles.buildButton} onClick={() => onBuildUnit(unitType, count)}>
             Build

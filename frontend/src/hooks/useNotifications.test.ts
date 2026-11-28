@@ -40,13 +40,13 @@ describe('useNotificationsData', () => {
     mockNotificationsResponse([rawNotification()]);
 
     const { result } = renderHook(() =>
-      useNotificationsData('http://backend.example', PLAYER_ADDRESS)
+      useNotificationsData('http://backend.example', PLAYER_ADDRESS),
     );
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     expect(fetch).toHaveBeenCalledWith(
-      `http://backend.example/player/${PLAYER_ADDRESS}/notifications`
+      `http://backend.example/player/${PLAYER_ADDRESS}/notifications`,
     );
   });
 
@@ -54,7 +54,7 @@ describe('useNotificationsData', () => {
     mockNotificationsResponse([rawNotification()]);
 
     const { result } = renderHook(() =>
-      useNotificationsData('http://backend.example', PLAYER_ADDRESS)
+      useNotificationsData('http://backend.example', PLAYER_ADDRESS),
     );
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
@@ -80,7 +80,7 @@ describe('useNotificationsData', () => {
     ]);
 
     const { result } = renderHook(() =>
-      useNotificationsData('http://backend.example', PLAYER_ADDRESS)
+      useNotificationsData('http://backend.example', PLAYER_ADDRESS),
     );
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
@@ -89,9 +89,7 @@ describe('useNotificationsData', () => {
   });
 
   it('skips the request when address is null', () => {
-    const { result } = renderHook(() =>
-      useNotificationsData('http://backend.example', null)
-    );
+    const { result } = renderHook(() => useNotificationsData('http://backend.example', null));
 
     expect(result.current.isLoading).toBe(false);
     expect(result.current.notifications).toEqual([]);
@@ -107,7 +105,7 @@ describe('useNotificationsData', () => {
     } as Response);
 
     const { result } = renderHook(() =>
-      useNotificationsData('http://backend.example', PLAYER_ADDRESS)
+      useNotificationsData('http://backend.example', PLAYER_ADDRESS),
     );
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
@@ -120,7 +118,7 @@ describe('useNotificationsData', () => {
     vi.mocked(fetch).mockRejectedValue(new Error('network down'));
 
     const { result } = renderHook(() =>
-      useNotificationsData('http://backend.example', PLAYER_ADDRESS)
+      useNotificationsData('http://backend.example', PLAYER_ADDRESS),
     );
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
@@ -132,11 +130,17 @@ describe('useNotificationsData', () => {
     mockNotificationsResponse([rawNotification()]);
 
     renderHook(() =>
-      useNotificationsData('http://backend.example', PLAYER_ADDRESS, NOTIFICATIONS_POLL_INTERVAL_MS)
+      useNotificationsData(
+        'http://backend.example',
+        PLAYER_ADDRESS,
+        NOTIFICATIONS_POLL_INTERVAL_MS,
+      ),
     );
 
     // Initial fetch
-    await act(async () => { await Promise.resolve(); });
+    await act(async () => {
+      await Promise.resolve();
+    });
     expect(fetch).toHaveBeenCalledTimes(1);
 
     // Advance clock past one interval
@@ -152,7 +156,7 @@ describe('useNotificationsData', () => {
     mockNotificationsResponse([rawNotification()]);
 
     const { result } = renderHook(() =>
-      useNotificationsData('http://backend.example', PLAYER_ADDRESS)
+      useNotificationsData('http://backend.example', PLAYER_ADDRESS),
     );
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));

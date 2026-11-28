@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Leaderboard } from './Leaderboard';
-import { LeaderboardEntry } from '../hooks/useLeaderboard';
+import { AllianceLeaderboardEntry, LeaderboardEntry } from '../hooks/useLeaderboard';
 
 function entry(overrides: Partial<LeaderboardEntry> = {}): LeaderboardEntry {
   return {
@@ -13,15 +13,33 @@ function entry(overrides: Partial<LeaderboardEntry> = {}): LeaderboardEntry {
   };
 }
 
+function alliance(overrides: Partial<AllianceLeaderboardEntry> = {}): AllianceLeaderboardEntry {
+  return {
+    allianceId: 1,
+    name: 'Iron Pact',
+    leader: 'GLEADER',
+    totalSystemsOwned: 12,
+    memberCount: 4,
+    ...overrides,
+  };
+}
+
 describe('Leaderboard', () => {
   it('shows a loading message while loading', () => {
-    render(<Leaderboard players={[]} isLoading={true} error={null} />);
+    render(<Leaderboard players={[]} alliancePlayers={[]} isLoading={true} error={null} />);
 
     expect(screen.getByText(/loading leaderboard/i)).toBeInTheDocument();
   });
 
   it('shows the error when the fetch failed', () => {
-    render(<Leaderboard players={[]} isLoading={false} error="failed to fetch leaderboard: 429" />);
+    render(
+      <Leaderboard
+        players={[]}
+        alliancePlayers={[]}
+        isLoading={false}
+        error="failed to fetch leaderboard: 429"
+      />,
+    );
 
     expect(screen.getByText(/failed to fetch leaderboard/i)).toBeInTheDocument();
   });
@@ -33,9 +51,10 @@ describe('Leaderboard', () => {
           entry({ address: 'GTOPPLAYER', systemsOwned: 9, battlesWon: 4, battlesLost: 0 }),
           entry({ address: 'GSECONDPLACE', systemsOwned: 3, battlesWon: 1, battlesLost: 2 }),
         ]}
+        alliancePlayers={[]}
         isLoading={false}
         error={null}
-      />
+      />,
     );
 
     expect(screen.getByText('#1')).toBeInTheDocument();
@@ -50,14 +69,26 @@ describe('Leaderboard', () => {
     expect(screen.getByText('2L')).toBeInTheDocument();
   });
 
+  it('shows the alliance tab data when Alliances is selected', () => {
+    render(
+      <Leaderboard players={[]} alliancePlayers={[alliance()]} isLoading={false} error={null} />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Alliances' }));
+
+    expect(screen.getByText('Iron Pact')).toBeInTheDocument();
+    expect(screen.getByText('12 systems')).toBeInTheDocument();
+    expect(screen.getByText('4 members')).toBeInTheDocument();
+  });
+
   it('shows an empty state when there are no players yet', () => {
-    render(<Leaderboard players={[]} isLoading={false} error={null} />);
+    render(<Leaderboard players={[]} alliancePlayers={[]} isLoading={false} error={null} />);
 
     expect(screen.getByText(/no players yet/i)).toBeInTheDocument();
   });
 
   it('does not show loading or error in the happy path', () => {
-    render(<Leaderboard players={[entry()]} isLoading={false} error={null} />);
+    render(<Leaderboard players={[entry()]} alliancePlayers={[]} isLoading={false} error={null} />);
 
     expect(screen.queryByText(/loading/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/failed/i)).not.toBeInTheDocument();

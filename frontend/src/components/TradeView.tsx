@@ -9,7 +9,14 @@ import { LoadingIndicator } from './LoadingIndicator';
 const styles: Record<string, React.CSSProperties> = {
   section: { marginTop: '2rem' },
   title: { fontSize: '1rem', fontWeight: 700, marginBottom: '1rem', color: 'var(--text)' },
-  offerList: { listStyle: 'none', padding: 0, margin: '0 0 1.5rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' },
+  offerList: {
+    listStyle: 'none',
+    padding: 0,
+    margin: '0 0 1.5rem',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.5rem',
+  },
   offerItem: {
     background: 'var(--bg-card)',
     border: '1px solid var(--border)',
@@ -118,7 +125,7 @@ export function TradeView({ walletAddress, backendUrl }: TradeViewProps) {
 
   const makeClient = useCallback(
     () => new TradeClient(getSorobanEmpiresClient(), backendUrl),
-    [backendUrl]
+    [backendUrl],
   );
 
   const loadOffers = useCallback(async () => {
@@ -134,7 +141,9 @@ export function TradeView({ walletAddress, backendUrl }: TradeViewProps) {
     }
   }, [makeClient]);
 
-  useEffect(() => { loadOffers(); }, [loadOffers]);
+  useEffect(() => {
+    loadOffers();
+  }, [loadOffers]);
 
   const handleAccept = useCallback(
     async (offerId: number) => {
@@ -149,7 +158,7 @@ export function TradeView({ walletAddress, backendUrl }: TradeViewProps) {
         setAcceptingId(null);
       }
     },
-    [makeClient, walletAddress, loadOffers]
+    [makeClient, walletAddress, loadOffers],
   );
 
   const handleCreate = useCallback(
@@ -164,7 +173,13 @@ export function TradeView({ walletAddress, backendUrl }: TradeViewProps) {
       }
       setCreating(true);
       try {
-        await makeClient().createOffer(walletAddress, offerResource, parsedOffer, wantResource, parsedWant);
+        await makeClient().createOffer(
+          walletAddress,
+          offerResource,
+          parsedOffer,
+          wantResource,
+          parsedWant,
+        );
         setOfferAmount('');
         setWantAmount('');
         await loadOffers();
@@ -174,7 +189,7 @@ export function TradeView({ walletAddress, backendUrl }: TradeViewProps) {
         setCreating(false);
       }
     },
-    [makeClient, walletAddress, offerResource, offerAmount, wantResource, wantAmount, loadOffers]
+    [makeClient, walletAddress, offerResource, offerAmount, wantResource, wantAmount, loadOffers],
   );
 
   return (
@@ -207,18 +222,26 @@ export function TradeView({ walletAddress, backendUrl }: TradeViewProps) {
       <h3 style={styles.title}>Create a New Offer</h3>
       <form style={styles.form} onSubmit={handleCreate} aria-label="Create trade offer">
         <div style={styles.formRow}>
-          <label style={styles.label} htmlFor="offer-resource">You offer</label>
+          <label style={styles.label} htmlFor="offer-resource">
+            You offer
+          </label>
           <select
             id="offer-resource"
             style={styles.select}
             value={offerResource}
             onChange={(e) => setOfferResource(e.target.value as TradeResourceType)}
           >
-            {RESOURCE_OPTIONS.map((r) => <option key={r} value={r}>{r}</option>)}
+            {RESOURCE_OPTIONS.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
           </select>
         </div>
         <div style={styles.formRow}>
-          <label style={styles.label} htmlFor="offer-amount">Amount</label>
+          <label style={styles.label} htmlFor="offer-amount">
+            Amount
+          </label>
           <input
             id="offer-amount"
             style={styles.input}
@@ -231,18 +254,26 @@ export function TradeView({ walletAddress, backendUrl }: TradeViewProps) {
           />
         </div>
         <div style={styles.formRow}>
-          <label style={styles.label} htmlFor="want-resource">You want</label>
+          <label style={styles.label} htmlFor="want-resource">
+            You want
+          </label>
           <select
             id="want-resource"
             style={styles.select}
             value={wantResource}
             onChange={(e) => setWantResource(e.target.value as TradeResourceType)}
           >
-            {RESOURCE_OPTIONS.map((r) => <option key={r} value={r}>{r}</option>)}
+            {RESOURCE_OPTIONS.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
           </select>
         </div>
         <div style={styles.formRow}>
-          <label style={styles.label} htmlFor="want-amount">Amount</label>
+          <label style={styles.label} htmlFor="want-amount">
+            Amount
+          </label>
           <input
             id="want-amount"
             style={styles.input}
@@ -280,9 +311,13 @@ function OfferRow({ offer, isMine, isAccepting, onAccept }: OfferRowProps) {
     <li style={styles.offerItem}>
       <div>
         <div style={styles.offerText}>
-          <strong>{offer.offerAmount.toString()} {offer.offerResource}</strong>
+          <strong>
+            {offer.offerAmount.toString()} {offer.offerResource}
+          </strong>
           {' → '}
-          <strong>{offer.wantAmount.toString()} {offer.wantResource}</strong>
+          <strong>
+            {offer.wantAmount.toString()} {offer.wantResource}
+          </strong>
         </div>
         <div style={styles.offerMeta}>
           By {truncateAddress(offer.maker)} · #{offer.offerId}

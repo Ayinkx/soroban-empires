@@ -28,12 +28,12 @@ We chose **Soroban** as the primary environment for smart contracts, writing all
 
 ### Comparison to Alternatives
 
-| Approach | Pros | Cons |
-|----------|------|------|
-| **Soroban** | Official; predictable costs; type-safe; portable | Smaller library ecosystem; fewer reference implementations |
-| Custom Stellar Classic ops | Simple; well-known | Limited contract model; hard to express complex logic |
-| Off-chain oracle with signed state | Full flexibility | Requires trust in oracle; not fully on-chain |
-| Other platforms (Ethereum/Solana) | Mature; large ecosystem | Breaks [ADR-001](adr-001-stellar-network-choice.md); higher costs |
+| Approach                           | Pros                                             | Cons                                                              |
+| ---------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------- |
+| **Soroban**                        | Official; predictable costs; type-safe; portable | Smaller library ecosystem; fewer reference implementations        |
+| Custom Stellar Classic ops         | Simple; well-known                               | Limited contract model; hard to express complex logic             |
+| Off-chain oracle with signed state | Full flexibility                                 | Requires trust in oracle; not fully on-chain                      |
+| Other platforms (Ethereum/Solana)  | Mature; large ecosystem                          | Breaks [ADR-001](adr-001-stellar-network-choice.md); higher costs |
 
 ## Consequences
 

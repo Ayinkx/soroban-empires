@@ -11,6 +11,7 @@ Connecting your Freighter wallet to Soroban Empires is required to claim systems
 **Cause:** Freighter extension is not installed.
 
 **Fix:**
+
 1. Go to [Freighter's official extension page](https://www.freighter.app/)
 2. Click the **Install** button for your browser (Chrome, Firefox, Edge, or Brave)
 3. Reload the Soroban Empires page
@@ -21,6 +22,7 @@ Connecting your Freighter wallet to Soroban Empires is required to claim systems
 **Cause:** Same as above — the extension isn't running or your browser doesn't support it.
 
 **Fix:**
+
 - Ensure Freighter is installed (see above)
 - Check that the extension is enabled in your browser's extension manager
 - If using a private/incognito window, extensions may be blocked by default. Try a regular window instead
@@ -31,6 +33,7 @@ Connecting your Freighter wallet to Soroban Empires is required to claim systems
 **Cause:** You clicked "Reject" or "Deny" in the Freighter popup, or the connection timed out.
 
 **Fix:**
+
 1. Click **Connect Wallet** again
 2. When the Freighter popup appears, click **Approve** (or **Allow**)
 3. If you don't see a popup, check that it hasn't opened behind the browser window, or try closing all extension popups and trying again
@@ -41,6 +44,7 @@ Connecting your Freighter wallet to Soroban Empires is required to claim systems
 **Cause:** You're connected to the wrong Stellar network.
 
 **Fix:**
+
 1. Open Freighter (click the extension icon in your browser's top-right)
 2. At the top, check the network dropdown — it should say **Testnet**
 3. If it says **Public Network** or another network, click it and select **Testnet**
@@ -52,6 +56,7 @@ Connecting your Freighter wallet to Soroban Empires is required to claim systems
 **Cause:** Your Freighter wallet hasn't established a trustline to these in-game resources. This is a Stellar requirement for receiving custom assets.
 
 **Fix:**
+
 1. The yellow banner should appear automatically with a **Set up resources** button
 2. Click the button and approve the transaction in Freighter
 3. This creates trustlines for all three resources (Iron, Energy, Plasma) in a single transaction
@@ -63,6 +68,7 @@ Connecting your Freighter wallet to Soroban Empires is required to claim systems
 **Cause:** The app is trying to use a different Stellar network (or RPC endpoint) than what your Freighter is on.
 
 **Fix:**
+
 1. Ensure Freighter is set to **Testnet** (not Public Network)
 2. Reload the Soroban Empires page completely (Cmd+Shift+R or Ctrl+Shift+R)
 3. If the error persists, check the app's `.env` file to confirm it matches your Freighter network
@@ -70,6 +76,7 @@ Connecting your Freighter wallet to Soroban Empires is required to claim systems
 ### Still can't connect after trying all of this?
 
 **Next steps:**
+
 1. Open the browser's developer console (F12 or Cmd+Option+I) and look for any error messages
 2. Check the [Freighter documentation](https://docs.freighter.app/)
 3. File an issue on the [Soroban Empires GitHub](https://github.com/Ayinkx/soroban-empires/issues) with:
@@ -81,12 +88,12 @@ Connecting your Freighter wallet to Soroban Empires is required to claim systems
 
 ## Network Quick Reference
 
-| Setting | Testnet | Public Network (Mainnet) |
-|---|---|---|
-| **Freighter network** | Testnet | Public Network |
-| **Network passphrase** | `Test SDF Network ; September 2015` | `Public Global Stellar Network ; September 2015` |
-| **RPC endpoint** | `https://soroban-testnet.stellar.org` | `https://soroban-mainnet.stellar.org` |
-| **Testing** | Use this — it's free and fast | Do not use for testing; real funds required |
+| Setting                | Testnet                               | Public Network (Mainnet)                         |
+| ---------------------- | ------------------------------------- | ------------------------------------------------ |
+| **Freighter network**  | Testnet                               | Public Network                                   |
+| **Network passphrase** | `Test SDF Network ; September 2015`   | `Public Global Stellar Network ; September 2015` |
+| **RPC endpoint**       | `https://soroban-testnet.stellar.org` | `https://soroban-mainnet.stellar.org`            |
+| **Testing**            | Use this — it's free and fast         | Do not use for testing; real funds required      |
 
 ---
 

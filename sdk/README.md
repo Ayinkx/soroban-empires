@@ -49,17 +49,17 @@ import {
 //    Contract IDs come from your .env after running scripts/setup-testnet.sh.
 const client = SorobanEmpiresClient.testnet({
   galaxyMap: 'C...', // GALAXY_MAP_CONTRACT_ID
-  resources:  'C...', // RESOURCES_CONTRACT_ID
-  fleet:      'C...', // FLEET_CONTRACT_ID
-  battle:     'C...', // BATTLE_CONTRACT_ID
+  resources: 'C...', // RESOURCES_CONTRACT_ID
+  fleet: 'C...', // FLEET_CONTRACT_ID
+  battle: 'C...', // BATTLE_CONTRACT_ID
 });
 
 // 2. Wrap it in domain clients.
-const galaxy    = new GalaxyClient(client);
-const fleet     = new FleetClient(client);
+const galaxy = new GalaxyClient(client);
+const fleet = new FleetClient(client);
 const resources = new ResourcesClient(client);
-const battle    = new BattleClient(client);
-const trade     = new TradeClient(client);
+const battle = new BattleClient(client);
+const trade = new TradeClient(client);
 ```
 
 ---
@@ -104,16 +104,17 @@ await fleet.buildUnit(playerAddress, 'Fighter', 5, sign);
 await fleet.moveFleet(playerAddress, targetSystemId, sign);
 
 // Resolve a battle.
-const battleId = await battle.resolveBattle(
-  attackerAddress,
-  defenderAddress,
-  systemId,
-  sign
-);
+const battleId = await battle.resolveBattle(attackerAddress, defenderAddress, systemId, sign);
 
 // Create, browse, accept, or cancel escrowed resource offers.
 const offerId = await trade.createOffer(
-  playerAddress, 'Iron', 100n, 'Plasma', 25n, Math.floor(Date.now() / 1000) + 3600, sign
+  playerAddress,
+  'Iron',
+  100n,
+  'Plasma',
+  25n,
+  Math.floor(Date.now() / 1000) + 3600,
+  sign,
 );
 const openOffers = await trade.listOffers();
 ```
@@ -179,12 +180,12 @@ await resources.establishTrustlines(playerAddress, issuerAddress, sign);
 The SDK throws typed errors so callers can branch on failure mode with
 `instanceof` rather than string matching:
 
-| Class | When thrown |
-|---|---|
-| `SimulationError` | Soroban simulation failed (contract panic, bad args, etc.) |
-| `TransactionRejectedError` | Network rejected the transaction before processing |
-| `TransactionFailedError` | Transaction was processed but failed on-chain |
-| `NetworkError` | Transient RPC network failure after all retries exhausted |
+| Class                      | When thrown                                                |
+| -------------------------- | ---------------------------------------------------------- |
+| `SimulationError`          | Soroban simulation failed (contract panic, bad args, etc.) |
+| `TransactionRejectedError` | Network rejected the transaction before processing         |
+| `TransactionFailedError`   | Transaction was processed but failed on-chain              |
+| `NetworkError`             | Transient RPC network failure after all retries exhausted  |
 
 ```ts
 import {
@@ -226,11 +227,9 @@ dedicated client method:
 import { nativeToScVal } from '@stellar/stellar-sdk';
 
 // Raw read call.
-const raw = await client.simulateReadCall(
-  client.contractIds.galaxyMap,
-  'get_system',
-  [nativeToScVal(42, { type: 'u32' })]
-);
+const raw = await client.simulateReadCall(client.contractIds.galaxyMap, 'get_system', [
+  nativeToScVal(42, { type: 'u32' }),
+]);
 ```
 
 ---
@@ -299,4 +298,3 @@ node sdk/examples/full-loop.ts
 ```
 
 You can optionally pass `ATTACKER_SECRET` and `DEFENDER_SECRET` environment variables to reuse existing funded testnet accounts across runs.
-

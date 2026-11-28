@@ -11,12 +11,12 @@ what the four contracts already do. It is referenced from the "Seasonal resets" 
 A reset returns the galaxy to a fresh state for a new season. Each contract holds different state, so each needs
 its own reset step.
 
-| Contract | State | Existing reset | Gap |
-|---|---|---|---|
-| `galaxy-map` | `owner`, `last_claimed` on every `StarSystem` | `reset_season` (admin) clears both on every system | Does **not** clear the per-player system lists (`DataKey::PlayerSystems`), so they go stale. Has no tests. |
-| `resources` | `LastMined(id)` per system | `reset_season` (admin) sets `LastMined` to now, so mining restarts without a backlog payout | Token balances live on the Stellar Asset Contracts and are not cleared. `burn` needs the holder's own auth and there is no registry of holders to sweep. |
-| `fleet` | `Fleet` and `Deployed` per player | `reset_player_fleet` (admin), one player per call | No registry of players with fleets, so the caller must supply every player. |
-| `battle` | `Battle(id)` records, `NextBattleId` | None | Battle history is not reset. Needs a decision (see below). |
+| Contract     | State                                         | Existing reset                                                                              | Gap                                                                                                                                                      |
+| ------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `galaxy-map` | `owner`, `last_claimed` on every `StarSystem` | `reset_season` (admin) clears both on every system                                          | Does **not** clear the per-player system lists (`DataKey::PlayerSystems`), so they go stale. Has no tests.                                               |
+| `resources`  | `LastMined(id)` per system                    | `reset_season` (admin) sets `LastMined` to now, so mining restarts without a backlog payout | Token balances live on the Stellar Asset Contracts and are not cleared. `burn` needs the holder's own auth and there is no registry of holders to sweep. |
+| `fleet`      | `Fleet` and `Deployed` per player             | `reset_player_fleet` (admin), one player per call                                           | No registry of players with fleets, so the caller must supply every player.                                                                              |
+| `battle`     | `Battle(id)` records, `NextBattleId`          | None                                                                                        | Battle history is not reset. Needs a decision (see below).                                                                                               |
 
 ---
 

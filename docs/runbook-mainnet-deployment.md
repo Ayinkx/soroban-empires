@@ -3,6 +3,7 @@
 ## Overview
 
 This runbook covers deploying Soroban Empires to Stellar mainnet. It assumes:
+
 - You have deployer keys on mainnet with sufficient XLM for fees.
 - PostgreSQL is set up and reachable.
 - All contract WASM binaries are built and ready.
@@ -41,6 +42,7 @@ ls -lh target/wasm32-unknown-unknown/release/*.wasm
 ```
 
 You should see four files:
+
 - `galaxy_map.wasm`
 - `resources.wasm`
 - `fleet.wasm`
@@ -80,6 +82,7 @@ export ADMIN_ADDRESS="GXXX..." # Your admin Stellar account
 ```
 
 Load it:
+
 ```bash
 source .env.mainnet
 ```
@@ -95,11 +98,13 @@ source .env.mainnet
 ```
 
 Capture the contract address from the output:
+
 ```
 ✅ Deployed to: CAB3CDEF123456...
 ```
 
 Save it:
+
 ```bash
 export CONTRACT_GALAXY_MAP="CAB3CDEF123456..."
 ```
@@ -111,6 +116,7 @@ export CONTRACT_GALAXY_MAP="CAB3CDEF123456..."
 ```
 
 Capture the address:
+
 ```bash
 export CONTRACT_RESOURCES="CXYZ9876543210..."
 ```
@@ -122,6 +128,7 @@ export CONTRACT_RESOURCES="CXYZ9876543210..."
 ```
 
 Capture the address:
+
 ```bash
 export CONTRACT_FLEET="CFLEET1234567..."
 ```
@@ -133,6 +140,7 @@ export CONTRACT_FLEET="CFLEET1234567..."
 ```
 
 Capture the address:
+
 ```bash
 export CONTRACT_BATTLE="CBATTLE789ABC..."
 ```
@@ -140,6 +148,7 @@ export CONTRACT_BATTLE="CBATTLE789ABC..."
 ### Phase 5: Initialize Contracts (In Order)
 
 Galaxy Map (admin-only):
+
 ```bash
 stellar contract invoke \
   --id $CONTRACT_GALAXY_MAP \
@@ -151,6 +160,7 @@ stellar contract invoke \
 ```
 
 Resources (requires token addresses; Stellar Asset Contracts for mainnet):
+
 ```bash
 # Get the Stellar Asset Contract addresses for IRON, ENERGY, PLASMA
 # These must be pre-deployed classic assets on mainnet
@@ -170,6 +180,7 @@ stellar contract invoke \
 ```
 
 Fleet (admin-only):
+
 ```bash
 stellar contract invoke \
   --id $CONTRACT_FLEET \
@@ -182,6 +193,7 @@ stellar contract invoke \
 ```
 
 Battle (admin-only):
+
 ```bash
 stellar contract invoke \
   --id $CONTRACT_BATTLE \
@@ -196,6 +208,7 @@ stellar contract invoke \
 ### Phase 6: Wire Up Cross-Contract Calls
 
 Galaxy Map needs to know the Battle contract:
+
 ```bash
 stellar contract invoke \
   --id $CONTRACT_GALAXY_MAP \
@@ -207,6 +220,7 @@ stellar contract invoke \
 ```
 
 Resources needs to know the Galaxy Map:
+
 ```bash
 stellar contract invoke \
   --id $CONTRACT_RESOURCES \
@@ -218,6 +232,7 @@ stellar contract invoke \
 ```
 
 Fleet needs to know the Battle contract:
+
 ```bash
 stellar contract invoke \
   --id $CONTRACT_FLEET \
@@ -235,6 +250,7 @@ stellar contract invoke \
 ### 1. Check All Contracts Are Initialized
 
 Galaxy Map (read grid size):
+
 ```bash
 stellar contract invoke \
   --id $CONTRACT_GALAXY_MAP \
@@ -259,6 +275,7 @@ Should return a system object with owner, coordinates, and resources.
 ### 3. Test a Player Action (Optional)
 
 Mint some resources to a test account:
+
 ```bash
 stellar contract invoke \
   --id $CONTRACT_RESOURCES \
@@ -287,6 +304,7 @@ PORT=3000
 ```
 
 Restart the backend:
+
 ```bash
 systemctl restart soroban-empires-backend
 ```
@@ -311,14 +329,14 @@ Redeploy the frontend.
 
 ## Troubleshooting
 
-| Error | Cause | Fix |
-|---|---|---|
-| `Account does not exist` | Deployer account has no XLM on mainnet | Fund the account via exchange or Stellar account creator |
-| `InsufficientFee` | Network fees spiked | Wait and retry, or increase fee |
-| `contract not found` | Contract address is wrong or not yet confirmed | Verify address from deploy output, check block explorer |
-| `initialize: already initialized` | You already ran initialize once | Do not initialize again; it's idempotent |
-| `set_battle_contract: caller is not the admin` | Caller is not the admin address | Use the correct admin account from ADMIN_ADDRESS |
-| `no data returned` | Contract call succeeded but returned nothing | This is normal for void functions |
+| Error                                          | Cause                                          | Fix                                                      |
+| ---------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------- |
+| `Account does not exist`                       | Deployer account has no XLM on mainnet         | Fund the account via exchange or Stellar account creator |
+| `InsufficientFee`                              | Network fees spiked                            | Wait and retry, or increase fee                          |
+| `contract not found`                           | Contract address is wrong or not yet confirmed | Verify address from deploy output, check block explorer  |
+| `initialize: already initialized`              | You already ran initialize once                | Do not initialize again; it's idempotent                 |
+| `set_battle_contract: caller is not the admin` | Caller is not the admin address                | Use the correct admin account from ADMIN_ADDRESS         |
+| `no data returned`                             | Contract call succeeded but returned nothing   | This is normal for void functions                        |
 
 ---
 

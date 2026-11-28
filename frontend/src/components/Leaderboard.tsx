@@ -21,10 +21,18 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '0.85rem',
     cursor: 'pointer',
     borderRadius: '0',
-    '&.active': {
-      color: 'var(--accent)',
-      borderBottom: '2px solid var(--accent)',
-    },
+  },
+  activeTabButton: {
+    color: 'var(--accent)',
+    borderBottom: '2px solid var(--accent)',
+  },
+  list: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.5rem',
+    padding: 0,
+    margin: 0,
+    listStyle: 'none',
   },
   content: {
     padding: '1rem',
@@ -114,7 +122,9 @@ export function Leaderboard({ players, alliancePlayers, isLoading, error }: Lead
 
   const renderAlliancesTab = () => {
     if (alliancePlayers.length === 0) {
-      return <p style={styles.textMuted}>No alliances yet — create one to appear on the leaderboard.</p>;
+      return (
+        <p style={styles.textMuted}>No alliances yet — create one to appear on the leaderboard.</p>
+      );
     }
 
     return (
@@ -130,8 +140,8 @@ export function Leaderboard({ players, alliancePlayers, isLoading, error }: Lead
           {alliancePlayers.map((alliance, index) => (
             <li key={alliance.allianceId} style={styles.item}>
               <span style={styles.rank}>#{index + 1}</span>
-              <span>{truncateAddress(alliance.leader)}</span>
               <span>{alliance.name}</span>
+              <span>{truncateAddress(alliance.leader)}</span>
               <span>{alliance.totalSystemsOwned} systems</span>
               <span>{alliance.memberCount} members</span>
             </li>
@@ -144,10 +154,18 @@ export function Leaderboard({ players, alliancePlayers, isLoading, error }: Lead
   return (
     <>
       <div style={styles.tabButtons}>
-        <button onClick={() => setTab('players')} style={styles.tabButton}>
+        <button
+          onClick={() => setTab('players')}
+          style={{ ...styles.tabButton, ...(tab === 'players' ? styles.activeTabButton : {}) }}
+          aria-pressed={tab === 'players'}
+        >
           Players
         </button>
-        <button onClick={() => setTab('alliances')} style={styles.tabButton}>
+        <button
+          onClick={() => setTab('alliances')}
+          style={{ ...styles.tabButton, ...(tab === 'alliances' ? styles.activeTabButton : {}) }}
+          aria-pressed={tab === 'alliances'}
+        >
           Alliances
         </button>
       </div>

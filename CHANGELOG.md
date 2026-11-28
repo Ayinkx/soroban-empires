@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+
 - **SECURITY.md** — private vulnerability reporting path (GitHub security advisory) and a testnet-only scope statement (#109)
 - **Stellar/Soroban glossary** — `docs/glossary.md` defines every chain-specific term used across the docs, each linked to official Stellar docs (#110)
 - **Pull request template** — `.github/PULL_REQUEST_TEMPLATE.md` prompts for the linked issue, tests, TDD, and mutation testing (#111)
@@ -19,10 +20,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Grid-boundary movement tests** — `move_fleet` coverage for the (0,0) and max-coordinate corners, including no wrap-around (#308)
 
 ### Changed
+
 - `docker-compose.yml` Postgres host port is configurable via `POSTGRES_PORT` and the service has a `pg_isready` healthcheck (#309)
 - `startIndexer` accepts `allowHttp` for local/test RPC endpoints (#309)
 
 ### Fixed
+
 - **resources contract builds and lints again** — `upgrade_system` passed `&Env` to `balance`, the test `StarSystem` mock was missing `upgrade_level`, and `burn_plasma` had two `needless_borrow` clippy errors; all were blocking `cargo test` for the package (#137)
 - Fleet contract test mock `StarSystem` was missing `upgrade_level`, so the fleet tests did not compile (#308)
 
@@ -31,6 +34,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## October 2026
 
 ### Added
+
 - **AllianceClient** — new SDK client for managing in-game alliances; alliance event indexing wired into the backend indexer (#82, #140)
 - **System upgrades** — plasma cost and defense bonus applied when upgrading a star system (#176)
 - **Paginated galaxy API** — `/galaxy` endpoint supports `page` and `pageSize` query params; frontend renders a scalable virtual map (#181)
@@ -47,6 +51,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **CODEOWNERS** — ownership file mapping directories to GitHub teams (#180)
 
 ### Changed
+
 - Season reset for `galaxy-map`, `fleet`, and `resources` contracts now guards against reopening already-mined periods (#178)
 - Unit type matchups applied to attack power calculations in the battle contract (#182)
 
@@ -55,6 +60,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## September 2026
 
 ### Added
+
 - **Stellar SDK v17 upgrade** — SDK and frontend updated to `@stellar/stellar-sdk` v17; breaking XDR changes resolved
 - **Trustline support** — `useTrustlines` hook and `ResourceSetupBanner` component guide players through establishing trustlines before mining (#134, #135)
 - **Mining goes live on testnet** — resources contract mint/burn wired end-to-end; tested against live testnet deployment
@@ -71,6 +77,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **OpenAPI spec** — `docs/openapi.yaml` documents all backend REST endpoints (#181)
 
 ### Fixed
+
 - `resources` contract: `reset_season` no longer re-opens already-mined periods (#178)
 - Backend: missing `systemId` in galaxy route now returns a 400 instead of a 500 (#185)
 - ESLint config added; Clippy CI job lint-checks all Rust contracts on every PR (#178)
@@ -80,6 +87,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## August 2026
 
 ### Added
+
 - **Four Soroban contracts reach feature-complete state**: `galaxy-map`, `fleet`, `resources`, `battle` — all core game logic implemented and unit-tested
 - **BattleClient** — SDK client with pure helpers: `didAttackerWin`, `getBattleLoser`, `wasBattleDecisive`
 - **FleetClient** — SDK client with `getFleet`, `getUnitCost`, `calculateFleetAttack`, `calculateFleetDefense`, `isFleetEmpty`
@@ -96,6 +104,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Game mechanics doc** — galaxy, resources, fleets, battle, and future mechanics described in `docs/game-mechanics.md`
 
 ### Changed
+
 - `galaxy-map` and `resources` contracts deployed to testnet; contract IDs committed to `.env.testnet`
 
 ---
@@ -103,6 +112,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## July 2026
 
 ### Added
+
 - **Project scaffold** — monorepo structure: `contracts/`, `sdk/`, `frontend/`, `backend/`, `docs/`, `scripts/`
 - **Frontend landing page** — hero section, feature highlights, game-loop explainer, connect-wallet stub
 - **React entry point** — Vite + React app bootstrapped with global CSS variables

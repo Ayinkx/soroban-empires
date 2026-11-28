@@ -17,13 +17,25 @@ const rawBattle = {
 const rawRounds = [
   {
     round_number: 1,
-    attacker_scouts: 3, attacker_fighters: 1, attacker_cruisers: 0, attacker_dreadnoughts: 0,
-    defender_scouts: 2, defender_fighters: 0, defender_cruisers: 0, defender_dreadnoughts: 0,
+    attacker_scouts: 3,
+    attacker_fighters: 1,
+    attacker_cruisers: 0,
+    attacker_dreadnoughts: 0,
+    defender_scouts: 2,
+    defender_fighters: 0,
+    defender_cruisers: 0,
+    defender_dreadnoughts: 0,
   },
   {
     round_number: 2,
-    attacker_scouts: 3, attacker_fighters: 1, attacker_cruisers: 0, attacker_dreadnoughts: 0,
-    defender_scouts: 0, defender_fighters: 0, defender_cruisers: 0, defender_dreadnoughts: 0,
+    attacker_scouts: 3,
+    attacker_fighters: 1,
+    attacker_cruisers: 0,
+    attacker_dreadnoughts: 0,
+    defender_scouts: 0,
+    defender_fighters: 0,
+    defender_cruisers: 0,
+    defender_dreadnoughts: 0,
   },
 ];
 

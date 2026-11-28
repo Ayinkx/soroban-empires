@@ -112,7 +112,7 @@ describe('WsServer.broadcast', () => {
 
     // Should not throw
     expect(() =>
-      server.broadcast({ contractId: 'C1', topic: ['claimed', 'G'], value: 1, ledgerSequence: 1 })
+      server.broadcast({ contractId: 'C1', topic: ['claimed', 'G'], value: 1, ledgerSequence: 1 }),
     ).not.toThrow();
   });
 });

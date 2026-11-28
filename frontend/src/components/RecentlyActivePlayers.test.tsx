@@ -27,7 +27,7 @@ describe('RecentlyActivePlayers', () => {
         players={[]}
         isLoading={false}
         error="failed to fetch recently active players: 500"
-      />
+      />,
     );
 
     expect(screen.getByText(/failed to fetch recently active players/i)).toBeInTheDocument();
@@ -44,21 +44,37 @@ describe('RecentlyActivePlayers', () => {
     render(
       <RecentlyActivePlayers
         players={[
-          player({ address: 'GNEWESTPLAYERADDRESS', systemsOwned: 1, lastActive: '2026-11-20T11:59:40.000Z' }),
-          player({ address: 'GOLDERPLAYERADDRESS', systemsOwned: 4, lastActive: '2026-11-20T09:00:00.000Z' }),
+          player({
+            address: 'GNEWESTPLAYERADDRESS',
+            systemsOwned: 1,
+            lastActive: '2026-11-20T11:59:40.000Z',
+          }),
+          player({
+            address: 'GOLDERPLAYERADDRESS',
+            systemsOwned: 4,
+            lastActive: '2026-11-20T09:00:00.000Z',
+          }),
         ]}
         isLoading={false}
         error={null}
         now={NOW}
-      />
+      />,
     );
 
-    const items = within(screen.getByRole('list', { name: 'Recently active players' })).getAllByRole('listitem');
+    const items = within(
+      screen.getByRole('list', { name: 'Recently active players' }),
+    ).getAllByRole('listitem');
     expect(items).toHaveLength(2);
 
-    expect(within(items[0]).getByText('GNEWES...RESS')).toHaveAttribute('title', 'GNEWESTPLAYERADDRESS');
+    expect(within(items[0]).getByText('GNEWES...RESS')).toHaveAttribute(
+      'title',
+      'GNEWESTPLAYERADDRESS',
+    );
     expect(within(items[0]).getByText('1 system')).toBeInTheDocument();
-    expect(within(items[0]).getByText('just now')).toHaveAttribute('datetime', '2026-11-20T11:59:40.000Z');
+    expect(within(items[0]).getByText('just now')).toHaveAttribute(
+      'datetime',
+      '2026-11-20T11:59:40.000Z',
+    );
 
     expect(within(items[1]).getByText('GOLDER...RESS')).toBeInTheDocument();
     expect(within(items[1]).getByText('4 systems')).toBeInTheDocument();

@@ -58,7 +58,7 @@ const styles: Record<string, React.CSSProperties> = {
  */
 export function buildBattleShareUrl(
   battleId: number,
-  location: Pick<Location, 'origin' | 'pathname'> = window.location
+  location: Pick<Location, 'origin' | 'pathname'> = window.location,
 ): string {
   return `${location.origin}${location.pathname}?battle=${battleId}`;
 }
@@ -119,10 +119,9 @@ export function BattleLog({ battles, isLoading, error, playerAddress, onReplay }
         const won = battle.winner === playerAddress;
         return (
           <li key={battle.battleId} style={styles.item}>
-            <span style={won ? styles.victory : styles.defeat}>{won ? 'Victory' : 'Defeat'}</span>{' '}
-            — {truncateAddress(battle.attacker)} attacked {truncateAddress(battle.defender)} at
-            system {battle.systemId}. {truncateAddress(battle.winner)} won in {battle.rounds}{' '}
-            round(s).
+            <span style={won ? styles.victory : styles.defeat}>{won ? 'Victory' : 'Defeat'}</span> —{' '}
+            {truncateAddress(battle.attacker)} attacked {truncateAddress(battle.defender)} at system{' '}
+            {battle.systemId}. {truncateAddress(battle.winner)} won in {battle.rounds} round(s).
             <div style={styles.meta}>
               Battle #{battle.battleId} · ledger {battle.ledgerSequence}
               {onReplay && (

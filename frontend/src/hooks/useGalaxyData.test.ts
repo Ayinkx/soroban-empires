@@ -94,8 +94,14 @@ describe('useGalaxyData', () => {
 describe('useGalaxyData refetch', () => {
   it('re-fetches and replaces the systems list when called', async () => {
     vi.mocked(fetch)
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ systems: [rawSystem({ system_id: 1 })] }) } as Response)
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ systems: [rawSystem({ system_id: 2 })] }) } as Response);
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ systems: [rawSystem({ system_id: 1 })] }),
+      } as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ systems: [rawSystem({ system_id: 2 })] }),
+      } as Response);
 
     const { result } = renderHook(() => useGalaxyData('http://backend.example'));
     await waitFor(() => expect(result.current.isLoading).toBe(false));

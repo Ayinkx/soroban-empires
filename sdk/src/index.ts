@@ -1,7 +1,25 @@
-export { SorobanEmpiresClient, withRetry, MIN_STELLAR_SDK_VERSION, assertCompatibleStellarSdk } from './client.js';
-export type { SorobanEmpiresClientConfig, ContractIds, TransactionSigner, WriteCallOptions, ClassicCallOptions, RetryOptions } from './client.js';
+export {
+  SorobanEmpiresClient,
+  withRetry,
+  MIN_STELLAR_SDK_VERSION,
+  assertCompatibleStellarSdk,
+} from './client.js';
+export type {
+  SorobanEmpiresClientConfig,
+  ContractIds,
+  TransactionSigner,
+  WriteCallOptions,
+  ClassicCallOptions,
+  RetryOptions,
+} from './client.js';
 
-export { NetworkError, SimulationError, TransactionRejectedError, TransactionFailedError, isTransientNetworkError } from './errors.js';
+export {
+  NetworkError,
+  SimulationError,
+  TransactionRejectedError,
+  TransactionFailedError,
+  isTransientNetworkError,
+} from './errors.js';
 
 export { GalaxyClient } from './galaxy.js';
 export type { StarSystem } from './galaxy.js';
@@ -11,7 +29,14 @@ export { AllianceClient } from './alliance.js';
 export { ResourcesClient, RESOURCE_ASSET_CODES, buildTrustlineKey } from './resources.js';
 export type { ResourceType, ResourceBalance } from './resources.js';
 
-export { FleetClient, getUnitCost, getUnitUpkeep, calculateFleetAttack, calculateFleetDefense, isFleetEmpty } from './fleet.js';
+export {
+  FleetClient,
+  getUnitCost,
+  getUnitUpkeep,
+  calculateFleetAttack,
+  calculateFleetDefense,
+  isFleetEmpty,
+} from './fleet.js';
 export type { Fleet, UnitType, UnitCost, UnitUpkeep } from './fleet.js';
 
 export { BattleClient, didAttackerWin, getBattleLoser, wasBattleDecisive } from './battle.js';

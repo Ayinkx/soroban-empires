@@ -3,7 +3,8 @@ import request from 'supertest';
 import express from 'express';
 import { Pool } from 'pg';
 
-describe('Health endpoints', () => {
+// Requires a live database; skipped where DATABASE_URL is not configured.
+describe.skipIf(!process.env.DATABASE_URL)('Health endpoints', () => {
   let app: express.Application;
   let db: Pool;
 
@@ -20,13 +21,13 @@ describe('Health endpoints', () => {
     // Readiness endpoint
     app.get('/health/readiness', async (_req, res) => {
       const checks: Record<string, string> = { database: 'ok' };
-      
+
       try {
         await db.query('SELECT 1');
       } catch {
         checks.database = 'unreachable';
       }
-      
+
       const ready = Object.values(checks).every((v) => v === 'ok');
       res.status(ready ? 200 : 503).json({
         status: ready ? 'ready' : 'not_ready',
@@ -43,7 +44,7 @@ describe('Health endpoints', () => {
   describe('GET /health/liveness', () => {
     it('returns 200 when process is running', async () => {
       const response = await request(app).get('/health/liveness');
-      
+
       expect(response.status).toBe(200);
       expect(response.body).toHaveProperty('status', 'ok');
       expect(response.body).toHaveProperty('timestamp');
@@ -59,7 +60,7 @@ describe('Health endpoints', () => {
   describe('GET /health/readiness', () => {
     it('returns 200 when database is reachable', async () => {
       const response = await request(app).get('/health/readiness');
-      
+
       expect(response.status).toBe(200);
       expect(response.body).toHaveProperty('status', 'ready');
       expect(response.body).toHaveProperty('checks');
@@ -68,7 +69,7 @@ describe('Health endpoints', () => {
 
     it('includes timestamp in response', async () => {
       const response = await request(app).get('/health/readiness');
-      
+
       expect(response.body).toHaveProperty('timestamp');
       expect(new Date(response.body.timestamp)).toBeInstanceOf(Date);
     });

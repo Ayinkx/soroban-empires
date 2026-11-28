@@ -150,7 +150,9 @@ export function SettingsPanel({ network }: SettingsPanelProps) {
                 onChange={(e) => setPreferences({ theme: e.target.checked ? 'light' : 'dark' })}
                 aria-label="Light mode"
               />
-              <span style={styles.label}>{preferences.theme === 'dark' ? '🌙 Dark' : '☀️ Light'}</span>
+              <span style={styles.label}>
+                {preferences.theme === 'dark' ? '🌙 Dark' : '☀️ Light'}
+              </span>
             </label>
           </div>
 
@@ -182,7 +184,9 @@ export function SettingsPanel({ network }: SettingsPanelProps) {
             </label>
           </div>
 
-          <div style={{ ...styles.section, borderTop: '1px solid var(--border)', paddingTop: '1rem' }}>
+          <div
+            style={{ ...styles.section, borderTop: '1px solid var(--border)', paddingTop: '1rem' }}
+          >
             <div style={styles.sectionTitle}>Network</div>
             <div style={{ marginTop: '0.5rem' }}>
               <NetworkBadge network={network} />

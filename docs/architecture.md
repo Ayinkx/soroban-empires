@@ -76,6 +76,7 @@ Soroban contract emits event
 ### `galaxy-map` Contract
 
 **Storage schema:**
+
 ```
 Key: SystemId (u32)
 Value: StarSystem {
@@ -91,8 +92,7 @@ Value: StarSystem {
 
 **Grid size limit:** `initialize` writes one persistent storage entry per system
 in a single transaction (looping `grid_size × grid_size` times). A `grid_size`
-of **8** (64 systems) was deployed successfully on Stellar testnet in October
-2026. Testing confirms that **16** (256 systems) is the largest value that
+of **8** (64 systems) was deployed successfully on Stellar testnet in October 2026. Testing confirms that **16** (256 systems) is the largest value that
 reliably fits within Soroban's per-transaction resource limits on testnet.
 The contract therefore enforces `MAX_GRID_SIZE = 16` and panics with
 `"grid_size exceeds maximum of 16"` if a larger value is passed to `initialize`.
@@ -107,10 +107,10 @@ resource-limit error.
 
 Resources are issued as real Stellar classic assets — balances live in the Stellar account ledger and are tradeable on the Stellar DEX.
 
-| Name | Symbol | Use |
-|---|---|---|
-| Iron | `IRON` | Fleet construction |
-| Energy | `NRGY` | Fleet movement & upkeep |
+| Name   | Symbol | Use                       |
+| ------ | ------ | ------------------------- |
+| Iron   | `IRON` | Fleet construction        |
+| Energy | `NRGY` | Fleet movement & upkeep   |
 | Plasma | `PLSM` | Advanced units & upgrades |
 
 **Events emitted:** `resources_mined`, `resources_spent`
@@ -120,6 +120,7 @@ Resources are issued as real Stellar classic assets — balances live in the Ste
 ### `fleet` Contract
 
 **Storage schema:**
+
 ```
 Key: Address (player)
 Value: Fleet {
@@ -129,12 +130,12 @@ Value: Fleet {
 }
 ```
 
-| Unit | Attack | Defense | Cost (IRON/NRGY) |
-|---|---|---|---|
-| Scout | 2 | 1 | 10 / 5 |
-| Fighter | 5 | 3 | 25 / 15 |
-| Cruiser | 12 | 8 | 60 / 40 |
-| Dreadnought | 30 | 20 | 150 / 100 |
+| Unit        | Attack | Defense | Cost (IRON/NRGY) |
+| ----------- | ------ | ------- | ---------------- |
+| Scout       | 2      | 1       | 10 / 5           |
+| Fighter     | 5      | 3       | 25 / 15          |
+| Cruiser     | 12     | 8       | 60 / 40          |
+| Dreadnought | 30     | 20      | 150 / 100        |
 
 **Events emitted:** `units_built`, `fleet_moved`
 
@@ -143,6 +144,7 @@ Value: Fleet {
 ### `battle` Contract
 
 Combat algorithm:
+
 1. Load attacker fleet stats
 2. Load defender fleet stats + system defense bonus
 3. Roll combat rounds via `Prng`
@@ -164,23 +166,24 @@ Polls Soroban RPC for contract events across configured contract IDs. Decodes an
 
 ### REST API (read-only)
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/galaxy` | Full galaxy grid |
-| GET | `/galaxy/:systemId` | Single system |
-| GET | `/player/:address` | Player profile |
-| GET | `/player/:address/fleet` | Player fleet |
-| GET | `/player/:address/battles` | Battle history |
-| GET | `/battles` | Recent battles (paginated) |
-| GET | `/battles/:battleId` | Single battle |
-| GET | `/trades` | Open trade offers |
-| GET | `/leaderboard` | Top players |
+| Method | Endpoint                   | Description                |
+| ------ | -------------------------- | -------------------------- |
+| GET    | `/galaxy`                  | Full galaxy grid           |
+| GET    | `/galaxy/:systemId`        | Single system              |
+| GET    | `/player/:address`         | Player profile             |
+| GET    | `/player/:address/fleet`   | Player fleet               |
+| GET    | `/player/:address/battles` | Battle history             |
+| GET    | `/battles`                 | Recent battles (paginated) |
+| GET    | `/battles/:battleId`       | Single battle              |
+| GET    | `/trades`                  | Open trade offers          |
+| GET    | `/leaderboard`             | Top players                |
 
 ---
 
 ## Environment Variables
 
 **Backend `.env`:**
+
 ```
 DATABASE_URL=postgres://...
 SOROBAN_RPC_URL=https://soroban-testnet.stellar.org
@@ -195,6 +198,7 @@ PORT=3000
 ```
 
 **Frontend `.env`:**
+
 ```
 VITE_BACKEND_URL=http://localhost:3000
 VITE_SOROBAN_RPC_URL=https://soroban-testnet.stellar.org

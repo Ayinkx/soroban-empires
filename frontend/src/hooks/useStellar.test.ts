@@ -8,7 +8,12 @@ vi.mock('@stellar/freighter-api', () => ({
 }));
 
 import { isConnected, requestAccess, signTransaction } from '@stellar/freighter-api';
-import { checkIsWalletConnected, fetchWalletAddress, signTransactionWithFreighter, useStellar } from './useStellar';
+import {
+  checkIsWalletConnected,
+  fetchWalletAddress,
+  signTransactionWithFreighter,
+  useStellar,
+} from './useStellar';
 
 beforeEach(() => {
   vi.mocked(isConnected).mockReset();
@@ -66,7 +71,10 @@ describe('signTransactionWithFreighter', () => {
   it('returns the signed XDR, passing the network passphrase through', async () => {
     vi.mocked(signTransaction).mockResolvedValue('SIGNED_XDR');
 
-    const signed = await signTransactionWithFreighter('UNSIGNED_XDR', 'Test SDF Network ; September 2015');
+    const signed = await signTransactionWithFreighter(
+      'UNSIGNED_XDR',
+      'Test SDF Network ; September 2015',
+    );
 
     expect(signed).toBe('SIGNED_XDR');
     expect(signTransaction).toHaveBeenCalledWith('UNSIGNED_XDR', {

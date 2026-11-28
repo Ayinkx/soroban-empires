@@ -75,7 +75,7 @@ vi.mock('express', async (importOriginal) => {
       app.listen = vi.fn(() => ({ close: vi.fn() })) as any;
       return app;
     },
-    { json: realExpress.json, Router: realExpress.Router, static: realExpress.static }
+    { json: realExpress.json, Router: realExpress.Router, static: realExpress.static },
   );
   return { ...mod, default: wrapped, Router: realExpress.Router };
 });
@@ -96,7 +96,10 @@ async function loadApp() {
 beforeEach(() => {
   vi.stubEnv('DATABASE_URL', 'postgresql://test:test@localhost:5432/test');
   vi.stubEnv('SOROBAN_RPC_URL', 'http://rpc.test');
-  vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: true })));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => Promise.resolve({ ok: true })),
+  );
   vi.spyOn(console, 'log').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -124,9 +127,7 @@ describe('index.ts app wiring', () => {
     vi.stubEnv('CORS_ORIGIN', 'http://localhost:5173');
     const app = await loadApp();
 
-    const res = await request(app)
-      .get('/health')
-      .set('Origin', 'http://localhost:5173');
+    const res = await request(app).get('/health').set('Origin', 'http://localhost:5173');
 
     expect(res.status).toBe(200);
     expect(res.headers['access-control-allow-origin']).toBe('http://localhost:5173');
@@ -136,9 +137,7 @@ describe('index.ts app wiring', () => {
     vi.stubEnv('CORS_ORIGIN', 'http://localhost:5173');
     const app = await loadApp();
 
-    const res = await request(app)
-      .get('/health')
-      .set('Origin', 'http://evil.example');
+    const res = await request(app).get('/health').set('Origin', 'http://evil.example');
 
     // The server still answers (CORS is a browser-enforced policy), but
     // without the header the browser blocks the response — the origin is
@@ -151,9 +150,7 @@ describe('index.ts app wiring', () => {
     vi.stubEnv('CORS_ORIGIN', 'http://localhost:5173, https://play.example.com');
     const app = await loadApp();
 
-    const res = await request(app)
-      .get('/health')
-      .set('Origin', 'https://play.example.com');
+    const res = await request(app).get('/health').set('Origin', 'https://play.example.com');
 
     expect(res.headers['access-control-allow-origin']).toBe('https://play.example.com');
   });
@@ -162,9 +159,7 @@ describe('index.ts app wiring', () => {
     vi.stubEnv('CORS_ORIGIN', '');
     const app = await loadApp();
 
-    const res = await request(app)
-      .get('/health')
-      .set('Origin', 'http://localhost:5173');
+    const res = await request(app).get('/health').set('Origin', 'http://localhost:5173');
 
     expect(res.status).toBe(200);
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
@@ -215,7 +210,7 @@ describe('index.ts app wiring', () => {
   it('sends leaderboard failures through the central error handler', async () => {
     const { fetchLeaderboard } = await import('./db/queries');
     vi.mocked(fetchLeaderboard).mockRejectedValueOnce(
-      Object.assign(new Error('leaderboard unavailable'), { statusCode: 503 })
+      Object.assign(new Error('leaderboard unavailable'), { statusCode: 503 }),
     );
     const app = await loadApp();
 
@@ -285,7 +280,7 @@ describe('index.ts app wiring', () => {
         rpcUrl: 'https://rpc.example',
         contractIds: ['CGALAXY', 'CFLEET'],
         pollIntervalMs: 1000,
-      })
+      }),
     );
   });
 });

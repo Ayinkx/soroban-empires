@@ -22,6 +22,7 @@ import {
 export interface ContractEvent {
   contractId: string;
   topic: string[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- decoded XDR can be any native value
   value: any;
   ledgerSequence: number;
 }
@@ -36,7 +37,7 @@ export type EventBroadcaster = (event: ContractEvent) => void;
 export async function processEvent(
   db: Pool,
   event: ContractEvent,
-  broadcast?: EventBroadcaster
+  broadcast?: EventBroadcaster,
 ): Promise<void> {
   const topic = event.topic[0];
 
@@ -110,8 +111,13 @@ export async function processEvent(
 function getTradeOfferId(event: ContractEvent): string {
   const value = event.value as { offer_id?: unknown } | null;
   const id = value && typeof value === 'object' ? value.offer_id : undefined;
-  const candidate = id ?? (value !== null && typeof value !== 'object' ? value : undefined) ?? event.topic[1];
-  if (typeof candidate !== 'string' && typeof candidate !== 'number' && typeof candidate !== 'bigint') {
+  const candidate =
+    id ?? (value !== null && typeof value !== 'object' ? value : undefined) ?? event.topic[1];
+  if (
+    typeof candidate !== 'string' &&
+    typeof candidate !== 'number' &&
+    typeof candidate !== 'bigint'
+  ) {
     throw new Error(`Invalid ${event.topic[0]} event: missing offer ID`);
   }
   return String(candidate);
@@ -124,7 +130,7 @@ async function processTradeOffered(db: Pool, event: ContractEvent): Promise<void
 async function processTradeOfferClosed(
   db: Pool,
   event: ContractEvent,
-  status: 'accepted' | 'cancelled'
+  status: 'accepted' | 'cancelled',
 ): Promise<void> {
   await updateTradeOfferStatus(db, getTradeOfferId(event), status);
 }
@@ -177,7 +183,16 @@ async function processBattleResolved(db: Pool, event: ContractEvent): Promise<vo
   // (snake_case), not a JS naming convention.
   const { battle_id, attacker, defender, system_id, winner, rounds } = event.value;
 
-  await saveBattle(db, battle_id, attacker, defender, system_id, winner, rounds, event.ledgerSequence);
+  await saveBattle(
+    db,
+    battle_id,
+    attacker,
+    defender,
+    system_id,
+    winner,
+    rounds,
+    event.ledgerSequence,
+  );
 
   // Notify the loser (#217)
   const loser = winner === attacker ? defender : attacker;
@@ -248,7 +263,7 @@ async function processFleetLosses(db: Pool, event: ContractEvent): Promise<void>
     Number(scouts),
     Number(fighters),
     Number(cruisers),
-    Number(dreadnoughts)
+    Number(dreadnoughts),
   );
 }
 
@@ -320,7 +335,7 @@ async function processTradeCreated(db: Pool, event: ContractEvent): Promise<void
     BigInt(offer_amount),
     String(want_resource),
     BigInt(want_amount),
-    event.ledgerSequence
+    event.ledgerSequence,
   );
 }
 

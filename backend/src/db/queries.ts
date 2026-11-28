@@ -6,16 +6,13 @@ export async function fetchAllStarSystems(db: Pool, limit?: number, offset = 0) 
   const pagination = limit == null ? '' : ' LIMIT $1 OFFSET $2';
   const result = await db.query(
     `SELECT * FROM star_systems ORDER BY system_id ASC${pagination}`,
-    limit == null ? [] : [limit, offset]
+    limit == null ? [] : [limit, offset],
   );
   return result.rows;
 }
 
 export async function fetchStarSystemById(db: Pool, systemId: number) {
-  const result = await db.query(
-    'SELECT * FROM star_systems WHERE system_id = $1',
-    [systemId]
-  );
+  const result = await db.query('SELECT * FROM star_systems WHERE system_id = $1', [systemId]);
   return result.rows[0] ?? null;
 }
 
@@ -23,13 +20,13 @@ export async function upsertStarSystem(
   db: Pool,
   systemId: number,
   owner: string | null,
-  lastClaimed: number
+  lastClaimed: number,
 ) {
   await db.query(
     `UPDATE star_systems
      SET owner = $2, last_claimed = $3, updated_at = NOW()
      WHERE system_id = $1`,
-    [systemId, owner, lastClaimed]
+    [systemId, owner, lastClaimed],
   );
 }
 
@@ -41,23 +38,19 @@ export async function setStarSystemUpgradeLevel(db: Pool, systemId: number, leve
     `UPDATE star_systems
      SET upgrade_level = $2, updated_at = NOW()
      WHERE system_id = $1`,
-    [systemId, level]
+    [systemId, level],
   );
 }
 
 export async function fetchPlayerByAddress(db: Pool, address: string) {
-  const result = await db.query(
-    'SELECT * FROM players WHERE address = $1',
-    [address]
-  );
+  const result = await db.query('SELECT * FROM players WHERE address = $1', [address]);
   return result.rows[0] ?? null;
 }
 
 export async function fetchLeaderboard(db: Pool, limit = 20) {
-  const result = await db.query(
-    'SELECT * FROM players ORDER BY systems_owned DESC LIMIT $1',
-    [limit]
-  );
+  const result = await db.query('SELECT * FROM players ORDER BY systems_owned DESC LIMIT $1', [
+    limit,
+  ]);
   return result.rows;
 }
 
@@ -66,10 +59,9 @@ export async function fetchLeaderboard(db: Pool, limit = 20) {
  * newest first. Backs the frontend's "recently active players" widget (#311).
  */
 export async function fetchRecentlyActivePlayers(db: Pool, limit = 10) {
-  const result = await db.query(
-    'SELECT * FROM players ORDER BY last_active DESC LIMIT $1',
-    [limit]
-  );
+  const result = await db.query('SELECT * FROM players ORDER BY last_active DESC LIMIT $1', [
+    limit,
+  ]);
   return result.rows;
 }
 
@@ -79,7 +71,7 @@ export async function incrementPlayerSystemsOwned(db: Pool, address: string) {
      VALUES ($1, 1)
      ON CONFLICT (address)
      DO UPDATE SET systems_owned = players.systems_owned + 1, last_active = NOW()`,
-    [address]
+    [address],
   );
 }
 
@@ -88,7 +80,7 @@ export async function decrementPlayerSystemsOwned(db: Pool, address: string) {
     `UPDATE players
      SET systems_owned = GREATEST(systems_owned - 1, 0), last_active = NOW()
      WHERE address = $1`,
-    [address]
+    [address],
   );
 }
 
@@ -97,16 +89,13 @@ export async function decrementPlayerSystemsOwned(db: Pool, address: string) {
 export async function fetchRecentBattles(db: Pool, limit = 20, offset = 0) {
   const result = await db.query(
     'SELECT * FROM battles ORDER BY created_at DESC LIMIT $1 OFFSET $2',
-    [limit, offset]
+    [limit, offset],
   );
   return result.rows;
 }
 
 export async function fetchBattleById(db: Pool, battleId: number) {
-  const result = await db.query(
-    'SELECT * FROM battles WHERE battle_id = $1',
-    [battleId]
-  );
+  const result = await db.query('SELECT * FROM battles WHERE battle_id = $1', [battleId]);
   return result.rows[0] ?? null;
 }
 
@@ -115,7 +104,7 @@ export async function fetchBattlesByPlayer(db: Pool, address: string) {
     `SELECT * FROM battles
      WHERE attacker = $1 OR defender = $1
      ORDER BY created_at DESC`,
-    [address]
+    [address],
   );
   return result.rows;
 }
@@ -128,23 +117,20 @@ export async function saveResourceEvent(
   resourceType: string,
   eventType: 'mint' | 'burn' | 'mine',
   amount: bigint,
-  ledgerSequence: number
+  ledgerSequence: number,
 ) {
   await db.query(
     `INSERT INTO resource_events
        (player, resource_type, event_type, amount, ledger_sequence)
      VALUES ($1, $2, $3, $4, $5)`,
-    [player, resourceType, eventType, amount.toString(), ledgerSequence]
+    [player, resourceType, eventType, amount.toString(), ledgerSequence],
   );
 }
 
 // ── Fleet Snapshots ───────────────────────────────────────────────────────────
 
 export async function fetchFleetSnapshot(db: Pool, address: string) {
-  const result = await db.query(
-    'SELECT * FROM fleet_snapshots WHERE address = $1',
-    [address]
-  );
+  const result = await db.query('SELECT * FROM fleet_snapshots WHERE address = $1', [address]);
   return result.rows[0] ?? null;
 }
 
@@ -152,7 +138,7 @@ export async function upsertFleetSnapshot(
   db: Pool,
   address: string,
   unitType: string,
-  count: number
+  count: number,
 ) {
   const col = unitTypeToColumn(unitType);
   await db.query(
@@ -160,7 +146,7 @@ export async function upsertFleetSnapshot(
      VALUES ($1, $2)
      ON CONFLICT (address)
      DO UPDATE SET ${col} = fleet_snapshots.${col} + $2, updated_at = NOW()`,
-    [address, count]
+    [address, count],
   );
 }
 
@@ -170,7 +156,7 @@ export async function applyFleetLosses(
   scouts: number,
   fighters: number,
   cruisers: number,
-  dreadnoughts: number
+  dreadnoughts: number,
 ) {
   await db.query(
     `UPDATE fleet_snapshots
@@ -181,16 +167,20 @@ export async function applyFleetLosses(
        dreadnoughts = GREATEST(dreadnoughts - $5, 0),
        updated_at   = NOW()
      WHERE address = $1`,
-    [address, scouts, fighters, cruisers, dreadnoughts]
+    [address, scouts, fighters, cruisers, dreadnoughts],
   );
 }
 
 function unitTypeToColumn(unitType: string): string {
   switch (unitType) {
-    case 'Scout':       return 'scouts';
-    case 'Fighter':     return 'fighters';
-    case 'Cruiser':     return 'cruisers';
-    case 'Dreadnought': return 'dreadnoughts';
+    case 'Scout':
+      return 'scouts';
+    case 'Fighter':
+      return 'fighters';
+    case 'Cruiser':
+      return 'cruisers';
+    case 'Dreadnought':
+      return 'dreadnoughts';
     default:
       throw new Error(`Unknown unit type: ${unitType}`);
   }
@@ -199,9 +189,7 @@ function unitTypeToColumn(unitType: string): string {
 // ── Indexer State ─────────────────────────────────────────────────────────────
 
 export async function fetchIndexerCursor(db: Pool): Promise<number> {
-  const result = await db.query(
-    'SELECT last_ledger FROM indexer_state WHERE id = 1'
-  );
+  const result = await db.query('SELECT last_ledger FROM indexer_state WHERE id = 1');
   return result.rows[0] ? Number(result.rows[0].last_ledger) : 0;
 }
 
@@ -211,7 +199,7 @@ export async function saveIndexerCursor(db: Pool, ledger: number) {
      VALUES (1, $1, NOW())
      ON CONFLICT (id)
      DO UPDATE SET last_ledger = EXCLUDED.last_ledger, updated_at = NOW()`,
-    [ledger]
+    [ledger],
   );
 }
 
@@ -223,14 +211,14 @@ export async function saveBattle(
   systemId: number,
   winner: string,
   rounds: number,
-  ledgerSequence: number
+  ledgerSequence: number,
 ) {
   await db.query(
     `INSERT INTO battles
        (battle_id, attacker, defender, system_id, winner, rounds, ledger_sequence)
      VALUES ($1, $2, $3, $4, $5, $6, $7)
      ON CONFLICT (battle_id) DO NOTHING`,
-    [battleId, attacker, defender, systemId, winner, rounds, ledgerSequence]
+    [battleId, attacker, defender, systemId, winner, rounds, ledgerSequence],
   );
 }
 
@@ -248,7 +236,7 @@ export async function saveBattleRound(
   battleId: number,
   roundNumber: number,
   attacker: FleetSnapshot,
-  defender: FleetSnapshot
+  defender: FleetSnapshot,
 ) {
   await db.query(
     `INSERT INTO battle_rounds
@@ -258,18 +246,22 @@ export async function saveBattleRound(
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
      ON CONFLICT (battle_id, round_number) DO NOTHING`,
     [
-      battleId, roundNumber,
-      attacker.scouts, attacker.fighters, attacker.cruisers, attacker.dreadnoughts,
-      defender.scouts, defender.fighters, defender.cruisers, defender.dreadnoughts,
-    ]
+      battleId,
+      roundNumber,
+      attacker.scouts,
+      attacker.fighters,
+      attacker.cruisers,
+      attacker.dreadnoughts,
+      defender.scouts,
+      defender.fighters,
+      defender.cruisers,
+      defender.dreadnoughts,
+    ],
   );
 }
 
 export async function fetchBattleReplay(db: Pool, battleId: number) {
-  const battle = await db.query(
-    'SELECT * FROM battles WHERE battle_id = $1',
-    [battleId]
-  );
+  const battle = await db.query('SELECT * FROM battles WHERE battle_id = $1', [battleId]);
   if (!battle.rows[0]) return null;
 
   const rounds = await db.query(
@@ -280,7 +272,7 @@ export async function fetchBattleReplay(db: Pool, battleId: number) {
      FROM battle_rounds
      WHERE battle_id = $1
      ORDER BY round_number ASC`,
-    [battleId]
+    [battleId],
   );
 
   return { battle: battle.rows[0], rounds: rounds.rows };
@@ -291,7 +283,7 @@ export async function fetchBattleReplay(db: Pool, battleId: number) {
 export async function fetchOpenTradeOffers(db: Pool, limit = 20, offset = 0) {
   const result = await db.query(
     `SELECT * FROM trade_offers WHERE status = 'open' ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
-    [limit, offset]
+    [limit, offset],
   );
   return result.rows;
 }
@@ -308,14 +300,21 @@ export async function insertTradeOffer(
   offerAmount: bigint,
   wantResource: string,
   wantAmount: bigint,
-  ledgerSequence?: number
+  ledgerSequence?: number,
 ) {
   const result = await db.query(
     `INSERT INTO trade_offers
        (maker, offer_resource, offer_amount, want_resource, want_amount, ledger_sequence)
      VALUES ($1, $2, $3, $4, $5, $6)
      RETURNING *`,
-    [maker, offerResource, offerAmount.toString(), wantResource, wantAmount.toString(), ledgerSequence ?? null]
+    [
+      maker,
+      offerResource,
+      offerAmount.toString(),
+      wantResource,
+      wantAmount.toString(),
+      ledgerSequence ?? null,
+    ],
   );
   return result.rows[0];
 }
@@ -326,18 +325,23 @@ export async function acceptTradeOffer(db: Pool, offerId: number, taker: string)
      SET status = 'accepted', taker = $2, updated_at = NOW()
      WHERE offer_id = $1 AND status = 'open'
      RETURNING *`,
-    [offerId, taker]
+    [offerId, taker],
   );
   return result.rows[0] ?? null;
 }
 
-export async function saveTradeOffer(db: Pool, offerId: string, offer: any, ledgerSequence: number) {
+export async function saveTradeOffer(
+  db: Pool,
+  offerId: string,
+  offer: unknown,
+  ledgerSequence: number,
+) {
   const result = await db.query(
     `INSERT INTO trade_offers (offer_id, offer, ledger_sequence, status)
      VALUES ($1, $2, $3, 'open')
      ON CONFLICT (offer_id) DO UPDATE SET offer = $2, ledger_sequence = $3, updated_at = NOW()
      RETURNING *`,
-    [offerId, typeof offer === 'string' ? offer : JSON.stringify(offer), ledgerSequence]
+    [offerId, typeof offer === 'string' ? offer : JSON.stringify(offer), ledgerSequence],
   );
   return result.rows[0];
 }
@@ -345,7 +349,7 @@ export async function saveTradeOffer(db: Pool, offerId: string, offer: any, ledg
 export async function updateTradeOfferStatus(db: Pool, offerId: string, status: string) {
   const result = await db.query(
     `UPDATE trade_offers SET status = $2, updated_at = NOW() WHERE offer_id = $1 RETURNING *`,
-    [offerId, status]
+    [offerId, status],
   );
   return result.rows[0] ?? null;
 }
@@ -358,14 +362,14 @@ export async function saveGalaxyEvent(
   systemId: number,
   magnitude: number,
   ledgerSequence: number,
-  affectedPlayer?: string
+  affectedPlayer?: string,
 ) {
   const result = await db.query(
     `INSERT INTO galaxy_events
        (event_type, system_id, magnitude, ledger_sequence, affected_player)
      VALUES ($1, $2, $3, $4, $5)
      RETURNING *`,
-    [eventType, systemId, magnitude, ledgerSequence, affectedPlayer ?? null]
+    [eventType, systemId, magnitude, ledgerSequence, affectedPlayer ?? null],
   );
   return result.rows[0];
 }
@@ -373,7 +377,7 @@ export async function saveGalaxyEvent(
 export async function fetchRecentGalaxyEvents(db: Pool, limit = 20, offset = 0) {
   const result = await db.query(
     `SELECT * FROM galaxy_events ORDER BY ledger_sequence DESC, id DESC LIMIT $1 OFFSET $2`,
-    [limit, offset]
+    [limit, offset],
   );
   return result.rows;
 }
@@ -385,13 +389,13 @@ export async function createAlliance(
   allianceId: number,
   name: string,
   leader: string,
-  ledgerSequence: number
+  ledgerSequence: number,
 ) {
   await db.query(
     `INSERT INTO alliances (alliance_id, name, leader, member_count, ledger_sequence)
      VALUES ($1, $2, $3, 1, $4)
      ON CONFLICT (alliance_id) DO NOTHING`,
-    [allianceId, name, leader, ledgerSequence]
+    [allianceId, name, leader, ledgerSequence],
   );
   await addAllianceMember(db, allianceId, leader, 'leader');
 }
@@ -400,7 +404,7 @@ export async function addAllianceMember(
   db: Pool,
   allianceId: number,
   player: string,
-  role: 'leader' | 'member' = 'member'
+  role: 'leader' | 'member' = 'member',
 ) {
   await db.query(
     `INSERT INTO alliance_members (alliance_id, player, role)
@@ -409,7 +413,7 @@ export async function addAllianceMember(
        SET alliance_id = EXCLUDED.alliance_id,
            role = EXCLUDED.role,
            joined_at = NOW()`,
-    [allianceId, player, role]
+    [allianceId, player, role],
   );
   await db.query(
     `UPDATE alliances
@@ -417,15 +421,14 @@ export async function addAllianceMember(
        SELECT COUNT(*) FROM alliance_members WHERE alliance_id = $1
      ), updated_at = NOW()
      WHERE alliance_id = $1`,
-    [allianceId]
+    [allianceId],
   );
 }
 
 export async function removeAllianceMember(db: Pool, player: string) {
-  const existing = await db.query(
-    `SELECT alliance_id FROM alliance_members WHERE player = $1`,
-    [player]
-  );
+  const existing = await db.query(`SELECT alliance_id FROM alliance_members WHERE player = $1`, [
+    player,
+  ]);
   const allianceId = existing.rows[0]?.alliance_id;
   if (allianceId === undefined) return;
 
@@ -436,23 +439,19 @@ export async function removeAllianceMember(db: Pool, player: string) {
        SELECT COUNT(*) FROM alliance_members WHERE alliance_id = $1
      ), updated_at = NOW()
      WHERE alliance_id = $1`,
-    [allianceId]
+    [allianceId],
   );
 }
 
 /** The alliance a player currently belongs to, with its member list, or null. */
 export async function fetchAllianceByPlayer(db: Pool, address: string) {
-  const membership = await db.query(
-    `SELECT alliance_id FROM alliance_members WHERE player = $1`,
-    [address]
-  );
+  const membership = await db.query(`SELECT alliance_id FROM alliance_members WHERE player = $1`, [
+    address,
+  ]);
   const allianceId = membership.rows[0]?.alliance_id;
   if (allianceId === undefined) return null;
 
-  const alliance = await db.query(
-    `SELECT * FROM alliances WHERE alliance_id = $1`,
-    [allianceId]
-  );
+  const alliance = await db.query(`SELECT * FROM alliances WHERE alliance_id = $1`, [allianceId]);
   if (!alliance.rows[0]) return null;
 
   const members = await db.query(
@@ -460,17 +459,14 @@ export async function fetchAllianceByPlayer(db: Pool, address: string) {
      FROM alliance_members
      WHERE alliance_id = $1
      ORDER BY role = 'leader' DESC, joined_at ASC`,
-    [allianceId]
+    [allianceId],
   );
 
   return { ...alliance.rows[0], members: members.rows };
 }
 
 export async function fetchAllianceById(db: Pool, allianceId: number) {
-  const alliance = await db.query(
-    `SELECT * FROM alliances WHERE alliance_id = $1`,
-    [allianceId]
-  );
+  const alliance = await db.query(`SELECT * FROM alliances WHERE alliance_id = $1`, [allianceId]);
   if (!alliance.rows[0]) return null;
 
   const members = await db.query(
@@ -478,7 +474,7 @@ export async function fetchAllianceById(db: Pool, allianceId: number) {
      FROM alliance_members
      WHERE alliance_id = $1
      ORDER BY role = 'leader' DESC, joined_at ASC`,
-    [allianceId]
+    [allianceId],
   );
 
   return { ...alliance.rows[0], members: members.rows };
@@ -487,23 +483,19 @@ export async function fetchAllianceById(db: Pool, allianceId: number) {
 // ── Notifications (#217) ──────────────────────────────────────────────────────
 
 export type NotificationType =
-  | 'battle_won'
-  | 'battle_lost'
-  | 'system_lost'
-  | 'alliance_joined'
-  | 'alliance_left';
+  'battle_won' | 'battle_lost' | 'system_lost' | 'alliance_joined' | 'alliance_left';
 
 export async function createNotification(
   db: Pool,
   player: string,
   type: NotificationType,
   message: string,
-  payload: Record<string, unknown> | null = null
+  payload: Record<string, unknown> | null = null,
 ) {
   await db.query(
     `INSERT INTO notifications (player, type, message, payload)
      VALUES ($1, $2, $3, $4)`,
-    [player, type, message, payload ? JSON.stringify(payload) : null]
+    [player, type, message, payload ? JSON.stringify(payload) : null],
   );
 }
 
@@ -514,7 +506,7 @@ export async function fetchNotificationsByPlayer(db: Pool, address: string, limi
      WHERE player = $1
      ORDER BY created_at DESC
      LIMIT $2`,
-    [address, limit]
+    [address, limit],
   );
   return result.rows;
 }
@@ -535,7 +527,7 @@ export async function fetchAllianceLeaderboard(db: Pool, limit = 20) {
      GROUP BY a.alliance_id, a.name, a.leader
      ORDER BY total_systems_owned DESC
      LIMIT $1`,
-    [limit]
+    [limit],
   );
   return result.rows;
 }

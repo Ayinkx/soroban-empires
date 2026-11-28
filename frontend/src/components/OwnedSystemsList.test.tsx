@@ -21,18 +21,14 @@ describe('OwnedSystemsList', () => {
   it('renders not connected message when walletAddress is null', () => {
     render(<OwnedSystemsList systems={[]} walletAddress={null} />);
 
-    expect(screen.getByTestId('owned-systems-empty')).toHaveTextContent(
-      /connect wallet/i
-    );
+    expect(screen.getByTestId('owned-systems-empty')).toHaveTextContent(/connect wallet/i);
   });
 
   it('renders empty message when player owns no systems', () => {
     const systems = [makeSystem({ systemId: 1, owner: 'GOTHER' })];
     render(<OwnedSystemsList systems={systems} walletAddress="GME" />);
 
-    expect(screen.getByTestId('owned-systems-empty')).toHaveTextContent(
-      /no systems claimed yet/i
-    );
+    expect(screen.getByTestId('owned-systems-empty')).toHaveTextContent(/no systems claimed yet/i);
     expect(screen.getByTestId('owned-systems-count')).toHaveTextContent('0');
   });
 
@@ -57,13 +53,7 @@ describe('OwnedSystemsList', () => {
     const systems = [makeSystem({ systemId: 5, owner: 'GME' })];
     const onSelect = vi.fn();
 
-    render(
-      <OwnedSystemsList
-        systems={systems}
-        walletAddress="GME"
-        onSelectSystem={onSelect}
-      />
-    );
+    render(<OwnedSystemsList systems={systems} walletAddress="GME" onSelectSystem={onSelect} />);
 
     fireEvent.click(screen.getByTestId('owned-system-item-5'));
     expect(onSelect).toHaveBeenCalledWith(5);
@@ -75,28 +65,15 @@ describe('OwnedSystemsList', () => {
       makeSystem({ systemId: 2, owner: 'GME' }),
     ];
 
-    render(
-      <OwnedSystemsList
-        systems={systems}
-        walletAddress="GME"
-        selectedSystemId={2}
-      />
-    );
+    render(<OwnedSystemsList systems={systems} walletAddress="GME" selectedSystemId={2} />);
 
-    expect(screen.getByTestId('owned-system-item-2')).toHaveAttribute(
-      'aria-current',
-      'true'
-    );
-    expect(screen.getByTestId('owned-system-item-1')).not.toHaveAttribute(
-      'aria-current'
-    );
+    expect(screen.getByTestId('owned-system-item-2')).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByTestId('owned-system-item-1')).not.toHaveAttribute('aria-current');
   });
 
   it('stays in sync with ownership changes when systems prop updates', () => {
     const initialSystems = [makeSystem({ systemId: 1, owner: 'GME' })];
-    const { rerender } = render(
-      <OwnedSystemsList systems={initialSystems} walletAddress="GME" />
-    );
+    const { rerender } = render(<OwnedSystemsList systems={initialSystems} walletAddress="GME" />);
 
     expect(screen.getByTestId('owned-systems-count')).toHaveTextContent('1');
     expect(screen.getByTestId('owned-system-item-1')).toBeInTheDocument();

@@ -8,11 +8,15 @@ import {
 
 describe('validateStellarAddress (#237)', () => {
   it('accepts a valid account address starting with G', () => {
-    expect(() => validateStellarAddress('GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF')).not.toThrow();
+    expect(() =>
+      validateStellarAddress('GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF'),
+    ).not.toThrow();
   });
 
   it('accepts a valid contract address starting with C', () => {
-    expect(() => validateStellarAddress('CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF')).not.toThrow();
+    expect(() =>
+      validateStellarAddress('CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF'),
+    ).not.toThrow();
   });
 
   it('rejects an empty string', () => {
@@ -31,13 +35,21 @@ describe('validateStellarAddress (#237)', () => {
   });
 
   it('rejects an address not starting with G or C', () => {
-    expect(() => validateStellarAddress('XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF')).toThrow(ValidationError);
-    expect(() => validateStellarAddress('XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF')).toThrow('must start with G');
+    expect(() =>
+      validateStellarAddress('XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF'),
+    ).toThrow(ValidationError);
+    expect(() =>
+      validateStellarAddress('XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF'),
+    ).toThrow('must start with G');
   });
 
   it('rejects an address with invalid characters', () => {
-    expect(() => validateStellarAddress('GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA#WHF')).toThrow(ValidationError);
-    expect(() => validateStellarAddress('GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA#WHF')).toThrow('invalid characters');
+    expect(() =>
+      validateStellarAddress('GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA#WHF'),
+    ).toThrow(ValidationError);
+    expect(() =>
+      validateStellarAddress('GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA#WHF'),
+    ).toThrow('invalid characters');
   });
 });
 

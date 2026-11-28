@@ -31,12 +31,12 @@ function fetchPlayerFleet(db: Pool) {
       res.json({
         address,
         fleet: {
-          scouts:       snapshot?.scouts       ?? 0,
-          fighters:     snapshot?.fighters     ?? 0,
-          cruisers:     snapshot?.cruisers     ?? 0,
+          scouts: snapshot?.scouts ?? 0,
+          fighters: snapshot?.fighters ?? 0,
+          cruisers: snapshot?.cruisers ?? 0,
           dreadnoughts: snapshot?.dreadnoughts ?? 0,
-          location:     snapshot?.location     ?? null,
-          lastMoved:    snapshot?.last_moved   ?? null,
+          location: snapshot?.location ?? null,
+          lastMoved: snapshot?.last_moved ?? null,
         },
       });
     } catch (err) {

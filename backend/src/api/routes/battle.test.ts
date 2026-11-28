@@ -81,7 +81,7 @@ describe('GET /battles', () => {
 
   it('forwards database errors to the error handler', async () => {
     vi.mocked(fetchRecentBattles).mockRejectedValue(
-      Object.assign(new Error('db down'), { statusCode: 503 })
+      Object.assign(new Error('db down'), { statusCode: 503 }),
     );
 
     const res = await request(buildApp()).get('/battles');
@@ -162,13 +162,25 @@ describe('GET /battles/:battleId/replay', () => {
   const rounds = [
     {
       round_number: 1,
-      attacker_scouts: 3, attacker_fighters: 1, attacker_cruisers: 0, attacker_dreadnoughts: 0,
-      defender_scouts: 2, defender_fighters: 0, defender_cruisers: 0, defender_dreadnoughts: 0,
+      attacker_scouts: 3,
+      attacker_fighters: 1,
+      attacker_cruisers: 0,
+      attacker_dreadnoughts: 0,
+      defender_scouts: 2,
+      defender_fighters: 0,
+      defender_cruisers: 0,
+      defender_dreadnoughts: 0,
     },
     {
       round_number: 2,
-      attacker_scouts: 3, attacker_fighters: 1, attacker_cruisers: 0, attacker_dreadnoughts: 0,
-      defender_scouts: 0, defender_fighters: 0, defender_cruisers: 0, defender_dreadnoughts: 0,
+      attacker_scouts: 3,
+      attacker_fighters: 1,
+      attacker_cruisers: 0,
+      attacker_dreadnoughts: 0,
+      defender_scouts: 0,
+      defender_fighters: 0,
+      defender_cruisers: 0,
+      defender_dreadnoughts: 0,
     },
   ];
 

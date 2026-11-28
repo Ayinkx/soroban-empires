@@ -65,7 +65,9 @@ export function useRecentBattles(backendUrl: string): UseRecentBattlesResult {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await fetch(`${backendUrl}/battles?limit=${RECENT_BATTLES_PAGE_SIZE}&offset=${offset}`);
+      const response = await fetch(
+        `${backendUrl}/battles?limit=${RECENT_BATTLES_PAGE_SIZE}&offset=${offset}`,
+      );
       if (!response.ok) {
         throw new Error(`failed to fetch battles: ${response.status}`);
       }

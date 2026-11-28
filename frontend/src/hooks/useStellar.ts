@@ -19,7 +19,7 @@ export async function fetchWalletAddress(): Promise<string> {
   let address: string;
   try {
     address = await freighterRequestAccess();
-  } catch (err) {
+  } catch {
     throw new Error('Freighter access request was declined');
   }
 
@@ -31,7 +31,10 @@ export async function fetchWalletAddress(): Promise<string> {
 }
 
 /** Signs a transaction XDR with Freighter and returns the signed XDR. */
-export async function signTransactionWithFreighter(xdr: string, networkPassphrase: string): Promise<string> {
+export async function signTransactionWithFreighter(
+  xdr: string,
+  networkPassphrase: string,
+): Promise<string> {
   return freighterSignTransaction(xdr, { networkPassphrase });
 }
 
@@ -73,5 +76,11 @@ export function useStellar(): UseStellarResult {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { walletAddress, isConnected, error, connectWallet, signTransaction: signTransactionWithFreighter };
+  return {
+    walletAddress,
+    isConnected,
+    error,
+    connectWallet,
+    signTransaction: signTransactionWithFreighter,
+  };
 }

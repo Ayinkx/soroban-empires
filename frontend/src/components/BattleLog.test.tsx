@@ -68,7 +68,7 @@ describe('BattleLog', () => {
         isLoading={false}
         error="failed to fetch battle history: 500"
         playerAddress={MY_ADDRESS}
-      />
+      />,
     );
 
     expect(screen.getByText(/failed to fetch battle history/i)).toBeInTheDocument();
@@ -90,7 +90,7 @@ describe('BattleLog', () => {
         isLoading={false}
         error={null}
         playerAddress={MY_ADDRESS}
-      />
+      />,
     );
 
     // Both battles are listed, not just the most recent one.
@@ -114,7 +114,7 @@ describe('BattleLog', () => {
         isLoading={false}
         error={null}
         playerAddress={MY_ADDRESS}
-      />
+      />,
     );
 
     expect(screen.getByText(/victory/i)).toBeInTheDocument();
@@ -122,14 +122,18 @@ describe('BattleLog', () => {
   });
 
   it('does not show loading or error in the happy path', () => {
-    render(<BattleLog battles={[battle()]} isLoading={false} error={null} playerAddress={MY_ADDRESS} />);
+    render(
+      <BattleLog battles={[battle()]} isLoading={false} error={null} playerAddress={MY_ADDRESS} />,
+    );
 
     expect(screen.queryByText(/loading/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/failed/i)).not.toBeInTheDocument();
   });
 
   it('does not show a Replay button when onReplay is not provided', () => {
-    render(<BattleLog battles={[battle()]} isLoading={false} error={null} playerAddress={MY_ADDRESS} />);
+    render(
+      <BattleLog battles={[battle()]} isLoading={false} error={null} playerAddress={MY_ADDRESS} />,
+    );
 
     expect(screen.queryByRole('button', { name: /replay/i })).not.toBeInTheDocument();
   });
@@ -142,7 +146,7 @@ describe('BattleLog', () => {
         error={null}
         playerAddress={MY_ADDRESS}
         onReplay={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getAllByRole('button', { name: /replay/i })).toHaveLength(2);
@@ -157,7 +161,7 @@ describe('BattleLog', () => {
         error={null}
         playerAddress={MY_ADDRESS}
         onReplay={onReplay}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole('button', { name: /replay battle 42/i }));
@@ -167,7 +171,7 @@ describe('BattleLog', () => {
 
   it('builds a share URL that points at the battle query param', () => {
     expect(buildBattleShareUrl(42, { origin: 'https://game.example', pathname: '/' })).toBe(
-      'https://game.example/?battle=42'
+      'https://game.example/?battle=42',
     );
   });
 
@@ -179,12 +183,14 @@ describe('BattleLog', () => {
         isLoading={false}
         error={null}
         playerAddress={MY_ADDRESS}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole('button', { name: /copy link to battle 42/i }));
 
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringContaining('battle=42')));
+    await waitFor(() =>
+      expect(writeText).toHaveBeenCalledWith(expect.stringContaining('battle=42')),
+    );
     expect(await screen.findByText(/copied!/i)).toBeInTheDocument();
   });
 
@@ -192,12 +198,7 @@ describe('BattleLog', () => {
     mockLocalStorage.setItem('soroban-empires-preferences', JSON.stringify({ soundEffects: true }));
 
     const { rerender } = render(
-      <BattleLog
-        battles={[]}
-        isLoading={false}
-        error={null}
-        playerAddress={MY_ADDRESS}
-      />
+      <BattleLog battles={[]} isLoading={false} error={null} playerAddress={MY_ADDRESS} />,
     );
 
     rerender(
@@ -206,7 +207,7 @@ describe('BattleLog', () => {
         isLoading={false}
         error={null}
         playerAddress={MY_ADDRESS}
-      />
+      />,
     );
 
     await waitFor(() => {
@@ -218,12 +219,7 @@ describe('BattleLog', () => {
     mockLocalStorage.setItem('soroban-empires-preferences', JSON.stringify({ soundEffects: true }));
 
     const { rerender } = render(
-      <BattleLog
-        battles={[]}
-        isLoading={false}
-        error={null}
-        playerAddress={MY_ADDRESS}
-      />
+      <BattleLog battles={[]} isLoading={false} error={null} playerAddress={MY_ADDRESS} />,
     );
 
     rerender(
@@ -232,7 +228,7 @@ describe('BattleLog', () => {
         isLoading={false}
         error={null}
         playerAddress={MY_ADDRESS}
-      />
+      />,
     );
 
     await waitFor(() => {

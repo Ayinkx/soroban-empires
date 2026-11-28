@@ -79,7 +79,7 @@ describe('processEvent — upgraded (#296)', () => {
 });
 
 describe('processEvent — claimed', () => {
-  it('upserts the star system and increments the owner\'s systems owned', async () => {
+  it("upserts the star system and increments the owner's systems owned", async () => {
     const event: ContractEvent = {
       contractId: 'C1',
       topic: ['claimed', 'GPLAYER'],
@@ -156,7 +156,16 @@ describe('processEvent — battle_resolved', () => {
 
     await processEvent(db, event);
 
-    expect(saveBattle).toHaveBeenCalledWith(db, 5n, 'GATTACKER', 'GDEFENDER', 9, 'GATTACKER', 3, 300);
+    expect(saveBattle).toHaveBeenCalledWith(
+      db,
+      5n,
+      'GATTACKER',
+      'GDEFENDER',
+      9,
+      'GATTACKER',
+      3,
+      300,
+    );
   });
 });
 
@@ -418,7 +427,7 @@ describe('processEvent — unexpected topics', () => {
       expect(saveBattle).not.toHaveBeenCalled();
       expect(saveResourceEvent).not.toHaveBeenCalled();
       expect(broadcast).not.toHaveBeenCalled();
-    }
+    },
   );
 });
 
@@ -448,14 +457,14 @@ describe('processEvent — battle_resolved creates notifications', () => {
       loser,
       'battle_lost',
       expect.stringContaining('system 5'),
-      expect.any(Object)
+      expect.any(Object),
     );
     expect(createNotification).toHaveBeenCalledWith(
       db,
       winner,
       'battle_won',
       expect.stringContaining('system 5'),
-      expect.any(Object)
+      expect.any(Object),
     );
   });
 });
@@ -476,7 +485,7 @@ describe('processEvent — alliance_joined creates notification', () => {
       'GPLAYER' + 'A'.repeat(49),
       'alliance_joined',
       expect.stringContaining('7'),
-      expect.any(Object)
+      expect.any(Object),
     );
   });
 });
@@ -497,7 +506,7 @@ describe('processEvent — alliance_left creates notification', () => {
       'GPLAYER' + 'A'.repeat(49),
       'alliance_left',
       expect.any(String),
-      null
+      null,
     );
   });
 });

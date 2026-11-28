@@ -23,7 +23,7 @@ export class AllianceClient {
   async createAlliance(
     playerAddress: string,
     allianceName: string,
-    sign: TransactionSigner
+    sign: TransactionSigner,
   ): Promise<void> {
     const contract = new Contract(this.getContractId());
     await this.client.submitTransaction({
@@ -31,7 +31,7 @@ export class AllianceClient {
       operation: contract.call(
         'create_alliance',
         nativeToScVal(playerAddress, { type: 'address' }),
-        nativeToScVal(allianceName, { type: 'string' })
+        nativeToScVal(allianceName, { type: 'string' }),
       ),
       sign,
     });
@@ -40,7 +40,7 @@ export class AllianceClient {
   async joinAlliance(
     playerAddress: string,
     allianceId: string,
-    sign: TransactionSigner
+    sign: TransactionSigner,
   ): Promise<void> {
     const contract = new Contract(this.getContractId());
     await this.client.submitTransaction({
@@ -48,7 +48,7 @@ export class AllianceClient {
       operation: contract.call(
         'join_alliance',
         nativeToScVal(playerAddress, { type: 'address' }),
-        nativeToScVal(allianceId, { type: 'string' })
+        nativeToScVal(allianceId, { type: 'string' }),
       ),
       sign,
     });
@@ -57,7 +57,7 @@ export class AllianceClient {
   async leaveAlliance(
     playerAddress: string,
     allianceId: string,
-    sign: TransactionSigner
+    sign: TransactionSigner,
   ): Promise<void> {
     const contract = new Contract(this.getContractId());
     await this.client.submitTransaction({
@@ -65,12 +65,13 @@ export class AllianceClient {
       operation: contract.call(
         'leave_alliance',
         nativeToScVal(playerAddress, { type: 'address' }),
-        nativeToScVal(allianceId, { type: 'string' })
+        nativeToScVal(allianceId, { type: 'string' }),
       ),
       sign,
     });
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- contract result is dynamic
   async getAlliance(allianceId: string): Promise<any> {
     return this.client.simulateReadCall(this.getContractId(), 'get_alliance', [
       nativeToScVal(allianceId, { type: 'string' }),

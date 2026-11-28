@@ -26,7 +26,7 @@ describe('GalaxyMinimap', () => {
         scrollTop={0}
         gridWidth={0}
         gridHeight={0}
-      />
+      />,
     );
 
     expect(container).toBeEmptyDOMElement();
@@ -47,7 +47,7 @@ describe('GalaxyMinimap', () => {
         viewportHeight={600}
         gridWidth={10}
         gridHeight={25}
-      />
+      />,
     );
 
     expect(screen.getByTestId('galaxy-minimap')).toBeInTheDocument();
@@ -71,7 +71,7 @@ describe('GalaxyMinimap', () => {
         viewportHeight={600}
         gridWidth={20}
         gridHeight={50}
-      />
+      />,
     );
 
     let indicator = screen.getByTestId('minimap-viewport-indicator');
@@ -86,7 +86,7 @@ describe('GalaxyMinimap', () => {
         viewportHeight={600}
         gridWidth={20}
         gridHeight={50}
-      />
+      />,
     );
 
     indicator = screen.getByTestId('minimap-viewport-indicator');
@@ -106,7 +106,7 @@ describe('GalaxyMinimap', () => {
         gridWidth={20}
         gridHeight={50} // fullHeight = 50 * 34 = 1700
         onNavigate={onNavigate}
-      />
+      />,
     );
 
     const svg = screen.getByRole('img', { name: /galaxy minimap/i });

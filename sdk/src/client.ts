@@ -78,11 +78,13 @@ export const MIN_STELLAR_SDK_VERSION = '17.2.1';
  * @throws If the loaded `@stellar/stellar-sdk` lacks `xdr.TransactionMeta.v4`.
  */
 export function assertCompatibleStellarSdk(
-  xdrModule: { TransactionMeta?: { v4?: unknown } } = xdr as unknown as { TransactionMeta?: { v4?: unknown } }
+  xdrModule: { TransactionMeta?: { v4?: unknown } } = xdr as unknown as {
+    TransactionMeta?: { v4?: unknown };
+  },
 ): void {
   if (typeof xdrModule?.TransactionMeta?.v4 !== 'function') {
     throw new Error(
-      `Incompatible @stellar/stellar-sdk: missing xdr.TransactionMeta.v4 (minimum tested version is ${MIN_STELLAR_SDK_VERSION}; v13 throws "Bad union switch: 4" on Protocol 23+ transaction confirmations)`
+      `Incompatible @stellar/stellar-sdk: missing xdr.TransactionMeta.v4 (minimum tested version is ${MIN_STELLAR_SDK_VERSION}; v13 throws "Bad union switch: 4" on Protocol 23+ transaction confirmations)`,
     );
   }
 }
@@ -104,10 +106,7 @@ export interface RetryOptions {
  * @returns The resolved value of `fn`.
  * @throws {@link NetworkError} if all retry attempts fail with transient network errors, or the original error if non-transient.
  */
-export async function withRetry<T>(
-  fn: () => Promise<T>,
-  options: RetryOptions = {}
-): Promise<T> {
+export async function withRetry<T>(fn: () => Promise<T>, options: RetryOptions = {}): Promise<T> {
   const maxAttempts = options.maxAttempts ?? 3;
   const baseDelayMs = options.baseDelayMs ?? 500;
 
@@ -180,7 +179,7 @@ export class SorobanEmpiresClient {
 
     return {
       network,
-      rpcUrl: (this.server as any).serverURL?.toString() ?? 'unknown',
+      rpcUrl: (this.server as unknown as { serverURL?: URL }).serverURL?.toString() ?? 'unknown',
       networkPassphrase: this.networkPassphrase,
     };
   }
@@ -195,6 +194,7 @@ export class SorobanEmpiresClient {
    * @returns The decoded return value of the simulated call.
    * @throws If the simulation fails or the contract returns an error.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- decoded contract value is dynamic
   async simulateReadCall(contractId: string, method: string, args: xdr.ScVal[] = []): Promise<any> {
     const tx = buildReadCallTransaction(this.networkPassphrase, contractId, method, args);
     const simulation = await withRetry(() => this.server.simulateTransaction(tx));
@@ -212,9 +212,13 @@ export class SorobanEmpiresClient {
    * @returns The confirmed transaction response from the Soroban RPC.
    * @throws If simulation, signing, submission, or on-chain execution fails.
    */
-  async submitTransaction(options: WriteCallOptions): Promise<rpc.Api.GetSuccessfulTransactionResponse> {
+  async submitTransaction(
+    options: WriteCallOptions,
+  ): Promise<rpc.Api.GetSuccessfulTransactionResponse> {
     const account = await withRetry(() => this.server.getAccount(options.sourceAddress));
-    const unprepared = buildUnpreparedTransaction(this.networkPassphrase, account, [options.operation]);
+    const unprepared = buildUnpreparedTransaction(this.networkPassphrase, account, [
+      options.operation,
+    ]);
     const prepared = await withRetry(() => this.server.prepareTransaction(unprepared));
     return this.signAndConfirm(prepared, options.sign);
   }
@@ -229,7 +233,9 @@ export class SorobanEmpiresClient {
    * @returns The confirmed transaction response from the Soroban RPC.
    * @throws If signing, submission, or on-chain execution fails.
    */
-  async submitClassicTransaction(options: ClassicCallOptions): Promise<rpc.Api.GetSuccessfulTransactionResponse> {
+  async submitClassicTransaction(
+    options: ClassicCallOptions,
+  ): Promise<rpc.Api.GetSuccessfulTransactionResponse> {
     const account = await withRetry(() => this.server.getAccount(options.sourceAddress));
     const tx = buildUnpreparedTransaction(this.networkPassphrase, account, options.operations);
     return this.signAndConfirm(tx, options.sign);
@@ -246,7 +252,7 @@ export class SorobanEmpiresClient {
    */
   private async signAndConfirm(
     tx: Transaction,
-    sign: TransactionSigner
+    sign: TransactionSigner,
   ): Promise<rpc.Api.GetSuccessfulTransactionResponse> {
     const signedXdr = await sign(tx.toXDR());
     const signedTx = TransactionBuilder.fromXDR(signedXdr, this.networkPassphrase) as Transaction;
@@ -267,7 +273,11 @@ export class SorobanEmpiresClient {
  * @param operations - One or more operations to include in the transaction.
  * @returns An unsigned, unprepared {@link Transaction}.
  */
-function buildUnpreparedTransaction(networkPassphrase: string, account: Account, operations: xdr.Operation[]): Transaction {
+function buildUnpreparedTransaction(
+  networkPassphrase: string,
+  account: Account,
+  operations: xdr.Operation[],
+): Transaction {
   const builder = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase });
   for (const operation of operations) {
     builder.addOperation(operation);
@@ -295,7 +305,7 @@ function verifySendWasAccepted(send: rpc.Api.SendTransactionResponse): void {
  * @throws If the transaction status is not `SUCCESS`.
  */
 function verifyTransactionSucceeded(
-  result: rpc.Api.GetTransactionResponse
+  result: rpc.Api.GetTransactionResponse,
 ): rpc.Api.GetSuccessfulTransactionResponse {
   if (result.status !== rpc.Api.GetTransactionStatus.SUCCESS) {
     throw new TransactionFailedError(`transaction failed: ${result.status}`);
@@ -316,7 +326,7 @@ function buildReadCallTransaction(
   networkPassphrase: string,
   contractId: string,
   method: string,
-  args: xdr.ScVal[]
+  args: xdr.ScVal[],
 ): ReturnType<TransactionBuilder['build']> {
   const contract = new Contract(contractId);
   // Simulation doesn't touch this account's balance or require its signature,
@@ -337,7 +347,11 @@ function buildReadCallTransaction(
  * @returns The decoded native return value.
  * @throws If the simulation returned an error or no result.
  */
-function decodeSimulationResult(method: string, simulation: rpc.Api.SimulateTransactionResponse): any {
+function decodeSimulationResult(
+  method: string,
+  simulation: rpc.Api.SimulateTransactionResponse,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- scValToNative returns a dynamic value
+): any {
   if (rpc.Api.isSimulationError(simulation)) {
     throw new SimulationError(`${method}: simulation failed — ${simulation.error}`);
   }

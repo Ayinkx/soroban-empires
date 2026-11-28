@@ -266,8 +266,13 @@ export default function App() {
 
 function AppContent() {
   const { t } = useTranslation();
-  const { walletAddress, isConnected: walletConnected, error: walletError, connectWallet, signTransaction } =
-    useStellar();
+  const {
+    walletAddress,
+    isConnected: walletConnected,
+    error: walletError,
+    connectWallet,
+    signTransaction,
+  } = useStellar();
   useNotification(walletError);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -327,9 +332,7 @@ function AppContent() {
           Own Everything.
         </h1>
 
-        <p style={styles.subtitle}>
-          {t('hero.subtitle')}
-        </p>
+        <p style={styles.subtitle}>{t('hero.subtitle')}</p>
 
         <div style={styles.ctaGroup}>
           {walletConnected && walletAddress ? (
@@ -360,25 +363,19 @@ function AppContent() {
               {t('hero.connect')}
             </button>
           )}
-          <a
-            href="https://github.com/Ayinkx/soroban-empires"
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a href="https://github.com/Ayinkx/soroban-empires" target="_blank" rel="noreferrer">
             <button style={styles.btnSecondary}>{t('hero.viewGithub')}</button>
           </a>
         </div>
 
         {/* Game loop */}
         <div style={styles.gameLoop}>
-          {(t('hero.gameLoop', { returnObjects: true }) as string[]).map(
-            (step, i, arr) => (
-              <React.Fragment key={step}>
-                <span style={styles.gameLoopStep}>{step}</span>
-                {i < arr.length - 1 && <span style={styles.gameLoopArrow}>→</span>}
-              </React.Fragment>
-            )
-          )}
+          {(t('hero.gameLoop', { returnObjects: true }) as string[]).map((step, i, arr) => (
+            <React.Fragment key={step}>
+              <span style={styles.gameLoopStep}>{step}</span>
+              {i < arr.length - 1 && <span style={styles.gameLoopArrow}>→</span>}
+            </React.Fragment>
+          ))}
         </div>
       </section>
 
@@ -426,12 +423,7 @@ function AppContent() {
             {t('footer.contribute')}
           </a>{' '}
           {t('footer.builtOn')}
-          <a
-            href="https://stellar.org"
-            style={styles.footerLink}
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a href="https://stellar.org" style={styles.footerLink} target="_blank" rel="noreferrer">
             {t('footer.stellar')}
           </a>
         </p>
@@ -448,12 +440,17 @@ function AppContent() {
  */
 function LeaderboardSection() {
   const { t } = useTranslation();
-  const { players, isLoading, error } = useLeaderboard(BACKEND_URL);
+  const { players, alliancePlayers, isLoading, error } = useLeaderboard(BACKEND_URL);
 
   return (
-    <section style={styles.leaderboardSection}>
+    <section style={styles.leaderboardSection} aria-label="Leaderboard">
       <h2 style={styles.leaderboardTitle}>{t('sections.leaderboard')}</h2>
-      <Leaderboard players={players} isLoading={isLoading} error={error} />
+      <Leaderboard
+        players={players}
+        alliancePlayers={alliancePlayers}
+        isLoading={isLoading}
+        error={error}
+      />
     </section>
   );
 }

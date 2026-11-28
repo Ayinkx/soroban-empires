@@ -47,7 +47,7 @@ function toGalaxySystem(raw: RawGalaxySystem): GalaxySystem {
 /** Filters a list of star systems to only those owned by the given wallet address. */
 export function getOwnedSystems(
   systems: GalaxySystem[],
-  walletAddress: string | null
+  walletAddress: string | null,
 ): GalaxySystem[] {
   if (!walletAddress) {
     return [];
@@ -59,7 +59,13 @@ export interface UseGalaxyDataResult {
   systems: GalaxySystem[];
   isLoading: boolean;
   error: string | null;
-  pagination: { limit: number; offset: number; count: number; hasMore: boolean; nextOffset: number | null } | null;
+  pagination: {
+    limit: number;
+    offset: number;
+    count: number;
+    hasMore: boolean;
+    nextOffset: number | null;
+  } | null;
   /** Re-fetches the galaxy grid — call after a write (e.g. claiming a system) to refresh the view. */
   refetch: () => Promise<void>;
 }

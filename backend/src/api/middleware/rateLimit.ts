@@ -5,7 +5,7 @@ import rateLimit from 'express-rate-limit';
  * Defaults: 100 requests per minute per IP.
  */
 export const standardLimiter = rateLimit({
-  windowMs: (parseInt(process.env.RATE_LIMIT_WINDOW_MS ?? '60000', 10)),
+  windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS ?? '60000', 10),
   max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS ?? '100', 10),
   standardHeaders: true,
   legacyHeaders: false,
@@ -17,7 +17,7 @@ export const standardLimiter = rateLimit({
  * Defaults: 10 requests per minute per IP.
  */
 export const strictLimiter = rateLimit({
-  windowMs: (parseInt(process.env.RATE_LIMIT_WINDOW_MS ?? '60000', 10)),
+  windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS ?? '60000', 10),
   max: parseInt(process.env.STRICT_RATE_LIMIT_MAX_REQUESTS ?? '10', 10),
   standardHeaders: true,
   legacyHeaders: false,
@@ -31,7 +31,7 @@ export const strictLimiter = rateLimit({
  * Defaults: 50 requests per minute per address.
  */
 export const addressLimiter = rateLimit({
-  windowMs: (parseInt(process.env.RATE_LIMIT_WINDOW_MS ?? '60000', 10)),
+  windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS ?? '60000', 10),
   max: parseInt(process.env.ADDRESS_RATE_LIMIT_MAX_REQUESTS ?? '50', 10),
   standardHeaders: true,
   legacyHeaders: false,

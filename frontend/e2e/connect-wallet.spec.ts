@@ -46,7 +46,7 @@ async function mockBackend(page: Page): Promise<void> {
       headers: cors,
       contentType: 'application/json',
       body: JSON.stringify({ error: 'not mocked in this test' }),
-    })
+    }),
   );
 
   await page.route(`${BACKEND_URL}/galaxy`, (route) =>
@@ -54,7 +54,7 @@ async function mockBackend(page: Page): Promise<void> {
       headers: cors,
       contentType: 'application/json',
       body: JSON.stringify({ systems: GALAXY_ROWS, pagination: null }),
-    })
+    }),
   );
 }
 
@@ -74,7 +74,7 @@ test.describe('connect wallet to galaxy', () => {
     await page.getByRole('button', { name: 'Connect Freighter' }).click();
 
     await expect(
-      page.getByRole('button', { name: `Connected wallet: ${PLAYER_ADDRESS}` })
+      page.getByRole('button', { name: `Connected wallet: ${PLAYER_ADDRESS}` }),
     ).toBeVisible();
     await expect(page.getByRole('img', { name: 'Galaxy map' })).toBeVisible();
     await expect(page.getByTestId('galaxy-cell-1')).toBeVisible();

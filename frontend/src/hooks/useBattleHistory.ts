@@ -56,7 +56,7 @@ export interface UseBattleHistoryResult {
  */
 export function useBattleHistory(
   backendUrl: string,
-  address: string | null
+  address: string | null,
 ): UseBattleHistoryResult {
   const [battles, setBattles] = useState<PlayerBattle[]>([]);
   const [isLoading, setIsLoading] = useState(false);

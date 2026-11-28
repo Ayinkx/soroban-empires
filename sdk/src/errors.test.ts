@@ -51,7 +51,9 @@ describe('TransactionRejectedError', () => {
   });
 
   it('message matches /rejected/', () => {
-    expect(new TransactionRejectedError('transaction rejected: TRY_AGAIN_LATER').message).toMatch(/rejected/i);
+    expect(new TransactionRejectedError('transaction rejected: TRY_AGAIN_LATER').message).toMatch(
+      /rejected/i,
+    );
   });
 
   it('has name TransactionRejectedError', () => {
@@ -123,7 +125,9 @@ describe('isTransientNetworkError', () => {
   });
 
   it('returns false for a plain simulation error', () => {
-    expect(isTransientNetworkError(new SimulationError('get_system: simulation failed — bad args'))).toBe(false);
+    expect(
+      isTransientNetworkError(new SimulationError('get_system: simulation failed — bad args')),
+    ).toBe(false);
   });
 
   it('returns false for non-Error values', () => {

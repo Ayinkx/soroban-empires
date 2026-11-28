@@ -50,7 +50,9 @@ describe('parseIntegerId', () => {
   });
 
   it('rejects values above the given maximum', () => {
-    expect(() => parseIntegerId('2147483648', 'system ID', 2147483647)).toThrow('Invalid system ID');
+    expect(() => parseIntegerId('2147483648', 'system ID', 2147483647)).toThrow(
+      'Invalid system ID',
+    );
   });
 
   it('rejects values beyond the safe integer range', () => {
@@ -62,7 +64,12 @@ describe('validateParam', () => {
   it('calls next() without arguments when the value is valid', () => {
     const next = vi.fn();
 
-    validateParam((raw: string) => parseIntegerId(raw, 'system ID'))({} as any, {} as any, next, '5');
+    validateParam((raw: string) => parseIntegerId(raw, 'system ID'))(
+      {} as any,
+      {} as any,
+      next,
+      '5',
+    );
 
     expect(next).toHaveBeenCalledWith();
   });

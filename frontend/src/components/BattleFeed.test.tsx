@@ -65,42 +65,34 @@ describe('BattleFeed', () => {
             battle({ battleId: 8, systemId: 9, rounds: 1, winner: ATTACKER }),
           ],
         })}
-      />
+      />,
     );
 
     const items = screen.getAllByRole('listitem');
     expect(items).toHaveLength(2);
 
     expect(items[0]).toHaveTextContent(
-      `${truncateAddress(ATTACKER)} attacked ${truncateAddress(DEFENDER)} at system 4. ${truncateAddress(DEFENDER)} won in 3 round(s).`
+      `${truncateAddress(ATTACKER)} attacked ${truncateAddress(DEFENDER)} at system 4. ${truncateAddress(DEFENDER)} won in 3 round(s).`,
     );
     expect(items[0]).toHaveTextContent('Battle #7 · ledger 5000');
 
     expect(items[1]).toHaveTextContent(
-      `${truncateAddress(ATTACKER)} attacked ${truncateAddress(DEFENDER)} at system 9. ${truncateAddress(ATTACKER)} won in 1 round(s).`
+      `${truncateAddress(ATTACKER)} attacked ${truncateAddress(DEFENDER)} at system 9. ${truncateAddress(ATTACKER)} won in 1 round(s).`,
     );
     expect(items[1]).toHaveTextContent('Battle #8');
   });
 
   it('shows a Replay button for each battle only when onReplay is provided', () => {
-    const { rerender } = render(
-      <BattleFeed {...props({ battles: [battle({ battleId: 7 })] })} />
-    );
+    const { rerender } = render(<BattleFeed {...props({ battles: [battle({ battleId: 7 })] })} />);
     expect(screen.queryByRole('button', { name: 'Replay battle 7' })).not.toBeInTheDocument();
 
-    rerender(
-      <BattleFeed {...props({ battles: [battle({ battleId: 7 })], onReplay: vi.fn() })} />
-    );
+    rerender(<BattleFeed {...props({ battles: [battle({ battleId: 7 })], onReplay: vi.fn() })} />);
     expect(screen.getByRole('button', { name: 'Replay battle 7' })).toBeInTheDocument();
   });
 
   it('calls onReplay with the battle id when Replay is clicked', () => {
     const onReplay = vi.fn();
-    render(
-      <BattleFeed
-        {...props({ battles: [battle({ battleId: 42 })], onReplay })}
-      />
-    );
+    render(<BattleFeed {...props({ battles: [battle({ battleId: 42 })], onReplay })} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Replay battle 42' }));
 
@@ -120,7 +112,7 @@ describe('BattleFeed', () => {
           onPreviousPage,
           onNextPage,
         })}
-      />
+      />,
     );
 
     const previous = screen.getByRole('button', { name: 'Previous' });

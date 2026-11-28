@@ -112,10 +112,22 @@ const styles: Record<string, React.CSSProperties> = {
 function FleetUnits({ snapshot }: { snapshot: ReplayFleetSnapshot }) {
   return (
     <div>
-      <div style={styles.unit}><span>Scouts</span><span>{snapshot.scouts}</span></div>
-      <div style={styles.unit}><span>Fighters</span><span>{snapshot.fighters}</span></div>
-      <div style={styles.unit}><span>Cruisers</span><span>{snapshot.cruisers}</span></div>
-      <div style={styles.unit}><span>Dreadnoughts</span><span>{snapshot.dreadnoughts}</span></div>
+      <div style={styles.unit}>
+        <span>Scouts</span>
+        <span>{snapshot.scouts}</span>
+      </div>
+      <div style={styles.unit}>
+        <span>Fighters</span>
+        <span>{snapshot.fighters}</span>
+      </div>
+      <div style={styles.unit}>
+        <span>Cruisers</span>
+        <span>{snapshot.cruisers}</span>
+      </div>
+      <div style={styles.unit}>
+        <span>Dreadnoughts</span>
+        <span>{snapshot.dreadnoughts}</span>
+      </div>
     </div>
   );
 }
@@ -152,7 +164,9 @@ export function BattleReplayViewer({ replay, isLoading, error, onClose }: Battle
         <div style={styles.panel}>
           <div style={styles.header}>
             <span style={styles.title}>Battle Replay</span>
-            <button style={styles.closeBtn} onClick={onClose} aria-label="Close replay">✕</button>
+            <button style={styles.closeBtn} onClick={onClose} aria-label="Close replay">
+              ✕
+            </button>
           </div>
           <p style={styles.noRounds}>{error ?? 'Replay unavailable.'}</p>
         </div>
@@ -174,13 +188,15 @@ export function BattleReplayViewer({ replay, isLoading, error, onClose }: Battle
           <span style={styles.title}>
             Battle #{battle.battleId} — System {battle.systemId}
           </span>
-          <button style={styles.closeBtn} onClick={onClose} aria-label="Close replay">✕</button>
+          <button style={styles.closeBtn} onClick={onClose} aria-label="Close replay">
+            ✕
+          </button>
         </div>
 
         <p style={styles.meta}>
           {truncateAddress(battle.attacker)} vs {truncateAddress(battle.defender)} ·{' '}
-          <span style={styles.winner}>{truncateAddress(battle.winner)} won</span> in{' '}
-          {battle.rounds} round(s)
+          <span style={styles.winner}>{truncateAddress(battle.winner)} won</span> in {battle.rounds}{' '}
+          round(s)
         </p>
 
         {totalRounds === 0 ? (

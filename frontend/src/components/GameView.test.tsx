@@ -10,19 +10,33 @@ const resolveBattle = vi.fn();
 const getBattle = vi.fn();
 
 vi.mock('@soroban-empires/sdk', () => ({
-  GalaxyClient: vi.fn().mockImplementation(() => ({ claimSystem })),
-  FleetClient: vi.fn().mockImplementation(() => ({ buildUnit, moveFleet, getFleet: vi.fn().mockResolvedValue(null) })),
-  BattleClient: vi.fn().mockImplementation(() => ({ resolveBattle, getBattle })),
-  ResourcesClient: vi.fn().mockImplementation(() => ({
-    getAllBalances: vi.fn().mockResolvedValue(null),
-    findMissingTrustlines: vi.fn().mockResolvedValue([]),
-    establishTrustlines: vi.fn(),
-  })),
+  GalaxyClient: vi.fn(function () {
+    return { claimSystem };
+  }),
+  FleetClient: vi.fn(function () {
+    return {
+      buildUnit,
+      moveFleet,
+      getFleet: vi.fn().mockResolvedValue(null),
+    };
+  }),
+  BattleClient: vi.fn(function () {
+    return { resolveBattle, getBattle };
+  }),
+  ResourcesClient: vi.fn(function () {
+    return {
+      getAllBalances: vi.fn().mockResolvedValue(null),
+      findMissingTrustlines: vi.fn().mockResolvedValue([]),
+      establishTrustlines: vi.fn(),
+    };
+  }),
   UnitType: { Scout: 'Scout', Fighter: 'Fighter', Cruiser: 'Cruiser', Dreadnought: 'Dreadnought' },
 }));
 
 vi.mock('../lib/sorobanEmpiresClient', () => ({
-  getSorobanEmpiresClient: vi.fn().mockReturnValue({ networkPassphrase: 'Test SDF Network ; September 2015' }),
+  getSorobanEmpiresClient: vi
+    .fn()
+    .mockReturnValue({ networkPassphrase: 'Test SDF Network ; September 2015' }),
   getResourceIssuer: vi.fn().mockReturnValue('GISSUER'),
 }));
 
@@ -72,7 +86,12 @@ const trustlinesState = {
 };
 
 const profileState = {
-  profile: null as { address: string; systemsOwned: number; battlesWon: number; battlesLost: number } | null,
+  profile: null as {
+    address: string;
+    systemsOwned: number;
+    battlesWon: number;
+    battlesLost: number;
+  } | null,
   isLoading: false,
   error: null as string | null,
   refetch: vi.fn().mockResolvedValue(undefined),
@@ -85,25 +104,61 @@ const historyState = {
   refetch: vi.fn().mockResolvedValue(undefined),
 };
 
-vi.mock('../hooks/useGalaxyData', () => ({ useGalaxyData: vi.fn(() => galaxyState) }));
-vi.mock('../hooks/useFleetData', () => ({ useFleetData: vi.fn(() => fleetState) }));
-vi.mock('../hooks/useResourceBalances', () => ({ useResourceBalances: vi.fn(() => balancesState) }));
-vi.mock('../hooks/useRecentBattles', () => ({ useRecentBattles: vi.fn(() => recentBattlesState) }));
-vi.mock('../hooks/useTrustlines', () => ({ useTrustlines: vi.fn(() => trustlinesState) }));
-vi.mock('../hooks/usePlayerProfile', () => ({ usePlayerProfile: vi.fn(() => profileState) }));
-vi.mock('../hooks/useBattleHistory', () => ({ useBattleHistory: vi.fn(() => historyState) }));
+vi.mock('../hooks/useGalaxyData', () => ({
+  useGalaxyData: vi.fn(function () {
+    return galaxyState;
+  }),
+}));
+vi.mock('../hooks/useFleetData', () => ({
+  useFleetData: vi.fn(function () {
+    return fleetState;
+  }),
+}));
+vi.mock('../hooks/useResourceBalances', () => ({
+  useResourceBalances: vi.fn(function () {
+    return balancesState;
+  }),
+}));
+vi.mock('../hooks/useRecentBattles', () => ({
+  useRecentBattles: vi.fn(function () {
+    return recentBattlesState;
+  }),
+}));
+vi.mock('../hooks/useTrustlines', () => ({
+  useTrustlines: vi.fn(function () {
+    return trustlinesState;
+  }),
+}));
+vi.mock('../hooks/usePlayerProfile', () => ({
+  usePlayerProfile: vi.fn(function () {
+    return profileState;
+  }),
+}));
+vi.mock('../hooks/useBattleHistory', () => ({
+  useBattleHistory: vi.fn(function () {
+    return historyState;
+  }),
+}));
 
 const viewportState = { isMobile: false };
-vi.mock('../hooks/useIsMobileViewport', () => ({ useIsMobileViewport: vi.fn(() => viewportState.isMobile) }));
+vi.mock('../hooks/useIsMobileViewport', () => ({
+  useIsMobileViewport: vi.fn(() => viewportState.isMobile),
+}));
 
 // ── Child component mocks ─────────────────────────────────────────────────────
 
 vi.mock('./GalaxyMap', () => ({
   CELL_SIZE: 32,
   CELL_GAP: 2,
-  GalaxyMap: ({ onSelectSystem }: { onSelectSystem: (id: number, trigger: SVGRectElement) => void }) => (
+  GalaxyMap: ({
+    onSelectSystem,
+  }: {
+    onSelectSystem: (id: number, trigger: SVGRectElement) => void;
+  }) => (
     <div data-testid="galaxy-map">
-      <button onClick={(event) => onSelectSystem(42, event.currentTarget as unknown as SVGRectElement)}>
+      <button
+        onClick={(event) => onSelectSystem(42, event.currentTarget as unknown as SVGRectElement)}
+      >
         Select System 42
       </button>
     </div>
@@ -179,20 +234,22 @@ function renderGameView() {
   return render(
     <NotificationProvider>
       <GameView {...DEFAULT_PROPS} />
-    </NotificationProvider>
+    </NotificationProvider>,
   );
 }
 
-function makeSystem(overrides: Partial<{
-  systemId: number;
-  owner: string | null;
-  coordX: number;
-  coordY: number;
-  resourceType: 'Iron' | 'Energy' | 'Plasma';
-  resourceYield: number;
-  defenseRating: number;
-  lastClaimed: number;
-}> = {}) {
+function makeSystem(
+  overrides: Partial<{
+    systemId: number;
+    owner: string | null;
+    coordX: number;
+    coordY: number;
+    resourceType: 'Iron' | 'Energy' | 'Plasma';
+    resourceYield: number;
+    defenseRating: number;
+    lastClaimed: number;
+  }> = {},
+) {
   return {
     systemId: 1,
     owner: null,
@@ -385,7 +442,7 @@ describe('GameView', () => {
     rerender(
       <NotificationProvider>
         <GameView {...DEFAULT_PROPS} />
-      </NotificationProvider>
+      </NotificationProvider>,
     );
 
     expect(screen.getByTestId('star-system')).toHaveTextContent('System 42');
@@ -433,7 +490,7 @@ describe('GameView', () => {
     fireEvent.click(screen.getByText('Claim'));
 
     await waitFor(() =>
-      expect(claimSystem).toHaveBeenCalledWith('GPLAYER', 42, expect.any(Function))
+      expect(claimSystem).toHaveBeenCalledWith('GPLAYER', 42, expect.any(Function)),
     );
   });
 
@@ -457,9 +514,7 @@ describe('GameView', () => {
     fireEvent.click(screen.getByText('Select System 42'));
     fireEvent.click(screen.getByText('Claim'));
 
-    await waitFor(() =>
-      expect(screen.getByText(/claim rejected/i)).toBeInTheDocument()
-    );
+    await waitFor(() => expect(screen.getByText(/claim rejected/i)).toBeInTheDocument());
   });
 
   it('shows a submission toast and a confirmation toast for a claim', async () => {
@@ -471,7 +526,7 @@ describe('GameView', () => {
     fireEvent.click(screen.getByText('Claim'));
 
     expect(
-      await screen.findByText(/claim transaction submitted for system 42/i)
+      await screen.findByText(/claim transaction submitted for system 42/i),
     ).toBeInTheDocument();
     expect(await screen.findByText(/system 42 claimed/i)).toBeInTheDocument();
   });
@@ -520,7 +575,7 @@ describe('GameView', () => {
     fireEvent.click(screen.getByText('Build Scout'));
 
     await waitFor(() =>
-      expect(buildUnit).toHaveBeenCalledWith('GPLAYER', 'Scout', 1, expect.any(Function))
+      expect(buildUnit).toHaveBeenCalledWith('GPLAYER', 'Scout', 1, expect.any(Function)),
     );
   });
 
@@ -542,9 +597,7 @@ describe('GameView', () => {
     renderGameView();
     fireEvent.click(screen.getByText('Build Scout'));
 
-    await waitFor(() =>
-      expect(screen.getByText(/build failed/i)).toBeInTheDocument()
-    );
+    await waitFor(() => expect(screen.getByText(/build failed/i)).toBeInTheDocument());
   });
 
   // ── moveFleet ──────────────────────────────────────────────────────────────
@@ -558,7 +611,7 @@ describe('GameView', () => {
     fireEvent.click(screen.getByText('Move Fleet'));
 
     await waitFor(() =>
-      expect(moveFleet).toHaveBeenCalledWith('GPLAYER', 42, expect.any(Function))
+      expect(moveFleet).toHaveBeenCalledWith('GPLAYER', 42, expect.any(Function)),
     );
   });
 
@@ -582,9 +635,7 @@ describe('GameView', () => {
     fireEvent.click(screen.getByText('Select System 42'));
     fireEvent.click(screen.getByText('Move Fleet'));
 
-    await waitFor(() =>
-      expect(screen.getByText(/move rejected/i)).toBeInTheDocument()
-    );
+    await waitFor(() => expect(screen.getByText(/move rejected/i)).toBeInTheDocument());
   });
 
   // ── attackSystem ───────────────────────────────────────────────────────────
@@ -599,7 +650,7 @@ describe('GameView', () => {
     fireEvent.click(screen.getByText('Attack'));
 
     await waitFor(() =>
-      expect(resolveBattle).toHaveBeenCalledWith('GPLAYER', 'GENEMY', 42, expect.any(Function))
+      expect(resolveBattle).toHaveBeenCalledWith('GPLAYER', 'GENEMY', 42, expect.any(Function)),
     );
   });
 
@@ -612,9 +663,7 @@ describe('GameView', () => {
     fireEvent.click(screen.getByText('Select System 42'));
     fireEvent.click(screen.getByText('Attack'));
 
-    await waitFor(() =>
-      expect(screen.getByText(/victory/i)).toBeInTheDocument()
-    );
+    await waitFor(() => expect(screen.getAllByText(/victory/i).length).toBeGreaterThan(0));
   });
 
   it('attackSystem shows a defeat message when the attacker loses', async () => {
@@ -626,9 +675,7 @@ describe('GameView', () => {
     fireEvent.click(screen.getByText('Select System 42'));
     fireEvent.click(screen.getByText('Attack'));
 
-    await waitFor(() =>
-      expect(screen.getByText(/defeat/i)).toBeInTheDocument()
-    );
+    await waitFor(() => expect(screen.getAllByText(/defeat/i).length).toBeGreaterThan(0));
   });
 
   it('attackSystem surfaces an error without crashing when the battle call fails', async () => {
@@ -639,9 +686,7 @@ describe('GameView', () => {
     fireEvent.click(screen.getByText('Select System 42'));
     fireEvent.click(screen.getByText('Attack'));
 
-    await waitFor(() =>
-      expect(screen.getByText(/battle simulation failed/i)).toBeInTheDocument()
-    );
+    await waitFor(() => expect(screen.getByText(/battle simulation failed/i)).toBeInTheDocument());
   });
 
   it('attackSystem refetches fleet and galaxy after a successful battle', async () => {

@@ -131,7 +131,7 @@ export interface OnboardingModalProps {
 
 /** True when this browser has already dismissed the onboarding flow. */
 export function hasDismissedOnboarding(
-  storage: Pick<Storage, 'getItem'> = window.localStorage
+  storage: Pick<Storage, 'getItem'> = window.localStorage,
 ): boolean {
   try {
     return storage.getItem(ONBOARDING_STORAGE_KEY) === 'true';

@@ -20,7 +20,10 @@ export function readStoredSystemId(storage: SelectionStorage = window.localStora
 }
 
 /** Persists the selected system id. Silently does nothing if storage is unavailable. */
-export function storeSystemId(systemId: number, storage: SelectionStorage = window.localStorage): void {
+export function storeSystemId(
+  systemId: number,
+  storage: SelectionStorage = window.localStorage,
+): void {
   try {
     storage.setItem(SELECTED_SYSTEM_STORAGE_KEY, String(systemId));
   } catch {

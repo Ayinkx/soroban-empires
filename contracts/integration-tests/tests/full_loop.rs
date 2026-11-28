@@ -7,9 +7,7 @@
 use battle::{BattleContract, BattleContractClient};
 use fleet::{FleetContract, FleetContractClient, UnitType, MOVE_COOLDOWN_SECONDS};
 use galaxy_map::{GalaxyMapContract, GalaxyMapContractClient};
-use resources::{
-    ResourceType, ResourcesContract, ResourcesContractClient, MINING_PERIOD_SECONDS,
-};
+use resources::{ResourceType, ResourcesContract, ResourcesContractClient, MINING_PERIOD_SECONDS};
 use soroban_sdk::testutils::{Address as _, Ledger as _};
 use soroban_sdk::{vec, Address, Env};
 
@@ -45,7 +43,12 @@ fn deploy_world(env: &Env) -> World<'_> {
     let battle = BattleContractClient::new(env, &battle_id);
 
     galaxy.initialize(&admin, &GRID_SIZE);
-    resources.initialize(&admin, &iron.address(), &energy.address(), &plasma.address());
+    resources.initialize(
+        &admin,
+        &iron.address(),
+        &energy.address(),
+        &plasma.address(),
+    );
     resources.set_galaxy_map(&admin, &galaxy_id);
     fleet.initialize(&admin, &resources_id, &galaxy_id);
     battle.initialize(&admin, &galaxy_id, &fleet_id);
@@ -77,7 +80,9 @@ fn full_loop_runs_across_all_four_contracts_in_one_env() {
     // Setup: starting balances. Trustlines are not needed here, because the test
     // asset contracts are Soroban-native, so minting is the funding step.
     world.resources.mint(&attacker, &ResourceType::Iron, &1_000);
-    world.resources.mint(&attacker, &ResourceType::Energy, &1_000);
+    world
+        .resources
+        .mint(&attacker, &ResourceType::Energy, &1_000);
     world.resources.mint(&defender, &ResourceType::Iron, &100);
     world.resources.mint(&defender, &ResourceType::Energy, &100);
 
@@ -86,14 +91,17 @@ fn full_loop_runs_across_all_four_contracts_in_one_env() {
     assert_eq!(world.resources.mine(&attacker, &home), 20);
 
     // Build: 4 Dreadnoughts cost 600 Iron and 400 Energy. The defender builds 1 Scout.
-    world.fleet.build_unit(&attacker, &UnitType::Dreadnought, &4);
+    world
+        .fleet
+        .build_unit(&attacker, &UnitType::Dreadnought, &4);
     world.fleet.build_unit(&defender, &UnitType::Scout, &1);
 
     // Deploy the attacker's fleet at home.
     world.fleet.deploy_fleet(&attacker, &home);
 
     // Move: the cooldown runs from deployment, so wait it out before moving.
-    env.ledger().set_timestamp(2 * MINING_PERIOD_SECONDS + MOVE_COOLDOWN_SECONDS);
+    env.ledger()
+        .set_timestamp(2 * MINING_PERIOD_SECONDS + MOVE_COOLDOWN_SECONDS);
     world.fleet.move_fleet(&attacker, &staging);
 
     // The defender claims the target after the fleet has moved.
@@ -108,7 +116,10 @@ fn full_loop_runs_across_all_four_contracts_in_one_env() {
 
     // The attack reached every contract it touches.
     // Galaxy map: the conquered system changed hands and joined the attacker's list.
-    assert_eq!(world.galaxy.get_system(&target).owner, Some(attacker.clone()));
+    assert_eq!(
+        world.galaxy.get_system(&target).owner,
+        Some(attacker.clone())
+    );
     assert_eq!(
         world.galaxy.get_player_systems(&attacker),
         vec![&env, home, target]
@@ -121,5 +132,8 @@ fn full_loop_runs_across_all_four_contracts_in_one_env() {
     // Resources: 1000 + 20 mined − 600 spent on Dreadnoughts = 420 Iron.
     assert_eq!(world.resources.balance(&attacker, &ResourceType::Iron), 420);
     // Resources: 1000 − 400 spent on Dreadnoughts = 600 Energy.
-    assert_eq!(world.resources.balance(&attacker, &ResourceType::Energy), 600);
+    assert_eq!(
+        world.resources.balance(&attacker, &ResourceType::Energy),
+        600
+    );
 }

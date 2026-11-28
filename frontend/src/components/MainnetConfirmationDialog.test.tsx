@@ -8,7 +8,9 @@ describe('MainnetConfirmationDialog', () => {
     const onConfirm = vi.fn();
     const onCancel = vi.fn();
 
-    render(<MainnetConfirmationDialog action="Claim System" onConfirm={onConfirm} onCancel={onCancel} />);
+    render(
+      <MainnetConfirmationDialog action="Claim System" onConfirm={onConfirm} onCancel={onCancel} />,
+    );
 
     expect(screen.getByText(/mainnet transaction/i)).toBeInTheDocument();
     expect(screen.getByText(/claim system/i)).toBeInTheDocument();
@@ -19,7 +21,9 @@ describe('MainnetConfirmationDialog', () => {
     const onCancel = vi.fn();
     const user = userEvent.setup();
 
-    render(<MainnetConfirmationDialog action="Build Fleet" onConfirm={onConfirm} onCancel={onCancel} />);
+    render(
+      <MainnetConfirmationDialog action="Build Fleet" onConfirm={onConfirm} onCancel={onCancel} />,
+    );
 
     const confirmButton = screen.getByRole('button', { name: /confirm/i });
     await user.click(confirmButton);
@@ -33,7 +37,13 @@ describe('MainnetConfirmationDialog', () => {
     const onCancel = vi.fn();
     const user = userEvent.setup();
 
-    render(<MainnetConfirmationDialog action="Attack System" onConfirm={onConfirm} onCancel={onCancel} />);
+    render(
+      <MainnetConfirmationDialog
+        action="Attack System"
+        onConfirm={onConfirm}
+        onCancel={onCancel}
+      />,
+    );
 
     const cancelButton = screen.getByRole('button', { name: /cancel/i });
     await user.click(cancelButton);
@@ -48,7 +58,7 @@ describe('MainnetConfirmationDialog', () => {
     const user = userEvent.setup();
 
     const { container } = render(
-      <MainnetConfirmationDialog action="Move Fleet" onConfirm={onConfirm} onCancel={onCancel} />
+      <MainnetConfirmationDialog action="Move Fleet" onConfirm={onConfirm} onCancel={onCancel} />,
     );
 
     const overlay = container.firstChild as HTMLElement;
@@ -63,7 +73,9 @@ describe('MainnetConfirmationDialog', () => {
     const onCancel = vi.fn();
     const user = userEvent.setup();
 
-    render(<MainnetConfirmationDialog action="Test Action" onConfirm={onConfirm} onCancel={onCancel} />);
+    render(
+      <MainnetConfirmationDialog action="Test Action" onConfirm={onConfirm} onCancel={onCancel} />,
+    );
 
     const dialogContent = screen.getByText(/mainnet transaction/i).parentElement;
     if (dialogContent) {

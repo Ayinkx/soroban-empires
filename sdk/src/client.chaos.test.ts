@@ -85,7 +85,7 @@ describe('withRetry against a flaky RPC', () => {
     const rpc = vi.fn().mockRejectedValue(new Error('simulation failed: contract panic'));
 
     await expect(withRetry(rpc, { maxAttempts: 3, baseDelayMs: 10 })).rejects.toThrow(
-      'simulation failed: contract panic'
+      'simulation failed: contract panic',
     );
     expect(rpc).toHaveBeenCalledTimes(1);
   });

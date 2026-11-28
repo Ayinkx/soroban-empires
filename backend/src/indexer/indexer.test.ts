@@ -1,7 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('@stellar/stellar-sdk', () => ({
-  rpc: { Server: vi.fn().mockImplementation(() => ({ mock: 'server' })) },
+  rpc: {
+    Server: vi.fn().mockImplementation(function (this: unknown) {
+      return { mock: 'server' };
+    }),
+  },
 }));
 
 vi.mock('./eventListener', () => ({
@@ -45,7 +49,9 @@ describe('createPersistingPollCycle', () => {
     const runPollCycle = vi.fn().mockRejectedValue(new Error('rpc down'));
     const saveCursor = vi.fn();
 
-    await expect(createPersistingPollCycle(runPollCycle, saveCursor)(7)).rejects.toThrow('rpc down');
+    await expect(createPersistingPollCycle(runPollCycle, saveCursor)(7)).rejects.toThrow(
+      'rpc down',
+    );
     expect(saveCursor).not.toHaveBeenCalled();
   });
 });
@@ -56,11 +62,16 @@ describe('startIndexer', () => {
   it('starts the listener from the persisted cursor', async () => {
     vi.mocked(fetchIndexerCursor).mockResolvedValue(123);
 
-    const handle = await startIndexer({ db, rpcUrl: 'https://rpc', contractIds, pollIntervalMs: 1000 });
+    const handle = await startIndexer({
+      db,
+      rpcUrl: 'https://rpc',
+      contractIds,
+      pollIntervalMs: 1000,
+    });
 
     expect(fetchIndexerCursor).toHaveBeenCalledWith(db);
     expect(startEventListener).toHaveBeenCalledWith(
-      expect.objectContaining({ startLedger: 123, pollIntervalMs: 1000 })
+      expect.objectContaining({ startLedger: 123, pollIntervalMs: 1000 }),
     );
     expect(handle).toEqual({ stop: expect.any(Function) });
   });
@@ -74,7 +85,14 @@ describe('startIndexer', () => {
     const options = vi.mocked(startEventListener).mock.calls[0][0];
     await options.runPollCycle(1);
 
-    expect(runIndexerPollCycle).toHaveBeenCalledWith(expect.anything(), db, contractIds, 1);
+    expect(runIndexerPollCycle).toHaveBeenCalledWith(
+      expect.anything(),
+      db,
+      contractIds,
+      1,
+      undefined,
+      expect.anything(),
+    );
     expect(saveIndexerCursor).toHaveBeenCalledWith(db, 50);
   });
 
@@ -82,7 +100,13 @@ describe('startIndexer', () => {
     vi.mocked(fetchIndexerCursor).mockResolvedValue(1);
 
     await startIndexer({ db, rpcUrl: 'https://rpc', contractIds, pollIntervalMs: 1000 });
-    await startIndexer({ db, rpcUrl: 'http://localhost:8000', contractIds, pollIntervalMs: 1000, allowHttp: true });
+    await startIndexer({
+      db,
+      rpcUrl: 'http://localhost:8000',
+      contractIds,
+      pollIntervalMs: 1000,
+      allowHttp: true,
+    });
 
     expect(rpc.Server).toHaveBeenNthCalledWith(1, 'https://rpc', { allowHttp: false });
     expect(rpc.Server).toHaveBeenNthCalledWith(2, 'http://localhost:8000', { allowHttp: true });

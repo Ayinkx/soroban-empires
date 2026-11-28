@@ -4,7 +4,9 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 const getFleet = vi.fn();
 
 vi.mock('@soroban-empires/sdk', () => ({
-  FleetClient: vi.fn().mockImplementation(() => ({ getFleet })),
+  FleetClient: vi.fn(function () {
+    return { getFleet };
+  }),
 }));
 vi.mock('../lib/sorobanEmpiresClient', () => ({
   getSorobanEmpiresClient: vi.fn().mockReturnValue({}),
@@ -12,7 +14,14 @@ vi.mock('../lib/sorobanEmpiresClient', () => ({
 
 import { useFleetData } from './useFleetData';
 
-const SOME_FLEET = { scouts: 2, fighters: 1, cruisers: 0, dreadnoughts: 0, location: 3, lastMoved: 1000 };
+const SOME_FLEET = {
+  scouts: 2,
+  fighters: 1,
+  cruisers: 0,
+  dreadnoughts: 0,
+  location: 3,
+  lastMoved: 1000,
+};
 
 beforeEach(() => {
   getFleet.mockReset();
@@ -48,7 +57,9 @@ describe('useFleetData', () => {
   });
 
   it('clears a stale fleet if a later refetch fails', async () => {
-    getFleet.mockResolvedValueOnce(SOME_FLEET).mockRejectedValueOnce(new Error('simulation failed'));
+    getFleet
+      .mockResolvedValueOnce(SOME_FLEET)
+      .mockRejectedValueOnce(new Error('simulation failed'));
 
     const { result } = renderHook(() => useFleetData('GPLAYER'));
     await waitFor(() => expect(result.current.isLoading).toBe(false));

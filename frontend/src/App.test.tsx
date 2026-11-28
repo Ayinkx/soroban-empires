@@ -36,9 +36,8 @@ vi.mock('./components/OnboardingModal', () => ({
 
 vi.mock('./hooks/useLeaderboard', () => ({
   useLeaderboard: vi.fn(() => ({
-    players: [
-      { address: 'GTOPPLAYER', systemsOwned: 9, battlesWon: 4, battlesLost: 0 },
-    ],
+    players: [{ address: 'GTOPPLAYER', systemsOwned: 9, battlesWon: 4, battlesLost: 0 }],
+    alliancePlayers: [],
     isLoading: false,
     error: null,
   })),
@@ -48,7 +47,9 @@ vi.mock('./hooks/useLeaderboard', () => ({
 
 vi.mock('./hooks/useRecentlyActivePlayers', () => ({
   useRecentlyActivePlayers: vi.fn(() => ({
-    players: [{ address: 'GRECENTPLAYER', systemsOwned: 2, lastActive: '2026-11-20T11:55:00.000Z' }],
+    players: [
+      { address: 'GRECENTPLAYER', systemsOwned: 2, lastActive: '2026-11-20T11:55:00.000Z' },
+    ],
     isLoading: false,
     error: null,
   })),

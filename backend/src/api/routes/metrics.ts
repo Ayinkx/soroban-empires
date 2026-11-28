@@ -61,7 +61,7 @@ function calculatePercentiles(durations: number[]): { p50: number; p90: number; 
 export function createMetricsHandler(_db: Pool): RequestHandler {
   return (_req, res) => {
     const percentiles = calculatePercentiles(metrics.httpRequestDurationMs);
-    
+
     const output = [
       '# HELP http_requests_total Total number of HTTP requests',
       '# TYPE http_requests_total counter',
@@ -81,7 +81,9 @@ export function createMetricsHandler(_db: Pool): RequestHandler {
       '',
       '# HELP indexer_ledger_lag Ledger lag for the indexer (null when not available)',
       '# TYPE indexer_ledger_lag gauge',
-      metrics.indexerLedgerLag !== null ? `indexer_ledger_lag ${metrics.indexerLedgerLag}` : '# indexer_ledger_lag not available',
+      metrics.indexerLedgerLag !== null
+        ? `indexer_ledger_lag ${metrics.indexerLedgerLag}`
+        : '# indexer_ledger_lag not available',
     ].join('\n');
 
     res.setHeader('content-type', 'text/plain; version=0.0.4');

@@ -4,7 +4,9 @@ import { renderHook, waitFor } from '@testing-library/react';
 const getAllBalances = vi.fn();
 
 vi.mock('@soroban-empires/sdk', () => ({
-  ResourcesClient: vi.fn().mockImplementation(() => ({ getAllBalances })),
+  ResourcesClient: vi.fn(function () {
+    return { getAllBalances };
+  }),
 }));
 vi.mock('../lib/sorobanEmpiresClient', () => ({
   getSorobanEmpiresClient: vi.fn().mockReturnValue({}),

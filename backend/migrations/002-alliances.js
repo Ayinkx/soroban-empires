@@ -24,8 +24,13 @@ exports.up = (pgm) => {
     joined_at: { type: 'TIMESTAMP', notNull: true, default: pgm.func('NOW()') },
   });
 
-  pgm.createIndex('alliance_members', ['player'], { unique: true, name: 'idx_alliance_members_player' });
-  pgm.createIndex('alliance_members', ['alliance_id'], { name: 'idx_alliance_members_alliance_id' });
+  pgm.createIndex('alliance_members', ['player'], {
+    unique: true,
+    name: 'idx_alliance_members_player',
+  });
+  pgm.createIndex('alliance_members', ['alliance_id'], {
+    name: 'idx_alliance_members_alliance_id',
+  });
 };
 
 exports.down = (pgm) => {

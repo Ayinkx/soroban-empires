@@ -118,7 +118,7 @@ export class BattleClient {
     attackerAddress: string,
     defenderAddress: string,
     systemId: number,
-    sign: TransactionSigner
+    sign: TransactionSigner,
   ): Promise<number> {
     validateStellarAddress(attackerAddress);
     validateStellarAddress(defenderAddress);
@@ -130,7 +130,7 @@ export class BattleClient {
         'resolve_battle',
         nativeToScVal(attackerAddress, { type: 'address' }),
         nativeToScVal(defenderAddress, { type: 'address' }),
-        nativeToScVal(systemId, { type: 'u32' })
+        nativeToScVal(systemId, { type: 'u32' }),
       ),
       sign,
     });

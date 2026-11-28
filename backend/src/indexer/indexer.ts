@@ -16,7 +16,7 @@ export type PollCycle = (startLedger: number) => Promise<number>;
  */
 export function createPersistingPollCycle(
   runPollCycle: PollCycle,
-  saveCursor: (ledger: number) => Promise<void>
+  saveCursor: (ledger: number) => Promise<void>,
 ): PollCycle {
   return async (startLedger: number) => {
     const nextLedger = await runPollCycle(startLedger);
@@ -63,8 +63,16 @@ export async function startIndexer(options: StartIndexerOptions): Promise<EventL
 
   return startEventListener({
     runPollCycle: createPersistingPollCycle(
-      (ledger) => runIndexerPollCycle(server, options.db, options.contractIds, ledger, options.broadcast, circuitBreaker),
-      (ledger) => saveIndexerCursor(options.db, ledger)
+      (ledger) =>
+        runIndexerPollCycle(
+          server,
+          options.db,
+          options.contractIds,
+          ledger,
+          options.broadcast,
+          circuitBreaker,
+        ),
+      (ledger) => saveIndexerCursor(options.db, ledger),
     ),
     startLedger,
     pollIntervalMs: options.pollIntervalMs,

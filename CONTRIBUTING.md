@@ -18,14 +18,14 @@ Please note that this project is released with a [Code of Conduct](CODE_OF_CONDU
 
 ## Areas to Contribute
 
-| Area | Language | Location |
-|---|---|---|
-| Smart Contracts | Rust | `contracts/` |
-| TypeScript SDK | TypeScript | `sdk/` |
-| Frontend | React / TypeScript | `frontend/` |
-| Backend / Indexer | Node.js / TypeScript | `backend/` |
-| Documentation | Markdown | `docs/` |
-| Scripts | Bash | `scripts/` |
+| Area              | Language             | Location     |
+| ----------------- | -------------------- | ------------ |
+| Smart Contracts   | Rust                 | `contracts/` |
+| TypeScript SDK    | TypeScript           | `sdk/`       |
+| Frontend          | React / TypeScript   | `frontend/`  |
+| Backend / Indexer | Node.js / TypeScript | `backend/`   |
+| Documentation     | Markdown             | `docs/`      |
+| Scripts           | Bash                 | `scripts/`   |
 
 ---
 
@@ -79,11 +79,11 @@ Screenshot baselines in `visual-regression.spec.ts` are specific to the operatin
 
 ## Branch Naming
 
-| Type | Pattern |
-|---|---|
-| Feature | `feat/<short-description>` |
-| Bug fix | `fix/<short-description>` |
-| Docs | `docs/<short-description>` |
+| Type     | Pattern                        |
+| -------- | ------------------------------ |
+| Feature  | `feat/<short-description>`     |
+| Bug fix  | `fix/<short-description>`      |
+| Docs     | `docs/<short-description>`     |
 | Refactor | `refactor/<short-description>` |
 
 ---
@@ -122,7 +122,7 @@ Read the full guide: [`docs/engineering-guidelines.md`](docs/engineering-guideli
 
 ## Mutation Testing
 
-Writing a test that passes is not enough — you must confirm your test actually *catches* a bug.
+Writing a test that passes is not enough — you must confirm your test actually _catches_ a bug.
 
 After your test goes green, deliberately break the implementation to verify the test turns red. This is called mutation testing, and it is required for every PR that adds new logic.
 
@@ -169,12 +169,12 @@ If you add a boundary check like `hp > 0`, try changing it to `hp >= 0` and conf
 Issues use a small, consistent label vocabulary. Apply one area label and,
 when useful, one type or priority label:
 
-| Category | Labels |
-|---|---|
-| Area | `contracts`, `backend`, `frontend`, `sdk`, `docs`, `devops` |
-| Type | `bug`, `feature`, `documentation`, `testing` |
-| Priority | `priority:high`, `priority:medium`, `priority:low` |
-| Contributor guidance | `good first issue`, `help wanted` |
+| Category             | Labels                                                      |
+| -------------------- | ----------------------------------------------------------- |
+| Area                 | `contracts`, `backend`, `frontend`, `sdk`, `docs`, `devops` |
+| Type                 | `bug`, `feature`, `documentation`, `testing`                |
+| Priority             | `priority:high`, `priority:medium`, `priority:low`          |
+| Contributor guidance | `good first issue`, `help wanted`                           |
 
 Area labels identify the code owner; type labels describe the change. Keep
 labels lowercase and do not add synonyms.
@@ -184,11 +184,11 @@ labels lowercase and do not add synonyms.
 Triage labels record the state of an issue. Apply them when they are true, and
 remove them once they stop being true.
 
-| Label | Use it when |
-|---|---|
+| Label          | Use it when                                                                                                                                                                                        |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `needs-design` | The issue needs a design decision before anyone implements it. Write or link a design proposal in `docs/design/` and resolve its open questions first. Remove the label once the design is agreed. |
-| `blocked` | The issue cannot move forward until something outside it is done, such as another issue, a contract deployment or a decision. Name the blocker in a comment. |
-| `duplicate` | The issue repeats an existing open issue. Comment with the link to the original, then close this issue. |
+| `blocked`      | The issue cannot move forward until something outside it is done, such as another issue, a contract deployment or a decision. Name the blocker in a comment.                                       |
+| `duplicate`    | The issue repeats an existing open issue. Comment with the link to the original, then close this issue.                                                                                            |
 
 `duplicate` is the only administrative label in the vocabulary. Do not use
 `invalid` or `wontfix`; explain a closure in a comment instead.
@@ -211,14 +211,14 @@ The repository uses [`.github/CODEOWNERS`](.github/CODEOWNERS) to automatically 
 
 Reviewers are assigned based on the file paths modified in your PR:
 
-| Area | Path Pattern | Code Owner |
-|---|---|---|
-| Smart Contracts | `/contracts/` | `@Ayinkx` |
-| Frontend | `/frontend/` | `@Ayinkx` |
-| Backend & Indexer | `/backend/` | `@Ayinkx` |
-| TypeScript SDK | `/sdk/` | `@Ayinkx` |
-| CI/CD & Workflows | `/.github/` | `@Ayinkx` |
-| Documentation | `/docs/`, `*.md` | `@Ayinkx` |
+| Area              | Path Pattern     | Code Owner |
+| ----------------- | ---------------- | ---------- |
+| Smart Contracts   | `/contracts/`    | `@Ayinkx`  |
+| Frontend          | `/frontend/`     | `@Ayinkx`  |
+| Backend & Indexer | `/backend/`      | `@Ayinkx`  |
+| TypeScript SDK    | `/sdk/`          | `@Ayinkx`  |
+| CI/CD & Workflows | `/.github/`      | `@Ayinkx`  |
+| Documentation     | `/docs/`, `*.md` | `@Ayinkx`  |
 
 When you open a PR, GitHub will automatically request review from the code owner responsible for the touched files. You do not need to manually request reviewers. If your PR spans multiple areas (e.g., both contracts and frontend), the assigned owners will cover all modified paths.
 

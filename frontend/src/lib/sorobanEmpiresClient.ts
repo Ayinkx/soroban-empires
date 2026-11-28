@@ -1,16 +1,7 @@
 import { SorobanEmpiresClient, SorobanEmpiresClientConfig } from '@soroban-empires/sdk';
 
-const REQUIRED_KEYS = [
-  'VITE_SOROBAN_RPC_URL',
-  'VITE_NETWORK_PASSPHRASE',
-  'VITE_CONTRACT_GALAXY_MAP',
-  'VITE_CONTRACT_RESOURCES',
-  'VITE_CONTRACT_FLEET',
-  'VITE_CONTRACT_BATTLE',
-] as const;
-
 /** Reads one required env var, or throws a clear error naming which one is missing. */
-function requireEnv(env: Record<string, string | undefined>, key: (typeof REQUIRED_KEYS)[number] | 'VITE_RESOURCE_ISSUER'): string {
+function requireEnv(env: Record<string, string | undefined>, key: string): string {
   const value = env[key];
   if (!value) {
     throw new Error(`${key} is not set`);
@@ -19,7 +10,9 @@ function requireEnv(env: Record<string, string | undefined>, key: (typeof REQUIR
 }
 
 /** Maps raw VITE_ env vars to a SorobanEmpiresClientConfig, validating all are present. */
-export function buildSorobanEmpiresClientConfig(env: Record<string, string | undefined>): SorobanEmpiresClientConfig {
+export function buildSorobanEmpiresClientConfig(
+  env: Record<string, string | undefined>,
+): SorobanEmpiresClientConfig {
   return {
     rpcUrl: requireEnv(env, 'VITE_SOROBAN_RPC_URL'),
     networkPassphrase: requireEnv(env, 'VITE_NETWORK_PASSPHRASE'),

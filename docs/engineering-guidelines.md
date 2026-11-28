@@ -42,6 +42,7 @@ mod tests {
 ```
 
 Run contract tests with:
+
 ```bash
 cargo test
 ```
@@ -60,6 +61,7 @@ describe('claimSystem', () => {
 ```
 
 Run tests with:
+
 ```bash
 pnpm test
 ```
@@ -75,6 +77,7 @@ pnpm test
 ## 2. SOLID Principles
 
 ### S — Single Responsibility
+
 Every module, class, and function does **one thing only**. If you find yourself writing "and" in a function's description, split it.
 
 ```ts
@@ -88,12 +91,15 @@ async function saveGalaxyToDatabase(systems: StarSystem[]) { ... }
 ```
 
 ### O — Open/Closed
+
 Code should be open for extension but closed for modification. Add new behaviour by extending, not by editing existing logic.
 
 ### L — Liskov Substitution
+
 Subtypes must be substitutable for their base types without breaking behaviour.
 
 ### I — Interface Segregation
+
 Don't force a module to depend on interfaces it doesn't use. Keep interfaces small and focused.
 
 ```ts
@@ -105,12 +111,19 @@ interface GameClient {
 }
 
 // ✅ Segregated
-interface GalaxyClient { claimSystem(): Promise<void>; }
-interface FleetClient { buildUnit(): Promise<void>; }
-interface LeaderboardClient { getLeaderboard(): Promise<Player[]>; }
+interface GalaxyClient {
+  claimSystem(): Promise<void>;
+}
+interface FleetClient {
+  buildUnit(): Promise<void>;
+}
+interface LeaderboardClient {
+  getLeaderboard(): Promise<Player[]>;
+}
 ```
 
 ### D — Dependency Inversion
+
 Depend on abstractions, not concrete implementations. Inject dependencies rather than hardcoding them.
 
 ```ts
@@ -157,12 +170,13 @@ async function formatGalaxyResponse(systems: StarSystem[]): GalaxyResponse { ...
 
 ### Naming conventions
 
-| Language | Style | Example |
-|---|---|---|
-| Rust | `snake_case` verbs | `claim_system`, `get_system_owner`, `verify_system_is_unclaimed` |
-| TypeScript | `camelCase` verbs | `claimSystem`, `getSystemOwner`, `verifySystemIsUnclaimed` |
+| Language   | Style              | Example                                                          |
+| ---------- | ------------------ | ---------------------------------------------------------------- |
+| Rust       | `snake_case` verbs | `claim_system`, `get_system_owner`, `verify_system_is_unclaimed` |
+| TypeScript | `camelCase` verbs  | `claimSystem`, `getSystemOwner`, `verifySystemIsUnclaimed`       |
 
 Use precise, descriptive verbs:
+
 - `get` — read and return data
 - `set` — write data
 - `verify` / `assert` — check a condition, panic/throw if false

@@ -42,8 +42,8 @@ export function ResourceSetupBanner({ missing, isSettingUp, onSetUp }: ResourceS
   return (
     <div style={styles.banner}>
       <span style={styles.text}>
-        Your wallet can't hold {missing.join(', ')} yet. Approve one transaction to set it up, so you can
-        receive resources and build a fleet.
+        Your wallet can't hold {missing.join(', ')} yet. Approve one transaction to set it up, so
+        you can receive resources and build a fleet.
       </span>
       <button style={styles.button} onClick={onSetUp} disabled={isSettingUp}>
         {isSettingUp ? 'Setting up…' : 'Set up resources'}

@@ -68,7 +68,7 @@ export interface UseNotificationsResult {
 export function useNotificationsData(
   backendUrl: string,
   address: string | null,
-  pollIntervalMs = NOTIFICATIONS_POLL_INTERVAL_MS
+  pollIntervalMs = NOTIFICATIONS_POLL_INTERVAL_MS,
 ): UseNotificationsResult {
   const [notifications, setNotifications] = useState<PlayerNotification[]>([]);
   const [isLoading, setIsLoading] = useState(false);

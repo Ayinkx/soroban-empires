@@ -1,6 +1,8 @@
 #![no_std]
 
-use soroban_sdk::{contract, contractclient, contractimpl, contracttype, symbol_short, Address, Env};
+use soroban_sdk::{
+    contract, contractclient, contractimpl, contracttype, symbol_short, Address, Env,
+};
 
 // ── Storage Keys ──────────────────────────────────────────────────────────[...]
 
@@ -464,7 +466,7 @@ pub fn calculate_fleet_defense(fleet: &Fleet) -> u32 {
 /// - Cruiser: 5 Energy
 /// - Dreadnought: 12 Energy
 pub fn calculate_fleet_upkeep(fleet: &Fleet) -> u32 {
-    fleet.scouts * 1 + fleet.fighters * 2 + fleet.cruisers * 5 + fleet.dreadnoughts * 12
+    fleet.scouts + fleet.fighters * 2 + fleet.cruisers * 5 + fleet.dreadnoughts * 12
 }
 
 fn verify_caller_is_admin(env: &Env, caller: &Address) {
@@ -643,10 +645,22 @@ fn burn_upkeep_cost(env: &Env, player: &Address, amount: i128) {
 /// Cost of building a single unit of the given type.
 fn unit_cost(unit: &UnitType) -> UnitCost {
     match unit {
-        UnitType::Scout => UnitCost { iron: 10, energy: 5 },
-        UnitType::Fighter => UnitCost { iron: 25, energy: 15 },
-        UnitType::Cruiser => UnitCost { iron: 60, energy: 40 },
-        UnitType::Dreadnought => UnitCost { iron: 150, energy: 100 },
+        UnitType::Scout => UnitCost {
+            iron: 10,
+            energy: 5,
+        },
+        UnitType::Fighter => UnitCost {
+            iron: 25,
+            energy: 15,
+        },
+        UnitType::Cruiser => UnitCost {
+            iron: 60,
+            energy: 40,
+        },
+        UnitType::Dreadnought => UnitCost {
+            iron: 150,
+            energy: 100,
+        },
     }
 }
 
@@ -725,7 +739,9 @@ mod tests {
                 .get(&symbol_short!("burns"))
                 .unwrap_or(Vec::new(&env));
             burns.push_back((from, resource, amount));
-            env.storage().instance().set(&symbol_short!("burns"), &burns);
+            env.storage()
+                .instance()
+                .set(&symbol_short!("burns"), &burns);
         }
 
         pub fn burns(env: Env) -> Vec<(Address, ResourceType, i128)> {
@@ -811,7 +827,14 @@ mod tests {
 
         assert_eq!(
             fleet,
-            Fleet { scouts: 0, fighters: 0, cruisers: 0, dreadnoughts: 0, location: 0, last_moved: 0 }
+            Fleet {
+                scouts: 0,
+                fighters: 0,
+                cruisers: 0,
+                dreadnoughts: 0,
+                location: 0,
+                last_moved: 0
+            }
         );
     }
 
@@ -822,22 +845,50 @@ mod tests {
         let fx = setup_fleet(&env);
         let admin = Address::generate(&env);
 
-        fx.client.initialize(&admin, &fx.resources.address, &fx.resources.address);
+        fx.client
+            .initialize(&admin, &fx.resources.address, &fx.resources.address);
     }
 
     #[test]
     fn unit_cost_matches_the_game_mechanics_table() {
-        assert_eq!(unit_cost(&UnitType::Scout), UnitCost { iron: 10, energy: 5 });
-        assert_eq!(unit_cost(&UnitType::Fighter), UnitCost { iron: 25, energy: 15 });
-        assert_eq!(unit_cost(&UnitType::Cruiser), UnitCost { iron: 60, energy: 40 });
-        assert_eq!(unit_cost(&UnitType::Dreadnought), UnitCost { iron: 150, energy: 100 });
+        assert_eq!(
+            unit_cost(&UnitType::Scout),
+            UnitCost {
+                iron: 10,
+                energy: 5
+            }
+        );
+        assert_eq!(
+            unit_cost(&UnitType::Fighter),
+            UnitCost {
+                iron: 25,
+                energy: 15
+            }
+        );
+        assert_eq!(
+            unit_cost(&UnitType::Cruiser),
+            UnitCost {
+                iron: 60,
+                energy: 40
+            }
+        );
+        assert_eq!(
+            unit_cost(&UnitType::Dreadnought),
+            UnitCost {
+                iron: 150,
+                energy: 100
+            }
+        );
     }
 
     #[test]
     fn total_build_cost_multiplies_unit_cost_by_count() {
         assert_eq!(
             total_build_cost(&UnitType::Fighter, 4),
-            UnitCost { iron: 100, energy: 60 }
+            UnitCost {
+                iron: 100,
+                energy: 60
+            }
         );
     }
 
@@ -865,7 +916,12 @@ mod tests {
 
         let fleet = fx.client.get_fleet(&player);
         assert_eq!(
-            (fleet.scouts, fleet.fighters, fleet.cruisers, fleet.dreadnoughts),
+            (
+                fleet.scouts,
+                fleet.fighters,
+                fleet.cruisers,
+                fleet.dreadnoughts
+            ),
             (1, 2, 3, 4)
         );
     }
@@ -946,8 +1002,7 @@ mod tests {
             .events()
             .all()
             .into_iter()
-            .filter(|(c, _, _)| *c == fx.client.address)
-            .last()
+            .rfind(|(c, _, _)| *c == fx.client.address)
             .unwrap();
         assert_eq!(contract, fx.client.address);
         assert_eq!(topics, (symbol_short!("built"), player).into_val(&env));
@@ -988,7 +1043,10 @@ mod tests {
     #[test]
     fn empty_fleet_is_detected() {
         assert!(is_fleet_empty(&empty_fleet()));
-        assert!(!is_fleet_empty(&Fleet { dreadnoughts: 1, ..empty_fleet() }));
+        assert!(!is_fleet_empty(&Fleet {
+            dreadnoughts: 1,
+            ..empty_fleet()
+        }));
     }
 
     // ── deploy_fleet ────────────────────────────────────────────────────────[...]
@@ -1058,8 +1116,7 @@ mod tests {
             .events()
             .all()
             .into_iter()
-            .filter(|(c, _, _)| *c == fx.client.address)
-            .last()
+            .rfind(|(c, _, _)| *c == fx.client.address)
             .unwrap();
         assert_eq!(contract, fx.client.address);
         assert_eq!(topics, (symbol_short!("deployed"), player).into_val(&env));
@@ -1150,8 +1207,7 @@ mod tests {
             .events()
             .all()
             .into_iter()
-            .filter(|(c, _, _)| *c == fx.client.address)
-            .last()
+            .rfind(|(c, _, _)| *c == fx.client.address)
             .unwrap();
         assert_eq!(contract, fx.client.address);
         assert_eq!(topics, (symbol_short!("moved"), player).into_val(&env));
@@ -1210,7 +1266,8 @@ mod tests {
         let player = fleet_with_one_scout(&env, &fx);
         fx.client.move_fleet(&player, &1);
 
-        env.ledger().set_timestamp(1_000 + MOVE_COOLDOWN_SECONDS - 1);
+        env.ledger()
+            .set_timestamp(1_000 + MOVE_COOLDOWN_SECONDS - 1);
         fx.client.move_fleet(&player, &2);
     }
 
@@ -1278,7 +1335,10 @@ mod tests {
     #[test]
     fn max_corner_has_only_west_and_north_neighbours() {
         let env = Env::default();
-        assert_eq!(neighbours(&env, 4, MAX_CORNER), soroban_sdk::vec![&env, 11, 14]);
+        assert_eq!(
+            neighbours(&env, 4, MAX_CORNER),
+            soroban_sdk::vec![&env, 11, 14]
+        );
     }
 
     #[test]
@@ -1471,7 +1531,13 @@ mod tests {
 
     #[test]
     fn calculate_fleet_attack_sums_each_units_attack_stat() {
-        let fleet = Fleet { scouts: 1, fighters: 1, cruisers: 1, dreadnoughts: 1, ..empty_fleet() };
+        let fleet = Fleet {
+            scouts: 1,
+            fighters: 1,
+            cruisers: 1,
+            dreadnoughts: 1,
+            ..empty_fleet()
+        };
         assert_eq!(calculate_fleet_attack(&fleet), 2 + 5 + 12 + 30);
     }
 
@@ -1482,7 +1548,13 @@ mod tests {
 
     #[test]
     fn calculate_fleet_defense_sums_each_units_defense_stat() {
-        let fleet = Fleet { scouts: 1, fighters: 1, cruisers: 1, dreadnoughts: 1, ..empty_fleet() };
+        let fleet = Fleet {
+            scouts: 1,
+            fighters: 1,
+            cruisers: 1,
+            dreadnoughts: 1,
+            ..empty_fleet()
+        };
         assert_eq!(calculate_fleet_defense(&fleet), 1 + 3 + 8 + 20);
     }
 
@@ -1519,7 +1591,10 @@ mod tests {
     // ── apply_battle_losses ───────────────────────────────────────────────────
 
     fn losses(scouts: u32) -> Fleet {
-        Fleet { scouts, ..empty_fleet() }
+        Fleet {
+            scouts,
+            ..empty_fleet()
+        }
     }
 
     #[test]
@@ -1562,12 +1637,24 @@ mod tests {
         battle.trigger_losses(
             &fx.client.address,
             &player,
-            &Fleet { scouts: 1, fighters: 2, cruisers: 3, dreadnoughts: 4, location: 0, last_moved: 0 },
+            &Fleet {
+                scouts: 1,
+                fighters: 2,
+                cruisers: 3,
+                dreadnoughts: 4,
+                location: 0,
+                last_moved: 0,
+            },
         );
 
         let fleet = fx.client.get_fleet(&player);
         assert_eq!(
-            (fleet.scouts, fleet.fighters, fleet.cruisers, fleet.dreadnoughts),
+            (
+                fleet.scouts,
+                fleet.fighters,
+                fleet.cruisers,
+                fleet.dreadnoughts
+            ),
             (4, 3, 2, 1)
         );
     }
@@ -1586,8 +1673,7 @@ mod tests {
             .events()
             .all()
             .into_iter()
-            .filter(|(c, _, _)| *c == fx.client.address)
-            .last()
+            .rfind(|(c, _, _)| *c == fx.client.address)
             .unwrap();
         assert_eq!(contract, fx.client.address);
         assert_eq!(topics, (symbol_short!("losses"), player).into_val(&env));
@@ -1745,19 +1831,18 @@ mod tests {
             .events()
             .all()
             .into_iter()
-            .filter(|(c, _, _)| *c == fx.client.address)
-            .last()
+            .rfind(|(c, _, _)| *c == fx.client.address)
             .unwrap();
         assert_eq!(contract, fx.client.address);
-        assert_eq!(topics, (symbol_short!("upkeep"), player.clone()).into_val(&env));
+        assert_eq!(
+            topics,
+            (symbol_short!("upkeep"), player.clone()).into_val(&env)
+        );
         let amount: i128 = data.into_val(&env);
         assert_eq!(amount, 4i128);
 
         let burns = fx.resources.burns();
-        assert_eq!(
-            burns.last(),
-            Some((player, ResourceType::Energy, 4i128))
-        );
+        assert_eq!(burns.last(), Some((player, ResourceType::Energy, 4i128)));
     }
 
     #[test]

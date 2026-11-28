@@ -1,14 +1,14 @@
 /**
  * Circuit breaker for Soroban RPC calls (#232).
- * 
+ *
  * Prevents the indexer from hammering a struggling RPC node by temporarily
  * halting requests after N consecutive failures. After a cooldown period,
  * it transitions to half-open state and allows one retry attempt.
  */
 
 export enum CircuitState {
-  Closed = 'closed',      // Normal operation
-  Open = 'open',          // Blocking requests after failures
+  Closed = 'closed', // Normal operation
+  Open = 'open', // Blocking requests after failures
   HalfOpen = 'half_open', // Testing if service recovered
 }
 

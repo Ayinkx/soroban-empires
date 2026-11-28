@@ -38,15 +38,11 @@ describe('useBattleHistory', () => {
   it('fetches from /player/:address/battles and maps snake_case fields to camelCase', async () => {
     mockBattlesResponse([rawBattle()]);
 
-    const { result } = renderHook(() =>
-      useBattleHistory('http://backend.example', PLAYER_ADDRESS)
-    );
+    const { result } = renderHook(() => useBattleHistory('http://backend.example', PLAYER_ADDRESS));
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(fetch).toHaveBeenCalledWith(
-      `http://backend.example/player/${PLAYER_ADDRESS}/battles`
-    );
+    expect(fetch).toHaveBeenCalledWith(`http://backend.example/player/${PLAYER_ADDRESS}/battles`);
     expect(result.current.battles).toEqual([
       {
         battleId: 12,
@@ -68,9 +64,7 @@ describe('useBattleHistory', () => {
       rawBattle({ battle_id: '12' }),
     ]);
 
-    const { result } = renderHook(() =>
-      useBattleHistory('http://backend.example', PLAYER_ADDRESS)
-    );
+    const { result } = renderHook(() => useBattleHistory('http://backend.example', PLAYER_ADDRESS));
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.battles.map((b) => b.battleId)).toEqual([14, 13, 12]);
@@ -88,9 +82,7 @@ describe('useBattleHistory', () => {
   it('returns an empty list for a player with no battles yet', async () => {
     mockBattlesResponse([]);
 
-    const { result } = renderHook(() =>
-      useBattleHistory('http://backend.example', PLAYER_ADDRESS)
-    );
+    const { result } = renderHook(() => useBattleHistory('http://backend.example', PLAYER_ADDRESS));
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.battles).toEqual([]);
@@ -100,9 +92,7 @@ describe('useBattleHistory', () => {
   it('sets an error and stops loading when the backend responds with a non-OK status', async () => {
     vi.mocked(fetch).mockResolvedValue({ ok: false, status: 500 } as Response);
 
-    const { result } = renderHook(() =>
-      useBattleHistory('http://backend.example', PLAYER_ADDRESS)
-    );
+    const { result } = renderHook(() => useBattleHistory('http://backend.example', PLAYER_ADDRESS));
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.error).toMatch(/500/);
@@ -112,9 +102,7 @@ describe('useBattleHistory', () => {
   it('sets an error instead of throwing when the network request fails', async () => {
     vi.mocked(fetch).mockRejectedValue(new Error('network down'));
 
-    const { result } = renderHook(() =>
-      useBattleHistory('http://backend.example', PLAYER_ADDRESS)
-    );
+    const { result } = renderHook(() => useBattleHistory('http://backend.example', PLAYER_ADDRESS));
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.error).toMatch(/network down/);
@@ -131,9 +119,7 @@ describe('useBattleHistory', () => {
         json: async () => ({ battles: [rawBattle(), rawBattle({ battle_id: '11' })] }),
       } as Response);
 
-    const { result } = renderHook(() =>
-      useBattleHistory('http://backend.example', PLAYER_ADDRESS)
-    );
+    const { result } = renderHook(() => useBattleHistory('http://backend.example', PLAYER_ADDRESS));
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.battles).toHaveLength(1);
 

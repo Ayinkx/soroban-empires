@@ -49,7 +49,10 @@ describe('errorHandler', () => {
   it('logs the status code and message to the console', async () => {
     await request(buildApp(Object.assign(new Error('Not here'), { statusCode: 404 }))).get('/boom');
 
-    expect(log).toHaveBeenCalledWith('error', 'Not here', { statusCode: 404, requestId: undefined });
+    expect(log).toHaveBeenCalledWith('error', 'Not here', {
+      statusCode: 404,
+      requestId: undefined,
+    });
   });
 
   it('omits the stack trace outside development', async () => {

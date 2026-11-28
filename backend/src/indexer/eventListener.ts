@@ -1,7 +1,7 @@
 import { rpc, xdr, scValToNative } from '@stellar/stellar-sdk';
 import { Pool } from 'pg';
 import { processEvent, ContractEvent, EventBroadcaster } from './processor';
-import { CircuitBreaker, CircuitState } from './circuitBreaker';
+import { CircuitBreaker } from './circuitBreaker';
 
 // ── Decoding ───────────────────────────────────────────────────────────
 
@@ -11,6 +11,7 @@ function decodeEventTopic(topic: xdr.ScVal[]): string[] {
 }
 
 /** Converts a raw XDR event value into its native JS representation */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- scValToNative is untyped
 function decodeEventValue(value: xdr.ScVal): any {
   return scValToNative(value);
 }
@@ -40,36 +41,33 @@ export async function fetchContractEvents(
   server: rpc.Server,
   contractIds: string[],
   startLedger: number,
-  circuitBreaker?: CircuitBreaker
+  circuitBreaker?: CircuitBreaker,
 ): Promise<rpc.Api.GetEventsResponse> {
   let cursor: string | undefined;
-  let latestLedger = startLedger - 1;
   const events: rpc.Api.EventResponse[] = [];
   const seenCursors = new Set<string>();
 
   for (let page = 0; page < INDEXER_MAX_PAGES; page++) {
+    const filters: rpc.Api.EventFilter[] = [{ type: 'contract', contractIds }];
     const fetchFn = () => {
-      const request: rpc.Api.GetEventsParams = {
-        startLedger,
-        filters: [{ type: 'contract', contractIds }],
-        limit: INDEXER_PAGE_SIZE,
-        ...(cursor ? { cursor } : {}),
-      };
+      // The RPC API rejects mixing a cursor with a ledger range.
+      const request: rpc.Api.GetEventsRequest = cursor
+        ? { filters, cursor, limit: INDEXER_PAGE_SIZE }
+        : { filters, startLedger, limit: INDEXER_PAGE_SIZE };
       return server.getEvents(request);
     };
 
-    const response = circuitBreaker
-      ? await circuitBreaker.execute(fetchFn)
-      : await fetchFn();
+    const response = circuitBreaker ? await circuitBreaker.execute(fetchFn) : await fetchFn();
 
     events.push(...response.events);
-    latestLedger = response.latestLedger;
 
     if (!response.cursor) {
       return { ...response, events };
     }
     if (seenCursors.has(response.cursor)) {
-      throw new Error('RPC pagination cursor did not advance; aborting indexer catch-up pagination');
+      throw new Error(
+        'RPC pagination cursor did not advance; aborting indexer catch-up pagination',
+      );
     }
 
     seenCursors.add(response.cursor);
@@ -85,7 +83,7 @@ export async function fetchContractEvents(
 async function persistContractEvents(
   db: Pool,
   events: ContractEvent[],
-  broadcast?: EventBroadcaster
+  broadcast?: EventBroadcaster,
 ): Promise<void> {
   for (const event of events) {
     await processEvent(db, event, broadcast);
@@ -101,7 +99,7 @@ export async function runIndexerPollCycle(
   contractIds: string[],
   startLedger: number,
   broadcast?: EventBroadcaster,
-  circuitBreaker?: CircuitBreaker
+  circuitBreaker?: CircuitBreaker,
 ): Promise<number> {
   const response = await fetchContractEvents(server, contractIds, startLedger, circuitBreaker);
   const events = decodeContractEvents(response.events);

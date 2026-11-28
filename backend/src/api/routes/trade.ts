@@ -82,9 +82,9 @@ function acceptOffer(db: Pool) {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function parsePagination(query: Record<string, any>): { limit: number; offset: number } {
-  const limit = Math.min(parseInt(query.limit ?? '20', 10) || 20, 100);
-  const offset = parseInt(query.offset ?? '0', 10) || 0;
+function parsePagination(query: Record<string, unknown>): { limit: number; offset: number } {
+  const limit = Math.min(parseInt(String(query.limit ?? '20'), 10) || 20, 100);
+  const offset = parseInt(String(query.offset ?? '0'), 10) || 0;
   return { limit, offset };
 }
 
@@ -92,8 +92,12 @@ const VALID_RESOURCES = new Set(['Iron', 'Energy', 'Plasma']);
 
 function parseResourceType(value: unknown): string {
   if (!VALID_RESOURCES.has(String(value ?? ''))) {
-    const err = new Error('Invalid resource type — must be Iron, Energy, or Plasma');
-    (err as any).statusCode = 400;
+    const err = Object.assign(
+      new Error('Invalid resource type - must be Iron, Energy, or Plasma'),
+      {
+        statusCode: 400,
+      },
+    );
     throw err;
   }
   return String(value);
@@ -105,8 +109,9 @@ function parseBigIntAmount(value: unknown, field: string): bigint {
     if (n <= 0n) throw new Error();
     return n;
   } catch {
-    const err = new Error(`Invalid ${field} — must be a positive integer`);
-    (err as any).statusCode = 400;
+    const err = Object.assign(new Error(`Invalid ${field} - must be a positive integer`), {
+      statusCode: 400,
+    });
     throw err;
   }
 }

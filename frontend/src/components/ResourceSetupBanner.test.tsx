@@ -4,19 +4,25 @@ import { ResourceSetupBanner } from './ResourceSetupBanner';
 
 describe('ResourceSetupBanner', () => {
   it('renders nothing before the check has run', () => {
-    const { container } = render(<ResourceSetupBanner missing={null} isSettingUp={false} onSetUp={vi.fn()} />);
+    const { container } = render(
+      <ResourceSetupBanner missing={null} isSettingUp={false} onSetUp={vi.fn()} />,
+    );
 
     expect(container).toBeEmptyDOMElement();
   });
 
   it('renders nothing when no trustline is missing', () => {
-    const { container } = render(<ResourceSetupBanner missing={[]} isSettingUp={false} onSetUp={vi.fn()} />);
+    const { container } = render(
+      <ResourceSetupBanner missing={[]} isSettingUp={false} onSetUp={vi.fn()} />,
+    );
 
     expect(container).toBeEmptyDOMElement();
   });
 
   it('names the resources the wallet cannot hold yet', () => {
-    render(<ResourceSetupBanner missing={['IRON', 'PLSM']} isSettingUp={false} onSetUp={vi.fn()} />);
+    render(
+      <ResourceSetupBanner missing={['IRON', 'PLSM']} isSettingUp={false} onSetUp={vi.fn()} />,
+    );
 
     expect(screen.getByText(/IRON, PLSM/)).toBeInTheDocument();
   });

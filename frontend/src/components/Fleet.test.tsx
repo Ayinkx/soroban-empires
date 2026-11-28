@@ -4,7 +4,15 @@ import { Fleet as FleetComponent } from './Fleet';
 import { Fleet } from '@soroban-empires/sdk';
 
 function makeFleet(overrides: Partial<Fleet> = {}): Fleet {
-  return { scouts: 0, fighters: 0, cruisers: 0, dreadnoughts: 0, location: 0, lastMoved: 0, ...overrides };
+  return {
+    scouts: 0,
+    fighters: 0,
+    cruisers: 0,
+    dreadnoughts: 0,
+    location: 0,
+    lastMoved: 0,
+    ...overrides,
+  };
 }
 
 describe('Fleet', () => {
@@ -15,7 +23,11 @@ describe('Fleet', () => {
   });
 
   it('shows each unit type count', () => {
-    render(<FleetComponent fleet={makeFleet({ scouts: 3, fighters: 2, cruisers: 1, dreadnoughts: 0 })} />);
+    render(
+      <FleetComponent
+        fleet={makeFleet({ scouts: 3, fighters: 2, cruisers: 1, dreadnoughts: 0 })}
+      />,
+    );
 
     expect(screen.getByText(/Scouts/)).toBeInTheDocument();
     expect(screen.getByText('3')).toBeInTheDocument();

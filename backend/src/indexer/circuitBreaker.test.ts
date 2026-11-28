@@ -23,35 +23,36 @@ describe('CircuitBreaker', () => {
 
     it('tracks consecutive failures', async () => {
       const fn = vi.fn().mockRejectedValue(new Error('RPC down'));
-      
+
       for (let i = 0; i < failureThreshold - 1; i++) {
         await expect(breaker.execute(fn)).rejects.toThrow('RPC down');
       }
-      
+
       expect(breaker.getState()).toBe(CircuitState.Closed);
       expect(breaker.getConsecutiveFailures()).toBe(failureThreshold - 1);
     });
 
     it('opens circuit after reaching failure threshold', async () => {
       const fn = vi.fn().mockRejectedValue(new Error('RPC down'));
-      
+
       for (let i = 0; i < failureThreshold; i++) {
         await expect(breaker.execute(fn)).rejects.toThrow('RPC down');
       }
-      
+
       expect(breaker.getState()).toBe(CircuitState.Open);
     });
 
     it('resets failure count on success', async () => {
-      const fn = vi.fn()
+      const fn = vi
+        .fn()
         .mockRejectedValueOnce(new Error('fail'))
         .mockRejectedValueOnce(new Error('fail'))
         .mockResolvedValueOnce('success');
-      
+
       await expect(breaker.execute(fn)).rejects.toThrow('fail');
       await expect(breaker.execute(fn)).rejects.toThrow('fail');
       await expect(breaker.execute(fn)).resolves.toBe('success');
-      
+
       expect(breaker.getConsecutiveFailures()).toBe(0);
       expect(breaker.getState()).toBe(CircuitState.Closed);
     });
@@ -74,19 +75,19 @@ describe('CircuitBreaker', () => {
 
     it('transitions to half-open after cooldown period', async () => {
       vi.useFakeTimers();
-      
+
       const fn = vi.fn().mockResolvedValue('success');
-      
+
       // Still open before cooldown
       await expect(breaker.execute(fn)).rejects.toThrow('Circuit breaker is open');
-      
+
       // Advance time past cooldown
       vi.advanceTimersByTime(cooldownMs + 100);
-      
+
       // Should allow one retry attempt
       await expect(breaker.execute(fn)).resolves.toBe('success');
       expect(breaker.getState()).toBe(CircuitState.Closed);
-      
+
       vi.useRealTimers();
     });
   });
@@ -94,13 +95,13 @@ describe('CircuitBreaker', () => {
   describe('Half-open state (testing recovery)', () => {
     beforeEach(async () => {
       vi.useFakeTimers();
-      
+
       // Force circuit open
       const failFn = vi.fn().mockRejectedValue(new Error('RPC down'));
       for (let i = 0; i < failureThreshold; i++) {
         await expect(breaker.execute(failFn)).rejects.toThrow();
       }
-      
+
       // Advance past cooldown to enter half-open
       vi.advanceTimersByTime(cooldownMs + 100);
     });
@@ -110,7 +111,7 @@ describe('CircuitBreaker', () => {
       await expect(breaker.execute(fn)).resolves.toBe('recovery success');
       expect(breaker.getState()).toBe(CircuitState.Closed);
       expect(breaker.getConsecutiveFailures()).toBe(0);
-      
+
       vi.useRealTimers();
     });
 
@@ -118,7 +119,7 @@ describe('CircuitBreaker', () => {
       const fn = vi.fn().mockRejectedValue(new Error('still down'));
       await expect(breaker.execute(fn)).rejects.toThrow('still down');
       expect(breaker.getState()).toBe(CircuitState.Open);
-      
+
       vi.useRealTimers();
     });
   });
@@ -133,11 +134,11 @@ describe('CircuitBreaker', () => {
       });
 
       const fn = vi.fn().mockRejectedValue(new Error('fail'));
-      
+
       for (let i = 0; i < failureThreshold; i++) {
         await expect(breaker.execute(fn)).rejects.toThrow();
       }
-      
+
       expect(onStateChange).toHaveBeenCalledWith(CircuitState.Open);
     });
   });
@@ -145,15 +146,15 @@ describe('CircuitBreaker', () => {
   describe('Manual reset', () => {
     it('resets circuit to closed state', async () => {
       const fn = vi.fn().mockRejectedValue(new Error('fail'));
-      
+
       for (let i = 0; i < failureThreshold; i++) {
         await expect(breaker.execute(fn)).rejects.toThrow();
       }
-      
+
       expect(breaker.getState()).toBe(CircuitState.Open);
-      
+
       breaker.reset();
-      
+
       expect(breaker.getState()).toBe(CircuitState.Closed);
       expect(breaker.getConsecutiveFailures()).toBe(0);
     });

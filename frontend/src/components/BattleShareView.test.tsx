@@ -59,7 +59,7 @@ describe('BattleShareView', () => {
 
     render(<BattleShareView backendUrl="http://backend.example" battleId={42} />);
 
-    expect(await screen.findByText(ATTACKER)).toBeInTheDocument();
+    expect((await screen.findAllByText(ATTACKER)).length).toBeGreaterThan(0);
     expect(screen.getByText(DEFENDER)).toBeInTheDocument();
     expect(screen.getByText('Battle #42')).toBeInTheDocument();
   });
@@ -85,6 +85,8 @@ describe('BattleShareView', () => {
 
     render(<BattleShareView backendUrl="http://backend.example" battleId={42} />);
 
-    expect(await screen.findByRole('link', { name: /back to soroban-empires realms/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('link', { name: /back to soroban empires/i }),
+    ).toBeInTheDocument();
   });
 });

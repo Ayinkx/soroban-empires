@@ -28,20 +28,22 @@ We chose **Stellar Asset Contracts (SACs)** to issue and administer Iron, Energy
 
 ### Comparison
 
-| Model | Pros | Cons |
-|-------|------|------|
-| **SACs** | Composable; tradeable off-chain; no bridge; real Stellar assets | Requires SAC setup; players must trust Stellar asset model |
-| Game-state contract | Simpler contract; all logic in one place | Locked in game contract; requires bridge to trade; not portable |
-| Wrapped tokens (ERC-20 style) | Familiar to Ethereum devs | Defeats the purpose of Stellar; adds custodial risk |
+| Model                         | Pros                                                            | Cons                                                            |
+| ----------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
+| **SACs**                      | Composable; tradeable off-chain; no bridge; real Stellar assets | Requires SAC setup; players must trust Stellar asset model      |
+| Game-state contract           | Simpler contract; all logic in one place                        | Locked in game contract; requires bridge to trade; not portable |
+| Wrapped tokens (ERC-20 style) | Familiar to Ethereum devs                                       | Defeats the purpose of Stellar; adds custodial risk             |
 
 ### Comparison to Alternatives
 
 If we used a game-state contract:
+
 - Players could only use Iron within Soroban Empires.
 - Trading resources would require complex escrow logic.
 - If the game shuts down, resources are stranded.
 
 With SACs:
+
 - Resources are real Stellar assets; they retain value even if Soroban Empires ends.
 - Players can trade on StellarDEX freely.
 - Resources can be used in future games or applications built on Stellar.

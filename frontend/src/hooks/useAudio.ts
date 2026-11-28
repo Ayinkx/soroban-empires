@@ -40,7 +40,7 @@ export function useAudio() {
         console.error('Failed to play sound:', err);
       }
     },
-    [preferences.soundEffects, getAudioContext]
+    [preferences.soundEffects, getAudioContext],
   );
 
   const playSoundEffect = useCallback(
@@ -55,7 +55,7 @@ export function useAudio() {
         setTimeout(() => playBeep(293.66, 0.5, 'sine'), 400);
       }
     },
-    [playBeep]
+    [playBeep],
   );
 
   return { playSoundEffect };

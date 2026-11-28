@@ -20,28 +20,52 @@ function rawPlayer(overrides: Partial<Record<string, unknown>> = {}) {
   };
 }
 
-function mockLeaderboardResponse(players: unknown[]) {
-  vi.mocked(fetch).mockResolvedValue({
-    ok: true,
-    json: async () => ({ players }),
-  } as Response);
+function mockLeaderboardResponse(players: unknown[], alliances: unknown[] = []) {
+  vi.mocked(fetch).mockImplementation(async (input) => {
+    const url = String(input);
+    return {
+      ok: true,
+      json: async () => (url.endsWith('/alliances') ? { alliances } : { players }),
+    } as Response;
+  });
 }
 
 describe('useLeaderboard', () => {
-  it('fetches from /leaderboard and maps snake_case fields to the camelCase shape', async () => {
-    mockLeaderboardResponse([rawPlayer()]);
+  it('fetches both leaderboards and maps snake_case fields to the camelCase shape', async () => {
+    mockLeaderboardResponse(
+      [rawPlayer()],
+      [
+        {
+          alliance_id: 3,
+          name: 'Iron Pact',
+          leader: 'GLEADER',
+          total_systems_owned: '12',
+          member_count: '4',
+        },
+      ],
+    );
 
     const { result } = renderHook(() => useLeaderboard('http://backend.example'));
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledTimes(2);
     expect(fetch).toHaveBeenCalledWith('http://backend.example/leaderboard');
+    expect(fetch).toHaveBeenCalledWith('http://backend.example/leaderboard/alliances');
     expect(result.current.players).toEqual([
       {
         address: 'GTOPPLAYER',
         systemsOwned: 7,
         battlesWon: 4,
         battlesLost: 1,
+      },
+    ]);
+    expect(result.current.alliancePlayers).toEqual([
+      {
+        allianceId: 3,
+        name: 'Iron Pact',
+        leader: 'GLEADER',
+        totalSystemsOwned: 12,
+        memberCount: 4,
       },
     ]);
   });
@@ -90,7 +114,7 @@ describe('useLeaderboard', () => {
     expect(result.current.error).toMatch(/network down/);
   });
 
-  it('fetches exactly once — no retry storm against the rate-limited endpoint', async () => {
+  it('fetches exactly once per endpoint — no retry storm against the rate-limited endpoint', async () => {
     vi.mocked(fetch).mockResolvedValue({ ok: false, status: 429 } as Response);
 
     const { result } = renderHook(() => useLeaderboard('http://backend.example'));
@@ -98,7 +122,7 @@ describe('useLeaderboard', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     // Give any (buggy) retry timer a chance to fire before asserting.
     await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledTimes(2);
     expect(result.current.error).toMatch(/429/);
   });
 });

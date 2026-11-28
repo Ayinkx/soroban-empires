@@ -4,3 +4,6 @@ packages:
   - backend
 allowBuilds:
   esbuild: true
+# pnpm 10+ reads overrides here; pnpm 9 (used by CI) reads them from package.json.
+overrides:
+  node-pg-migrate>glob: 11.1.0

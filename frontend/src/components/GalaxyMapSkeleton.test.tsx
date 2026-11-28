@@ -14,14 +14,18 @@ describe('GalaxyMapSkeleton', () => {
   it('draws a square grid of cells by default', () => {
     render(<GalaxyMapSkeleton />);
 
-    const cells = screen.getByTestId('galaxy-map-skeleton').querySelectorAll('.galaxy-skeleton-cell');
+    const cells = screen
+      .getByTestId('galaxy-map-skeleton')
+      .querySelectorAll('.galaxy-skeleton-cell');
     expect(cells).toHaveLength(DEFAULT_SKELETON_GRID_SIZE * DEFAULT_SKELETON_GRID_SIZE);
   });
 
   it('matches the requested grid size', () => {
     render(<GalaxyMapSkeleton gridSize={4} />);
 
-    const cells = screen.getByTestId('galaxy-map-skeleton').querySelectorAll('.galaxy-skeleton-cell');
+    const cells = screen
+      .getByTestId('galaxy-map-skeleton')
+      .querySelectorAll('.galaxy-skeleton-cell');
     expect(cells).toHaveLength(16);
   });
 

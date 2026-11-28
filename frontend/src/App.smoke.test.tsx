@@ -105,7 +105,7 @@ const mockUseTrustlines = vi.hoisted(() =>
     isSettingUp: false,
     error: null,
     setUpTrustlines: vi.fn(),
-  }))
+  })),
 );
 
 vi.mock('./hooks/useTrustlines', () => ({
@@ -127,7 +127,9 @@ vi.mock('@soroban-empires/sdk', () => ({
 }));
 
 vi.mock('./lib/sorobanEmpiresClient', () => ({
-  getSorobanEmpiresClient: vi.fn().mockReturnValue({ networkPassphrase: 'Test SDF Network ; September 2015' }),
+  getSorobanEmpiresClient: vi
+    .fn()
+    .mockReturnValue({ networkPassphrase: 'Test SDF Network ; September 2015' }),
   getResourceIssuer: vi.fn().mockReturnValue('GISSUER'),
   getConfiguredNetworkLabel: vi.fn(() => 'Testnet'),
 }));
@@ -135,6 +137,7 @@ vi.mock('./lib/sorobanEmpiresClient', () => ({
 // ── Minimal child component stubs ─────────────────────────────────────────────
 
 vi.mock('./components/GalaxyMap', () => ({
+  CELL_SIZE: 32,
   GalaxyMap: () => <div data-testid="galaxy-map" />,
 }));
 
@@ -162,7 +165,9 @@ vi.mock('./components/ResourceSetupBanner', () => ({
 
 vi.mock('./hooks/useRecentlyActivePlayers', () => ({
   useRecentlyActivePlayers: vi.fn(() => ({
-    players: [{ address: 'GRECENTPLAYER', systemsOwned: 2, lastActive: '2026-11-20T11:55:00.000Z' }],
+    players: [
+      { address: 'GRECENTPLAYER', systemsOwned: 2, lastActive: '2026-11-20T11:55:00.000Z' },
+    ],
     isLoading: false,
     error: null,
   })),
@@ -193,7 +198,7 @@ describe('App — composition smoke tests', () => {
     render(<App />);
 
     // Nav and hero are always visible
-    expect(screen.getByText(/soroban-empires realms/i)).toBeInTheDocument();
+    expect(screen.getByText(/soroban empires/i)).toBeInTheDocument();
     expect(screen.getByText(/conquer the galaxy/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /connect freighter/i })).toBeInTheDocument();
 

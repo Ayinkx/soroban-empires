@@ -25,7 +25,11 @@ import { MobileBottomNav, GameTab } from './MobileBottomNav';
 import { GalaxyMapSkeleton } from './GalaxyMapSkeleton';
 import { useIsMobileViewport } from '../hooks/useIsMobileViewport';
 import { getSorobanEmpiresClient } from '../lib/sorobanEmpiresClient';
-import { readStoredSystemId, storeSystemId, clearStoredSystemId } from '../lib/selectedSystemStorage';
+import {
+  readStoredSystemId,
+  storeSystemId,
+  clearStoredSystemId,
+} from '../lib/selectedSystemStorage';
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
@@ -68,8 +72,12 @@ export interface GameViewProps {
  * it can be tested in isolation without a real Freighter or Soroban node.
  */
 export function GameView({ walletAddress, signTransaction, backendUrl }: GameViewProps) {
-  const { signTransactionWithConfirmation, pendingConfirmation, confirmTransaction, cancelTransaction } =
-    useMainnetConfirmation(signTransaction);
+  const {
+    signTransactionWithConfirmation,
+    pendingConfirmation,
+    confirmTransaction,
+    cancelTransaction,
+  } = useMainnetConfirmation(signTransaction);
 
   const { notify } = useNotifications();
   const isMobileViewport = useIsMobileViewport();
@@ -83,11 +91,17 @@ export function GameView({ walletAddress, signTransaction, backendUrl }: GameVie
     ? { ...styles.galaxySection, paddingBottom: '5.5rem' }
     : styles.galaxySection;
 
-  const { systems, isLoading: galaxyLoading, error: galaxyError, refetch: refetchGalaxy } =
-    useGalaxyData(backendUrl);
+  const {
+    systems,
+    isLoading: galaxyLoading,
+    error: galaxyError,
+    refetch: refetchGalaxy,
+  } = useGalaxyData(backendUrl);
 
   const [selectedSystemId, setSelectedSystemId] = useState<number | null>(null);
-  const selectedSystemTriggerRef = useRef<{ element: SVGRectElement; systemId: number } | null>(null);
+  const selectedSystemTriggerRef = useRef<{ element: SVGRectElement; systemId: number } | null>(
+    null,
+  );
   const [claimError, setClaimError] = useState<string | null>(null);
   const selectedSystem = systems.find((s) => s.systemId === selectedSystemId) ?? null;
 
@@ -139,8 +153,8 @@ export function GameView({ walletAddress, signTransaction, backendUrl }: GameVie
         const client = getSorobanEmpiresClient();
         const galaxy = new GalaxyClient(client);
         notify(`Claim transaction submitted for system ${systemId}…`);
-        await galaxy.claimSystem(walletAddress, systemId, (xdr) => 
-          signTransactionWithConfirmation(xdr, client.networkPassphrase, 'Claim System')
+        await galaxy.claimSystem(walletAddress, systemId, (xdr) =>
+          signTransactionWithConfirmation(xdr, client.networkPassphrase, 'Claim System'),
         );
         notify(`System ${systemId} claimed`);
         await refetchGalaxy();
@@ -149,16 +163,31 @@ export function GameView({ walletAddress, signTransaction, backendUrl }: GameVie
         setClaimError(err instanceof Error ? err.message : String(err));
       }
     },
-    [walletAddress, signTransactionWithConfirmation, refetchGalaxy, clearSelection, notify]
+    [walletAddress, signTransactionWithConfirmation, refetchGalaxy, clearSelection, notify],
   );
 
-  const { fleet, isLoading: fleetLoading, error: fleetError, refetch: refetchFleet } =
-    useFleetData(walletAddress);
-  const { balances, isLoading: balancesLoading, error: balancesError, refetch: refetchBalances } =
-    useResourceBalances(walletAddress);
-  const { profile, isLoading: profileLoading, error: profileError } = usePlayerProfile(backendUrl, walletAddress);
-  const { battles: playerBattles, isLoading: historyLoading, error: historyError } =
-    useBattleHistory(backendUrl, walletAddress);
+  const {
+    fleet,
+    isLoading: fleetLoading,
+    error: fleetError,
+    refetch: refetchFleet,
+  } = useFleetData(walletAddress);
+  const {
+    balances,
+    isLoading: balancesLoading,
+    error: balancesError,
+    refetch: refetchBalances,
+  } = useResourceBalances(walletAddress);
+  const {
+    profile,
+    isLoading: profileLoading,
+    error: profileError,
+  } = usePlayerProfile(backendUrl, walletAddress);
+  const {
+    battles: playerBattles,
+    isLoading: historyLoading,
+    error: historyError,
+  } = useBattleHistory(backendUrl, walletAddress);
   const playerSectionRef = useRef<HTMLDivElement>(null);
   const recentBattles = useRecentBattles(backendUrl);
 
@@ -179,14 +208,18 @@ export function GameView({ walletAddress, signTransaction, backendUrl }: GameVie
         const client = getSorobanEmpiresClient();
         const fleetClient = new FleetClient(client);
         await fleetClient.buildUnit(walletAddress, unitType, count, (xdr) =>
-          signTransactionWithConfirmation(xdr, client.networkPassphrase, `Build ${count} ${unitType}`)
+          signTransactionWithConfirmation(
+            xdr,
+            client.networkPassphrase,
+            `Build ${count} ${unitType}`,
+          ),
         );
         await Promise.all([refetchFleet(), refetchBalances()]);
       } catch (err) {
         setBuildError(err instanceof Error ? err.message : String(err));
       }
     },
-    [walletAddress, signTransactionWithConfirmation, refetchFleet, refetchBalances]
+    [walletAddress, signTransactionWithConfirmation, refetchFleet, refetchBalances],
   );
 
   const [moveError, setMoveError] = useState<string | null>(null);
@@ -199,7 +232,11 @@ export function GameView({ walletAddress, signTransaction, backendUrl }: GameVie
         const fleetClient = new FleetClient(client);
         notify(`Fleet movement to system ${targetSystemId} submitted…`);
         await fleetClient.moveFleet(walletAddress, targetSystemId, (xdr) =>
-          signTransactionWithConfirmation(xdr, client.networkPassphrase, `Move Fleet to System ${targetSystemId}`)
+          signTransactionWithConfirmation(
+            xdr,
+            client.networkPassphrase,
+            `Move Fleet to System ${targetSystemId}`,
+          ),
         );
         notify(`Fleet moved to system ${targetSystemId}`);
         await refetchFleet();
@@ -208,7 +245,7 @@ export function GameView({ walletAddress, signTransaction, backendUrl }: GameVie
         setMoveError(err instanceof Error ? err.message : String(err));
       }
     },
-    [walletAddress, signTransactionWithConfirmation, refetchFleet, clearSelection, notify]
+    [walletAddress, signTransactionWithConfirmation, refetchFleet, clearSelection, notify],
   );
 
   const [attackError, setAttackError] = useState<string | null>(null);
@@ -226,8 +263,16 @@ export function GameView({ walletAddress, signTransaction, backendUrl }: GameVie
         const client = getSorobanEmpiresClient();
         const battleClient = new BattleClient(client);
         notify(`Attack on system ${systemId} submitted…`);
-        const battleId = await battleClient.resolveBattle(walletAddress, defender, systemId, (xdr) =>
-          signTransactionWithConfirmation(xdr, client.networkPassphrase, `Attack System ${systemId}`)
+        const battleId = await battleClient.resolveBattle(
+          walletAddress,
+          defender,
+          systemId,
+          (xdr) =>
+            signTransactionWithConfirmation(
+              xdr,
+              client.networkPassphrase,
+              `Attack System ${systemId}`,
+            ),
         );
         const battle = await battleClient.getBattle(battleId);
         const outcome =
@@ -242,7 +287,15 @@ export function GameView({ walletAddress, signTransaction, backendUrl }: GameVie
         setAttackError(err instanceof Error ? err.message : String(err));
       }
     },
-    [walletAddress, systems, signTransactionWithConfirmation, refetchFleet, refetchGalaxy, clearSelection, notify]
+    [
+      walletAddress,
+      systems,
+      signTransactionWithConfirmation,
+      refetchFleet,
+      refetchGalaxy,
+      clearSelection,
+      notify,
+    ],
   );
 
   useNotification(trustlineError);

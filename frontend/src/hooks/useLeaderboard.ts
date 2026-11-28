@@ -24,14 +24,6 @@ interface RawPlayer {
   last_active: string;
 }
 
-interface RawAllianceLeaderboard {
-  alliance_id: number;
-  name: string;
-  leader: string;
-  total_systems_owned: number;
-  member_count: number;
-}
-
 /** Maps the backend's snake_case row to the frontend's camelCase shape. */
 function toLeaderboardEntry(raw: RawPlayer): LeaderboardEntry {
   return {
@@ -42,20 +34,29 @@ function toLeaderboardEntry(raw: RawPlayer): LeaderboardEntry {
   };
 }
 
-/** Maps the backend's alliance leaderboard row to the frontend shape. */
-function toAllianceLeaderboardEntry(raw: RawAllianceLeaderboard): AllianceLeaderboardEntry {
+interface RawAlliance {
+  alliance_id: number;
+  name: string;
+  leader: string;
+  total_systems_owned: string | number;
+  member_count: string | number;
+}
+
+/** Postgres returns COUNT/SUM as strings, so both are coerced here. */
+function toAllianceLeaderboardEntry(raw: RawAlliance): AllianceLeaderboardEntry {
   return {
     allianceId: raw.alliance_id,
     name: raw.name,
     leader: raw.leader,
-    totalSystemsOwned: raw.total_systems_owned,
-    memberCount: raw.member_count,
+    totalSystemsOwned: Number(raw.total_systems_owned),
+    memberCount: Number(raw.member_count),
   };
 }
 
 /** The shape returned by the hook. */
 export interface UseLeaderboardResult {
   players: LeaderboardEntry[];
+  alliancePlayers: AllianceLeaderboardEntry[];
   isLoading: boolean;
   error: string | null;
 }
@@ -69,6 +70,7 @@ export interface UseLeaderboardResult {
  */
 export function useLeaderboard(backendUrl: string): UseLeaderboardResult {
   const [players, setPlayers] = useState<LeaderboardEntry[]>([]);
+  const [alliancePlayers, setAlliancePlayers] = useState<AllianceLeaderboardEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const isMounted = useRef(true);
@@ -77,13 +79,23 @@ export function useLeaderboard(backendUrl: string): UseLeaderboardResult {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await fetch(`${backendUrl}/leaderboard`);
-      if (!response.ok) {
-        throw new Error(`failed to fetch leaderboard: ${response.status}`);
+      const [playersResponse, alliancesResponse] = await Promise.all([
+        fetch(`${backendUrl}/leaderboard`),
+        fetch(`${backendUrl}/leaderboard/alliances`),
+      ]);
+      if (!playersResponse.ok) {
+        throw new Error(`failed to fetch leaderboard: ${playersResponse.status}`);
       }
-      const { players: raw } = (await response.json()) as { players: RawPlayer[] };
+      if (!alliancesResponse.ok) {
+        throw new Error(`failed to fetch alliance leaderboard: ${alliancesResponse.status}`);
+      }
+      const { players: raw } = (await playersResponse.json()) as { players: RawPlayer[] };
+      const { alliances: rawAlliances } = (await alliancesResponse.json()) as {
+        alliances: RawAlliance[];
+      };
       if (isMounted.current) {
         setPlayers(raw.map(toLeaderboardEntry));
+        setAlliancePlayers(rawAlliances.map(toAllianceLeaderboardEntry));
       }
     } catch (err) {
       if (isMounted.current) {
@@ -104,5 +116,5 @@ export function useLeaderboard(backendUrl: string): UseLeaderboardResult {
     };
   }, [load]);
 
-  return { players, isLoading, error };
+  return { players, alliancePlayers, isLoading, error };
 }

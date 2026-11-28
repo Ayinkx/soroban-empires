@@ -26,12 +26,16 @@ export const RESOURCE_ASSET_CODES = ['IRON', 'NRGY', 'PLSM'] as const;
  * @returns An `xdr.LedgerKey` that can be passed to `getLedgerEntries` to
  *   check whether the trustline exists.
  */
-export function buildTrustlineKey(playerAddress: string, assetCode: string, issuer: string): xdr.LedgerKey {
+export function buildTrustlineKey(
+  playerAddress: string,
+  assetCode: string,
+  issuer: string,
+): xdr.LedgerKey {
   return xdr.LedgerKey.trustline(
     new xdr.LedgerKeyTrustLine({
       accountId: Keypair.fromPublicKey(playerAddress).xdrAccountId(),
       asset: new Asset(assetCode, issuer).toTrustLineXDRObject(),
-    })
+    }),
   );
 }
 
@@ -116,7 +120,11 @@ export class ResourcesClient {
    *   established on-chain, or immediately if none are missing.
    * @throws If the transaction is rejected or fails on-chain.
    */
-  async establishTrustlines(playerAddress: string, issuer: string, sign: TransactionSigner): Promise<void> {
+  async establishTrustlines(
+    playerAddress: string,
+    issuer: string,
+    sign: TransactionSigner,
+  ): Promise<void> {
     validateStellarAddress(playerAddress);
     validateStellarAddress(issuer);
     const missing = await this.findMissingTrustlines(playerAddress, issuer);
@@ -140,7 +148,11 @@ export class ResourcesClient {
    * @throws If the player doesn't own the system, lacks sufficient Plasma, or the
    *   transaction fails.
    */
-  async upgradeSystem(playerAddress: string, systemId: number, sign: TransactionSigner): Promise<void> {
+  async upgradeSystem(
+    playerAddress: string,
+    systemId: number,
+    sign: TransactionSigner,
+  ): Promise<void> {
     validateStellarAddress(playerAddress);
     validateNonNegativeInteger(systemId, 'systemId');
     const contract = new Contract(this.client.contractIds.resources);
@@ -149,7 +161,7 @@ export class ResourcesClient {
       operation: contract.call(
         'upgrade_system',
         nativeToScVal(playerAddress, { type: 'address' }),
-        nativeToScVal(systemId, { type: 'u32' })
+        nativeToScVal(systemId, { type: 'u32' }),
       ),
       sign,
     });
