@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 
 /**
  * Standard rate limiter — configurable via env vars (#136).
@@ -37,7 +37,7 @@ export const addressLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: 'Too many requests for this address, please try again later.' },
   keyGenerator: (req) => {
-    // Use the :address param if present, otherwise fall back to IP
-    return req.params.address || req.ip || 'unknown';
+    // Use the :address param if present, otherwise fall back to the IPv6-safe IP key
+    return req.params.address || ipKeyGenerator(req.ip ?? '');
   },
 });
