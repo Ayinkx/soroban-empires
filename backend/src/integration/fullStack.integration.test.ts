@@ -91,7 +91,7 @@ function withDatabase(url: string, database: string): string {
 interface JsonRpcCall {
   id: number;
   method: string;
-  params: { startLedger?: number; cursor?: string; filters?: unknown[] };
+  params: { startLedger?: number; pagination?: { cursor?: string }; filters?: unknown[] };
 }
 
 type RawEvent = ReturnType<typeof claimedEvent>;
@@ -133,7 +133,9 @@ async function startMockRpc(events: RawEvent[], latestLedger: number): Promise<M
       // A cursor on the request means "next page": the mock has none, so the
       // page is empty and cursorless, which ends pagination.
       const matching =
-        typeof call.params.cursor === 'string' ? [] : events.filter((e) => e.ledger >= startLedger);
+        typeof call.params.pagination?.cursor === 'string'
+          ? []
+          : events.filter((e) => e.ledger >= startLedger);
       const result: Record<string, unknown> = {
         events: matching,
         latestLedger,
