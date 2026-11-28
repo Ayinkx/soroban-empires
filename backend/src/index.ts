@@ -86,6 +86,11 @@ app.use('/events', createEventsRouter(db));
 
 // ── Error handler (must be last) ──────────────────────────────────────────────
 
+// Unknown routes get JSON, not Express's default HTML 404 page.
+app.use((_req, res) => {
+  res.status(404).json({ error: 'Not found' });
+});
+
 app.use(errorHandler);
 
 // ── Start ─────────────────────────────────────────────────────────────────────

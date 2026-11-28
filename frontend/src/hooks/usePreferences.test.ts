@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { usePreferences } from './usePreferences';
 
@@ -103,5 +103,31 @@ describe('usePreferences', () => {
     });
 
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+  });
+
+  it('renders defaults when localStorage.getItem throws', () => {
+    const getItem = vi.spyOn(mockLocalStorage, 'getItem').mockImplementation(() => {
+      throw new Error('storage disabled');
+    });
+
+    const { result } = renderHook(() => usePreferences());
+
+    expect(result.current.preferences.theme).toBe('dark');
+    getItem.mockRestore();
+  });
+
+  it('keeps rendering when localStorage.setItem throws', () => {
+    const setItem = vi.spyOn(mockLocalStorage, 'setItem').mockImplementation(() => {
+      throw new Error('quota exceeded');
+    });
+
+    const { result } = renderHook(() => usePreferences());
+
+    act(() => {
+      result.current.setPreferences({ soundEffects: false });
+    });
+
+    expect(result.current.preferences.soundEffects).toBe(false);
+    setItem.mockRestore();
   });
 });

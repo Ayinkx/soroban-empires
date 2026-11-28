@@ -46,12 +46,13 @@ import {
 } from '@soroban-empires/sdk';
 
 // 1. Create a client pointing at Stellar testnet.
-//    Contract IDs come from your .env after running scripts/setup-testnet.sh.
+//    Contract IDs come from .env.testnet at the repo root (written by
+//    scripts/setup-testnet.sh), under these exact keys.
 const client = SorobanEmpiresClient.testnet({
-  galaxyMap: 'C...', // GALAXY_MAP_CONTRACT_ID
-  resources: 'C...', // RESOURCES_CONTRACT_ID
-  fleet: 'C...', // FLEET_CONTRACT_ID
-  battle: 'C...', // BATTLE_CONTRACT_ID
+  galaxyMap: 'C...', // CONTRACT_GALAXY_MAP
+  resources: 'C...', // CONTRACT_RESOURCES
+  fleet: 'C...', // CONTRACT_FLEET
+  battle: 'C...', // CONTRACT_BATTLE
 });
 
 // 2. Wrap it in domain clients.

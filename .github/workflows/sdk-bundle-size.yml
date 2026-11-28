@@ -26,8 +26,9 @@ jobs:
         with:
           version: 9
 
+      # pnpm-lock.yaml is not tracked, so a frozen install can never match one.
       - name: Install SDK dependencies
-        run: pnpm install --frozen-lockfile --filter @soroban-empires/sdk...
+        run: pnpm install --filter @soroban-empires/sdk...
 
       - name: Build SDK
         run: pnpm --filter @soroban-empires/sdk build

@@ -15,12 +15,13 @@ const DEFAULT_PREFERENCES: Preferences = {
 };
 
 function getStoredPreferences(): Preferences {
-  if (typeof localStorage === 'undefined') return DEFAULT_PREFERENCES;
-  const stored = localStorage.getItem(PREFERENCES_KEY);
-  if (!stored) return DEFAULT_PREFERENCES;
   try {
+    if (typeof localStorage === 'undefined') return DEFAULT_PREFERENCES;
+    const stored = localStorage.getItem(PREFERENCES_KEY);
+    if (!stored) return DEFAULT_PREFERENCES;
     return { ...DEFAULT_PREFERENCES, ...JSON.parse(stored) };
   } catch {
+    // Private-mode browsers can throw on read; fall back to defaults.
     return DEFAULT_PREFERENCES;
   }
 }
@@ -29,7 +30,11 @@ export function usePreferences() {
   const [preferences, setPreferencesState] = useState<Preferences>(getStoredPreferences);
 
   useEffect(() => {
-    localStorage.setItem(PREFERENCES_KEY, JSON.stringify(preferences));
+    try {
+      localStorage.setItem(PREFERENCES_KEY, JSON.stringify(preferences));
+    } catch {
+      // Preferences are a convenience; a rejected write must not break rendering.
+    }
     if (preferences.theme) {
       document.documentElement.setAttribute('data-theme', preferences.theme);
     }

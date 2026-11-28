@@ -15,6 +15,7 @@ import {
   SimulationError,
   TransactionFailedError,
   TransactionRejectedError,
+  ValidationError,
   isTransientNetworkError,
 } from './errors.js';
 
@@ -109,6 +110,13 @@ export interface RetryOptions {
 export async function withRetry<T>(fn: () => Promise<T>, options: RetryOptions = {}): Promise<T> {
   const maxAttempts = options.maxAttempts ?? 3;
   const baseDelayMs = options.baseDelayMs ?? 500;
+
+  if (!Number.isInteger(maxAttempts) || maxAttempts < 1) {
+    throw new ValidationError(`maxAttempts must be a positive integer, got ${maxAttempts}`);
+  }
+  if (!Number.isFinite(baseDelayMs) || baseDelayMs < 0) {
+    throw new ValidationError(`baseDelayMs must be a non-negative number, got ${baseDelayMs}`);
+  }
 
   let lastError: unknown;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {

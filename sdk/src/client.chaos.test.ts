@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { withRetry } from './client.js';
-import { NetworkError } from './errors.js';
+import { NetworkError, ValidationError } from './errors.js';
 
 /**
  * Chaos tests for retry-with-backoff (#316). A mock RPC call fails a set
@@ -121,5 +121,38 @@ describe('withRetry against a flaky RPC', () => {
     expect(outcomes).toHaveLength(200);
     expect(outcomes).toContain('ok');
     expect(retriesUsed).toBeGreaterThan(0);
+  });
+});
+
+describe('withRetry option validation', () => {
+  it.each([0, -1, 1.5])(
+    'rejects maxAttempts = %s instead of retrying zero times',
+    async (maxAttempts) => {
+      const rpc = vi.fn().mockResolvedValue('ok');
+
+      await expect(withRetry(rpc, { maxAttempts, baseDelayMs: 0 })).rejects.toThrow(
+        ValidationError,
+      );
+      await expect(withRetry(rpc, { maxAttempts, baseDelayMs: 0 })).rejects.toThrow(
+        String(maxAttempts),
+      );
+      expect(rpc).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects a negative baseDelayMs', async () => {
+    const rpc = vi.fn().mockResolvedValue('ok');
+
+    await expect(withRetry(rpc, { maxAttempts: 1, baseDelayMs: -1 })).rejects.toThrow(
+      ValidationError,
+    );
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('still runs a single attempt with maxAttempts = 1', async () => {
+    const rpc = vi.fn().mockResolvedValue('ok');
+
+    await expect(withRetry(rpc, { maxAttempts: 1 })).resolves.toBe('ok');
+    expect(rpc).toHaveBeenCalledTimes(1);
   });
 });

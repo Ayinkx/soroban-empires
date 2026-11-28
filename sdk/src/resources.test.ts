@@ -1,11 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
-import { Keypair, Operation, scValToNative, xdr } from '@stellar/stellar-sdk';
+import { Keypair, Operation, scValToNative, xdr, StrKey } from '@stellar/stellar-sdk';
+import { decodeInvokeArgs } from './xdr.testutil.js';
 import {
   ResourcesClient,
   resourceTypeToScVal,
   buildTrustlineKey,
   RESOURCE_ASSET_CODES,
 } from './resources.js';
+import { ValidationError } from './errors.js';
 
 const PLAYER = Keypair.random().publicKey();
 
@@ -163,5 +165,35 @@ describe('ResourcesClient.establishTrustlines', () => {
     await new ResourcesClient(client).establishTrustlines(PLAYER, ISSUER, vi.fn());
 
     expect(submitClassicTransaction).not.toHaveBeenCalled();
+  });
+});
+
+describe('ResourcesClient.upgradeSystem', () => {
+  const RESOURCES_ID = StrKey.encodeContract(Buffer.alloc(32, 9));
+
+  function upgradeClient(submitTransaction: ReturnType<typeof vi.fn>): any {
+    return { submitTransaction, contractIds: { resources: RESOURCES_ID } };
+  }
+
+  it('invokes upgrade_system on the resources contract with the player and system id', async () => {
+    const submitTransaction = vi.fn().mockResolvedValue(undefined);
+    const sign = vi.fn();
+
+    await new ResourcesClient(upgradeClient(submitTransaction)).upgradeSystem(PLAYER, 7, sign);
+
+    expect(submitTransaction).toHaveBeenCalledTimes(1);
+    const call = submitTransaction.mock.calls[0][0];
+    expect(call.sourceAddress).toBe(PLAYER);
+    expect(call.sign).toBe(sign);
+    expect(decodeInvokeArgs(call.operation)).toEqual([PLAYER, 7]);
+  });
+
+  it('rejects a negative system id before submitting', async () => {
+    const submitTransaction = vi.fn();
+
+    await expect(
+      new ResourcesClient(upgradeClient(submitTransaction)).upgradeSystem(PLAYER, -1, vi.fn()),
+    ).rejects.toThrow(ValidationError);
+    expect(submitTransaction).not.toHaveBeenCalled();
   });
 });
