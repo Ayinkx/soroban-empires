@@ -2,7 +2,7 @@
 
 ## Overview
 
-Starbound Realms contracts emit events that the backend indexer listens to and writes to PostgreSQL. This document is the single source of truth for every event: its shape, what emits it, what handles it, and how to build against it.
+Soroban Empires contracts emit events that the backend indexer listens to and writes to PostgreSQL. This document is the single source of truth for every event: its shape, what emits it, what handles it, and how to build against it.
 
 All events are keyed by their topic (first element of `event.topic[]`). The event value payload is decoded based on the topic.
 

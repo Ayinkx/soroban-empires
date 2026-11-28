@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { Fleet as FleetComponent } from './Fleet';
-import { Fleet } from '@starbound-realms/sdk';
+import { Fleet } from '@soroban-empires/sdk';
 
 function makeFleet(overrides: Partial<Fleet> = {}): Fleet {
   return { scouts: 0, fighters: 0, cruisers: 0, dreadnoughts: 0, location: 0, lastMoved: 0, ...overrides };

@@ -1,16 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import type { StarboundClient } from '@starbound-realms/sdk';
+import type { SorobanEmpiresClient } from '@soroban-empires/sdk';
 import { NetworkIndicator } from './NetworkIndicator';
 
-function clientOn(network: string): StarboundClient {
+function clientOn(network: string): SorobanEmpiresClient {
   return {
     getNetworkInfo: () => ({
       network,
       rpcUrl: 'https://rpc.example.test',
       networkPassphrase: 'passphrase',
     }),
-  } as unknown as StarboundClient;
+  } as unknown as SorobanEmpiresClient;
 }
 
 describe('NetworkIndicator', () => {

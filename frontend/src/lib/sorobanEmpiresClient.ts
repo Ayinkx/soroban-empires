@@ -1,4 +1,4 @@
-import { StarboundClient, StarboundClientConfig } from '@starbound-realms/sdk';
+import { SorobanEmpiresClient, SorobanEmpiresClientConfig } from '@soroban-empires/sdk';
 
 const REQUIRED_KEYS = [
   'VITE_SOROBAN_RPC_URL',
@@ -18,8 +18,8 @@ function requireEnv(env: Record<string, string | undefined>, key: (typeof REQUIR
   return value;
 }
 
-/** Maps raw VITE_ env vars to a StarboundClientConfig, validating all are present. */
-export function buildStarboundClientConfig(env: Record<string, string | undefined>): StarboundClientConfig {
+/** Maps raw VITE_ env vars to a SorobanEmpiresClientConfig, validating all are present. */
+export function buildSorobanEmpiresClientConfig(env: Record<string, string | undefined>): SorobanEmpiresClientConfig {
   return {
     rpcUrl: requireEnv(env, 'VITE_SOROBAN_RPC_URL'),
     networkPassphrase: requireEnv(env, 'VITE_NETWORK_PASSPHRASE'),
@@ -33,12 +33,12 @@ export function buildStarboundClientConfig(env: Record<string, string | undefine
   };
 }
 
-let cachedClient: StarboundClient | null = null;
+let cachedClient: SorobanEmpiresClient | null = null;
 
-/** Returns a shared StarboundClient instance, built from Vite's env vars on first use. */
-export function getStarboundClient(): StarboundClient {
+/** Returns a shared SorobanEmpiresClient instance, built from Vite's env vars on first use. */
+export function getSorobanEmpiresClient(): SorobanEmpiresClient {
   if (!cachedClient) {
-    cachedClient = new StarboundClient(buildStarboundClientConfig(import.meta.env));
+    cachedClient = new SorobanEmpiresClient(buildSorobanEmpiresClientConfig(import.meta.env));
   }
   return cachedClient;
 }

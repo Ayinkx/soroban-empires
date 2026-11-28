@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Starbound Realms are documented here.
+All notable changes to Soroban Empires are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
@@ -85,7 +85,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **FleetClient** — SDK client with `getFleet`, `getUnitCost`, `calculateFleetAttack`, `calculateFleetDefense`, `isFleetEmpty`
 - **ResourcesClient** — SDK client with `getBalance`, `getAllBalances`
 - **GalaxyClient** — SDK client with `getSystem`, `getPlayerSystems`, `getGridSize`
-- **StarboundClient** — top-level RPC client with testnet helper; exported from `sdk/src/index.ts`
+- **SorobanEmpiresClient** — top-level RPC client with testnet helper; exported from `sdk/src/index.ts`
 - **Backend indexer** — `processEvent`, `processSystemClaimed`, `processBattleResolved` event processors
 - **Backend routes** — galaxy, player, battle, and leaderboard REST endpoints fully implemented
 - **PostgreSQL schema** — `star_systems`, `players`, `battles`, `resource_events` tables

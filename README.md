@@ -1,4 +1,4 @@
-# 🌌 Starbound Realms
+# 🌌 Soroban Empires
 
 > A fully on-chain strategy game built on the Stellar network. Conquer star systems, mine resources, build fleets, and battle other players — all on-chain, all verifiable, all yours.
 
@@ -6,7 +6,7 @@
 [![Built on Stellar](https://img.shields.io/badge/Built%20on-Stellar-7B2D8B)](https://stellar.org)
 [![Soroban](https://img.shields.io/badge/Smart%20Contracts-Soroban-blue)](https://soroban.stellar.org)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![Good First Issues](https://img.shields.io/github/issues/Ayinkx/starbound-realms/good%20first%20issue)](https://github.com/Ayinkx/starbound-realms/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+[![Good First Issues](https://img.shields.io/github/issues/Ayinkx/soroban-empires/good%20first%20issue)](https://github.com/Ayinkx/soroban-empires/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
 ---
 
@@ -35,9 +35,9 @@ To use these addresses locally, copy `.env.testnet` into your `backend/.env` and
 
 ---
 
-## What is Starbound Realms?
+## What is Soroban Empires?
 
-Starbound Realms is a turn-based, on-chain strategy game where players compete for control of a procedurally generated galaxy. Every action — claiming a star system, mining resources, building a fleet, initiating a battle — is a transaction on the Stellar blockchain, executed by Soroban smart contracts.
+Soroban Empires is a turn-based, on-chain strategy game where players compete for control of a procedurally generated galaxy. Every action — claiming a star system, mining resources, building a fleet, initiating a battle — is a transaction on the Stellar blockchain, executed by Soroban smart contracts.
 
 There is no central server controlling game state. No admin key that can alter outcomes. No hidden logic. The galaxy is on-chain, open, and permanent.
 
@@ -156,7 +156,7 @@ All battle outcomes are emitted as contract events, indexed by the backend, and 
 ## Project Structure
 
 ```
-starbound-realms/
+soroban-empires/
 ├── contracts/              # Soroban smart contracts (Rust)
 │   ├── galaxy-map/
 │   ├── resources/
@@ -246,7 +246,7 @@ Open [http://localhost:5173](http://localhost:5173), connect Freighter, and star
 
 ## Contributing
 
-Starbound Realms is actively looking for contributors. Whether you write Rust, TypeScript, or just want to improve documentation — there's a place for you here.
+Soroban Empires is actively looking for contributors. Whether you write Rust, TypeScript, or just want to improve documentation — there's a place for you here.
 
 **Engineering standards we follow:**
 - **TDD** — write the failing test first, then the implementation
@@ -257,11 +257,11 @@ Full details in [`docs/engineering-guidelines.md`](docs/engineering-guidelines.m
 
 **Good places to start:**
 
-- [`good first issue`](https://github.com/Ayinkx/starbound-realms/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) — Beginner-friendly issues across all layers
-- [`help wanted`](https://github.com/Ayinkx/starbound-realms/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) — Larger features open for contributors
-- [`contracts`](https://github.com/Ayinkx/starbound-realms/issues?q=is%3Aissue+is%3Aopen+label%3Acontracts) — Soroban/Rust issues
-- [`frontend`](https://github.com/Ayinkx/starbound-realms/issues?q=is%3Aissue+is%3Aopen+label%3Afrontend) — React/TypeScript issues
-- [`backend`](https://github.com/Ayinkx/starbound-realms/issues?q=is%3Aissue+is%3Aopen+label%3Abackend) — Node.js/indexer issues
+- [`good first issue`](https://github.com/Ayinkx/soroban-empires/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) — Beginner-friendly issues across all layers
+- [`help wanted`](https://github.com/Ayinkx/soroban-empires/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) — Larger features open for contributors
+- [`contracts`](https://github.com/Ayinkx/soroban-empires/issues?q=is%3Aissue+is%3Aopen+label%3Acontracts) — Soroban/Rust issues
+- [`frontend`](https://github.com/Ayinkx/soroban-empires/issues?q=is%3Aissue+is%3Aopen+label%3Afrontend) — React/TypeScript issues
+- [`backend`](https://github.com/Ayinkx/soroban-empires/issues?q=is%3Aissue+is%3Aopen+label%3Abackend) — Node.js/indexer issues
 
 Read the full [CONTRIBUTING.md](CONTRIBUTING.md) before opening a PR.
 
@@ -288,7 +288,7 @@ New to the project? Start here:
 - [x] `resources` contract — resource token issuance (mint, burn, balance)
 - [ ] `fleet` contract — unit management
 - [ ] `battle` contract — combat resolution
-- [x] TypeScript SDK — `StarboundClient` RPC setup
+- [x] TypeScript SDK — `SorobanEmpiresClient` RPC setup
 - [ ] SDK — galaxy, fleet, battle, resources modules
 - [ ] Backend indexer — Soroban event listener
 - [ ] Backend REST API — full implementation (galaxy, player, fleet, battle)

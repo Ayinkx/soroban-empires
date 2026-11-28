@@ -1,6 +1,6 @@
 # Release Process
 
-This document describes how maintainers prepare, test, tag, deploy, and verify a Starbound Realms release.
+This document describes how maintainers prepare, test, tag, deploy, and verify a Soroban Empires release.
 
 ## 1. Roles
 

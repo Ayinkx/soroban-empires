@@ -1,6 +1,6 @@
 # Testnet vs Mainnet: What's Different?
 
-Starbound Realms runs on the Stellar blockchain. During development and testing, it runs on **Testnet**. Eventually, it will launch on **Mainnet** (also called Public Network).
+Soroban Empires runs on the Stellar blockchain. During development and testing, it runs on **Testnet**. Eventually, it will launch on **Mainnet** (also called Public Network).
 
 This guide explains what differs between them so you can develop confidently.
 
@@ -98,7 +98,7 @@ Mainnet contracts don't yet exist — this is a placeholder for when they're dep
 4. `.env.testnet` is updated with new contract addresses
 5. Players start fresh
 
-**During Starbound Realms beta:** Testnet resets may happen. Any progress will be lost. This is expected.
+**During Soroban Empires beta:** Testnet resets may happen. Any progress will be lost. This is expected.
 
 **On Mainnet:** Never resets.
 

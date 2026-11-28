@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { TradeClient, TradeOffer, TradeResourceType } from '@starbound-realms/sdk';
-import { getStarboundClient } from '../lib/starboundClient';
+import { TradeClient, TradeOffer, TradeResourceType } from '@soroban-empires/sdk';
+import { getSorobanEmpiresClient } from '../lib/sorobanEmpiresClient';
 import { truncateAddress } from '../lib/format';
 import { LoadingIndicator } from './LoadingIndicator';
 
@@ -117,7 +117,7 @@ export function TradeView({ walletAddress, backendUrl }: TradeViewProps) {
   const [createError, setCreateError] = useState<string | null>(null);
 
   const makeClient = useCallback(
-    () => new TradeClient(getStarboundClient(), backendUrl),
+    () => new TradeClient(getSorobanEmpiresClient(), backendUrl),
     [backendUrl]
   );
 

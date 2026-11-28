@@ -1,4 +1,4 @@
-import { Fleet, isFleetEmpty } from '@starbound-realms/sdk';
+import { Fleet, isFleetEmpty } from '@soroban-empires/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { GalaxySystem } from '../hooks/useGalaxyData';
 import { truncateAddress } from '../lib/format';

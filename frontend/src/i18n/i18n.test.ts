@@ -4,7 +4,7 @@ import i18n from './index';
 describe('i18n configuration', () => {
   it('initializes with English locale and resolves strings', () => {
     expect(i18n.language).toBe('en');
-    expect(i18n.t('nav.brand')).toBe('✦ STARBOUND REALMS');
+    expect(i18n.t('nav.brand')).toBe('✦ SOROBAN EMPIRES');
     expect(i18n.t('hero.connect')).toBe('Connect Freighter');
     expect(i18n.t('filters.allResources')).toBe('All Resources');
     expect(i18n.t('sidebar.title')).toBe('Owned Systems');

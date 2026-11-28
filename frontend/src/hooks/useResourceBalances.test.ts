@@ -3,11 +3,11 @@ import { renderHook, waitFor } from '@testing-library/react';
 
 const getAllBalances = vi.fn();
 
-vi.mock('@starbound-realms/sdk', () => ({
+vi.mock('@soroban-empires/sdk', () => ({
   ResourcesClient: vi.fn().mockImplementation(() => ({ getAllBalances })),
 }));
-vi.mock('../lib/starboundClient', () => ({
-  getStarboundClient: vi.fn().mockReturnValue({}),
+vi.mock('../lib/sorobanEmpiresClient', () => ({
+  getSorobanEmpiresClient: vi.fn().mockReturnValue({}),
 }));
 
 import { useResourceBalances } from './useResourceBalances';

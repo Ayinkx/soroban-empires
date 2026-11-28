@@ -2,14 +2,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { ResourceBalances } from './ResourceBalances';
 
-vi.mock('@starbound-realms/sdk', () => ({
+vi.mock('@soroban-empires/sdk', () => ({
   ResourceType: {},
 }));
 vi.mock('../hooks/useResourceBalances', () => ({
   useResourceBalances: vi.fn(),
 }));
-vi.mock('../lib/starboundClient', () => ({
-  getStarboundClient: vi.fn().mockReturnValue({}),
+vi.mock('../lib/sorobanEmpiresClient', () => ({
+  getSorobanEmpiresClient: vi.fn().mockReturnValue({}),
 }));
 
 import { useResourceBalances } from '../hooks/useResourceBalances';

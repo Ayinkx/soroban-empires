@@ -38,7 +38,7 @@ import { errorHandler } from '../api/middleware/errorHandler';
 const REPO_ROOT = join(__dirname, '..', '..', '..');
 const MIGRATIONS_DIR = join(__dirname, '..', '..', 'migrations');
 const COMPOSE_FILE = join(REPO_ROOT, 'docker-compose.yml');
-const COMPOSE_PROJECT = 'starbound-integration-test';
+const COMPOSE_PROJECT = 'soroban-empires-integration-test';
 const COMPOSE_PORT = process.env.INTEGRATION_POSTGRES_PORT ?? '55432';
 
 function dockerIsAvailable(): boolean {
@@ -72,7 +72,7 @@ function startPostgres(): string {
   if (explicitDatabaseUrl) return explicitDatabaseUrl;
   // --wait blocks until the compose healthcheck (pg_isready) passes.
   compose(['up', '-d', '--wait', 'postgres']);
-  return `postgres://postgres:postgres@127.0.0.1:${COMPOSE_PORT}/starbound`;
+  return `postgres://postgres:postgres@127.0.0.1:${COMPOSE_PORT}/soroban-empires`;
 }
 
 function stopPostgres(): void {
@@ -202,7 +202,7 @@ describe.skipIf(skipReason !== null)('full stack: mock RPC -> indexer -> process
   const SYSTEM_ID = 7;
   const EVENT_LEDGER = 1_200;
   const LATEST_LEDGER = 1_234;
-  const testDatabase = `starbound_it_${process.pid}_${Date.now()}`;
+  const testDatabase = `soroban-empires_it_${process.pid}_${Date.now()}`;
 
   let adminUrl: string;
   let adminPool: Pool;

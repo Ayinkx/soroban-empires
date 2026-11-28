@@ -9,14 +9,14 @@
 Describe the issue or question that led to this decision. Include any constraints, background, or context that helps understand why this decision was necessary.
 
 Example:
-> We needed to choose a blockchain platform for Starbound Realms. The game requires fast finality (sub-second), low transaction costs (fractions of a cent), and a smart contract platform suitable for real-time gaming logic.
+> We needed to choose a blockchain platform for Soroban Empires. The game requires fast finality (sub-second), low transaction costs (fractions of a cent), and a smart contract platform suitable for real-time gaming logic.
 
 ## Decision
 
 State the actual decision that was made. Be concise but clear.
 
 Example:
-> We chose Stellar with Soroban smart contracts as the execution layer for Starbound Realms.
+> We chose Stellar with Soroban smart contracts as the execution layer for Soroban Empires.
 
 ## Rationale
 

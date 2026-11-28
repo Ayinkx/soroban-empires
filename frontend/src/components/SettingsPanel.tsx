@@ -1,7 +1,7 @@
 import React from 'react';
 import { usePreferences } from '../hooks/usePreferences';
 import { NetworkBadge } from './NetworkBadge';
-import type { NetworkLabel } from '../lib/starboundClient';
+import type { NetworkLabel } from '../lib/sorobanEmpiresClient';
 
 const styles: Record<string, React.CSSProperties> = {
   container: {

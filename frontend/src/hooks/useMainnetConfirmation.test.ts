@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { useMainnetConfirmation } from './useMainnetConfirmation';
-import { MAINNET_PASSPHRASE, TESTNET_PASSPHRASE } from '../lib/starboundClient';
+import { MAINNET_PASSPHRASE, TESTNET_PASSPHRASE } from '../lib/sorobanEmpiresClient';
 
 describe('useMainnetConfirmation', () => {
   it('signs testnet transactions immediately without confirmation', async () => {

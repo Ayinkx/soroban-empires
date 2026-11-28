@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 
-export const ONBOARDING_STORAGE_KEY = 'starbound:onboarding-dismissed';
+export const ONBOARDING_STORAGE_KEY = 'soroban-empires:onboarding-dismissed';
 
 const styles: Record<string, React.CSSProperties> = {
   overlay: {

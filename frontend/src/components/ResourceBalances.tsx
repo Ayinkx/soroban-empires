@@ -1,4 +1,4 @@
-import { ResourceType } from '@starbound-realms/sdk';
+import { ResourceType } from '@soroban-empires/sdk';
 import { ResourceBalances as Balances } from '../hooks/useResourceBalances';
 
 const RESOURCES: { type: ResourceType; code: string }[] = [

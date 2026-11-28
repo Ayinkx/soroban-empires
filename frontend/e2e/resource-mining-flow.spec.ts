@@ -135,7 +135,7 @@ test.describe('resource mining -> trustline setup -> balance display flow', () =
   test('displays resource setup banner, sets up trustlines, and shows updated balances', async ({ page }) => {
     // Skip onboarding modal that covers the Connect button
     await page.addInitScript(() => {
-      window.localStorage.setItem('starbound:onboarding-dismissed', 'true');
+      window.localStorage.setItem('soroban-empires:onboarding-dismissed', 'true');
     });
 
     // Install Freighter stub with signing support
@@ -195,7 +195,7 @@ test.describe('resource mining -> trustline setup -> balance display flow', () =
   test('resource balances update after trustlines are established', async ({ page }) => {
     // This test specifically verifies the balance display re-fetches after trustline setup
     await page.addInitScript(() => {
-      window.localStorage.setItem('starbound:onboarding-dismissed', 'true');
+      window.localStorage.setItem('soroban-empires:onboarding-dismissed', 'true');
     });
 
     await page.addInitScript(installFreighterStub, PLAYER_ADDRESS);

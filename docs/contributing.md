@@ -1,6 +1,6 @@
 # Contributing Guide
 
-Welcome to Starbound Realms. This guide covers everything you need to start contributing.
+Welcome to Soroban Empires. This guide covers everything you need to start contributing.
 
 ---
 
@@ -32,8 +32,8 @@ docs/         — Documentation.
 
 ```bash
 # 1. Fork and clone
-git clone https://github.com/YOUR_USERNAME/starbound-realms.git
-cd starbound-realms
+git clone https://github.com/YOUR_USERNAME/soroban-empires.git
+cd soroban-empires
 
 # 2. Install Node dependencies
 pnpm install
@@ -137,10 +137,10 @@ No PR is merged without passing tests. No new function is accepted without a cor
 
 ## Good First Issues
 
-Look for issues labelled [`good first issue`](https://github.com/Ayinkx/starbound-realms/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). These are scoped, well-defined tasks that don't require deep knowledge of the full codebase.
+Look for issues labelled [`good first issue`](https://github.com/Ayinkx/soroban-empires/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). These are scoped, well-defined tasks that don't require deep knowledge of the full codebase.
 
 ---
 
 ## Questions?
 
-Open a [GitHub Discussion](https://github.com/Ayinkx/starbound-realms/discussions) or comment directly on the issue you're working on.
+Open a [GitHub Discussion](https://github.com/Ayinkx/soroban-empires/discussions) or comment directly on the issue you're working on.

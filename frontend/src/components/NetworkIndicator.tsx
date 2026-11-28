@@ -6,10 +6,10 @@
  */
 
 import { useState, useEffect } from 'react';
-import { StarboundClient } from '@starbound-realms/sdk';
+import { SorobanEmpiresClient } from '@soroban-empires/sdk';
 
 interface NetworkIndicatorProps {
-  client: StarboundClient | null;
+  client: SorobanEmpiresClient | null;
 }
 
 export function NetworkIndicator({ client }: NetworkIndicatorProps) {

@@ -3,11 +3,11 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 
 const getFleet = vi.fn();
 
-vi.mock('@starbound-realms/sdk', () => ({
+vi.mock('@soroban-empires/sdk', () => ({
   FleetClient: vi.fn().mockImplementation(() => ({ getFleet })),
 }));
-vi.mock('../lib/starboundClient', () => ({
-  getStarboundClient: vi.fn().mockReturnValue({}),
+vi.mock('../lib/sorobanEmpiresClient', () => ({
+  getSorobanEmpiresClient: vi.fn().mockReturnValue({}),
 }));
 
 import { useFleetData } from './useFleetData';

@@ -149,7 +149,7 @@ describe('SettingsPanel', () => {
     fireEvent.click(soundCheckbox);
 
     await waitFor(() => {
-      const stored = JSON.parse(mockLocalStorage.getItem('starbound-preferences') || '{}');
+      const stored = JSON.parse(mockLocalStorage.getItem('soroban-empires-preferences') || '{}');
       expect(stored.soundEffects).toBe(false);
     });
   });

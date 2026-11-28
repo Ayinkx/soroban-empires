@@ -2,7 +2,7 @@
 
 ## Overview
 
-This runbook covers deploying Starbound Realms to Stellar mainnet. It assumes:
+This runbook covers deploying Soroban Empires to Stellar mainnet. It assumes:
 - You have deployer keys on mainnet with sufficient XLM for fees.
 - PostgreSQL is set up and reachable.
 - All contract WASM binaries are built and ready.
@@ -288,7 +288,7 @@ PORT=3000
 
 Restart the backend:
 ```bash
-systemctl restart starbound-backend
+systemctl restart soroban-empires-backend
 ```
 
 ### 5. Configure Frontend
@@ -296,7 +296,7 @@ systemctl restart starbound-backend
 Update `.env` in the frontend:
 
 ```bash
-VITE_BACKEND_URL=https://api.starbound-realms.com
+VITE_BACKEND_URL=https://api.soroban-empires.com
 VITE_SOROBAN_RPC_URL=https://soroban-mainnet.stellar.org
 VITE_NETWORK_PASSPHRASE=Public Global Stellar Network ; September 2015
 VITE_CONTRACT_GALAXY_MAP=$CONTRACT_GALAXY_MAP
@@ -336,7 +336,7 @@ If the backend indexer crashes during deployment, it may have a stale cursor:
 psql $DATABASE_URL <<SQL
 DELETE FROM indexer_cursor;
 SQL
-systemctl restart starbound-backend
+systemctl restart soroban-empires-backend
 ```
 
 ### Rollback to Previous Deployment
@@ -352,7 +352,7 @@ If mainnet deployment is broken beyond repair:
 
 ## Monitoring Post-Deployment
 
-- **Backend health:** `curl https://api.starbound-realms.com/leaderboard | head -20`
+- **Backend health:** `curl https://api.soroban-empires.com/leaderboard | head -20`
 - **Indexer lag:** Check the indexer cursor using the [indexer lag runbook](./runbook-indexer-lag.md)
 - **Player feedback:** Monitor Slack/Discord for game issues
 

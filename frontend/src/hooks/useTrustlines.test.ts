@@ -4,11 +4,11 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 const findMissingTrustlines = vi.fn();
 const establishTrustlines = vi.fn();
 
-vi.mock('@starbound-realms/sdk', () => ({
+vi.mock('@soroban-empires/sdk', () => ({
   ResourcesClient: vi.fn().mockImplementation(() => ({ findMissingTrustlines, establishTrustlines })),
 }));
-vi.mock('../lib/starboundClient', () => ({
-  getStarboundClient: vi.fn().mockReturnValue({ networkPassphrase: 'Test SDF Network ; September 2015' }),
+vi.mock('../lib/sorobanEmpiresClient', () => ({
+  getSorobanEmpiresClient: vi.fn().mockReturnValue({ networkPassphrase: 'Test SDF Network ; September 2015' }),
   getResourceIssuer: vi.fn().mockReturnValue('GISSUER'),
 }));
 

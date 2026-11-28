@@ -23,7 +23,7 @@ if [[ "$1" != "--confirm" ]]; then
   exit 1
 fi
 
-echo "🌌 Starbound Realms — Mainnet Deployment"
+echo "🌌 Soroban Empires — Mainnet Deployment"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
 

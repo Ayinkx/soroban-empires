@@ -1,5 +1,5 @@
 import { Contract, nativeToScVal, xdr } from '@stellar/stellar-sdk';
-import { StarboundClient, TransactionSigner } from './client.js';
+import { SorobanEmpiresClient, TransactionSigner } from './client.js';
 import { validateStellarAddress, validateNonNegativeInteger, validatePositiveInteger } from './errors.js';
 
 export type UnitType = 'Scout' | 'Fighter' | 'Cruiser' | 'Dreadnought';
@@ -142,9 +142,9 @@ export function unitTypeToScVal(unit: UnitType): xdr.ScVal {
 /** SDK client for the `fleet` Soroban contract. */
 export class FleetClient {
   /**
-   * @param client - The underlying {@link StarboundClient} used for all RPC calls.
+   * @param client - The underlying {@link SorobanEmpiresClient} used for all RPC calls.
    */
-  constructor(private readonly client: StarboundClient) {}
+  constructor(private readonly client: SorobanEmpiresClient) {}
 
   /**
    * Fetch a player's current fleet from the chain.

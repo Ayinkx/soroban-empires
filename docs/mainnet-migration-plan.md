@@ -1,6 +1,6 @@
 # Mainnet Migration Plan
 
-This document covers what changes between testnet and mainnet for Starbound Realms: admin key custody, the asset issuance process for IRON/NRGY/PLSM, and the rollback/pause plan if something goes wrong after launch.
+This document covers what changes between testnet and mainnet for Soroban Empires: admin key custody, the asset issuance process for IRON/NRGY/PLSM, and the rollback/pause plan if something goes wrong after launch.
 
 Linked from the [README Roadmap](../README.md#roadmap).
 

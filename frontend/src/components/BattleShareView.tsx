@@ -206,7 +206,7 @@ export function BattleShareView({ backendUrl, battleId }: BattleShareViewProps) 
         )}
 
         <a href={window.location.pathname} style={styles.link}>
-          Back to Starbound Realms
+          Back to Soroban Empires
         </a>
       </div>
     </div>

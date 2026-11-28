@@ -9,7 +9,7 @@ const moveFleet = vi.fn();
 const resolveBattle = vi.fn();
 const getBattle = vi.fn();
 
-vi.mock('@starbound-realms/sdk', () => ({
+vi.mock('@soroban-empires/sdk', () => ({
   GalaxyClient: vi.fn().mockImplementation(() => ({ claimSystem })),
   FleetClient: vi.fn().mockImplementation(() => ({ buildUnit, moveFleet, getFleet: vi.fn().mockResolvedValue(null) })),
   BattleClient: vi.fn().mockImplementation(() => ({ resolveBattle, getBattle })),
@@ -21,8 +21,8 @@ vi.mock('@starbound-realms/sdk', () => ({
   UnitType: { Scout: 'Scout', Fighter: 'Fighter', Cruiser: 'Cruiser', Dreadnought: 'Dreadnought' },
 }));
 
-vi.mock('../lib/starboundClient', () => ({
-  getStarboundClient: vi.fn().mockReturnValue({ networkPassphrase: 'Test SDF Network ; September 2015' }),
+vi.mock('../lib/sorobanEmpiresClient', () => ({
+  getSorobanEmpiresClient: vi.fn().mockReturnValue({ networkPassphrase: 'Test SDF Network ; September 2015' }),
   getResourceIssuer: vi.fn().mockReturnValue('GISSUER'),
 }));
 

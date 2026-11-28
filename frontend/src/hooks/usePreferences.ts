@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-const PREFERENCES_KEY = 'starbound-preferences';
+const PREFERENCES_KEY = 'soroban-empires-preferences';
 
 export interface Preferences {
   theme: 'dark' | 'light';

@@ -1,5 +1,5 @@
 /**
- * End-to-end testnet example for `@starbound-realms/sdk`.
+ * End-to-end testnet example for `@soroban-empires/sdk`.
  *
  * Demonstrates the full gameplay loop against the live Stellar testnet
  * deployment from `.env.testnet` using a plain `Keypair` signer (no Freighter
@@ -34,7 +34,7 @@ import {
   scValToNative,
 } from '@stellar/stellar-sdk';
 import {
-  StarboundClient,
+  SorobanEmpiresClient,
   GalaxyClient,
   ResourcesClient,
   FleetClient,
@@ -104,11 +104,11 @@ function sleep(ms: number): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  console.log('=== Starbound Realms SDK — Full Testnet Loop ===');
+  console.log('=== Soroban Empires SDK — Full Testnet Loop ===');
   console.log('Contracts:', CONTRACT_IDS);
   console.log('Resource Issuer:', RESOURCE_ISSUER);
 
-  const client = StarboundClient.testnet(CONTRACT_IDS);
+  const client = SorobanEmpiresClient.testnet(CONTRACT_IDS);
   const galaxy = new GalaxyClient(client);
   const resources = new ResourcesClient(client);
   const fleet = new FleetClient(client);

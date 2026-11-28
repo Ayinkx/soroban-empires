@@ -1,6 +1,6 @@
-# @starbound-realms/sdk
+# @soroban-empires/sdk
 
-TypeScript SDK for interacting with the Starbound Realms Soroban smart contracts.
+TypeScript SDK for interacting with the Soroban Empires Soroban smart contracts.
 
 ---
 
@@ -11,7 +11,7 @@ The SDK is a workspace package — it is not published to npm yet. To use it ins
 ```json
 {
   "dependencies": {
-    "@starbound-realms/sdk": "workspace:*"
+    "@soroban-empires/sdk": "workspace:*"
   }
 }
 ```
@@ -29,7 +29,7 @@ This SDK is tested and pinned against **`@stellar/stellar-sdk` `17.2.1`** (peer 
 
 - **Why `<17` breaks against live testnet:** Since Stellar Protocol 23, Soroban RPC returns `TransactionMeta` v4 on confirmed transactions. `@stellar/stellar-sdk` 13 does not know union switch `4` on `xdr.TransactionMeta`, so every write call (`establishTrustlines`, `claimSystem`, `buildUnit`, `moveFleet`, `resolveBattle`) lands on-chain and then throws `Bad union switch: 4` while parsing its own confirmation in `pollTransaction` (fixed in PR #15).
 - **Why major upgrades require care:** `@stellar/stellar-sdk` 17 represents decoded XDR union/struct values as plain data properties (e.g. `op.body.invokeHostFunctionOp...`) rather than the method accessors (`op.body().invokeHostFunctionOp()...`) used in v13.
-- **Runtime guard:** `StarboundClient` performs a lightweight check at construction time (`assertCompatibleStellarSdk`) to verify `xdr.TransactionMeta.v4` is present and fails fast with a descriptive error if an older SDK is resolved.
+- **Runtime guard:** `SorobanEmpiresClient` performs a lightweight check at construction time (`assertCompatibleStellarSdk`) to verify `xdr.TransactionMeta.v4` is present and fails fast with a descriptive error if an older SDK is resolved.
 
 ---
 
@@ -37,17 +37,17 @@ This SDK is tested and pinned against **`@stellar/stellar-sdk` `17.2.1`** (peer 
 
 ```ts
 import {
-  StarboundClient,
+  SorobanEmpiresClient,
   GalaxyClient,
   FleetClient,
   ResourcesClient,
   BattleClient,
   TradeClient,
-} from '@starbound-realms/sdk';
+} from '@soroban-empires/sdk';
 
 // 1. Create a client pointing at Stellar testnet.
 //    Contract IDs come from your .env after running scripts/setup-testnet.sh.
-const client = StarboundClient.testnet({
+const client = SorobanEmpiresClient.testnet({
   galaxyMap: 'C...', // GALAXY_MAP_CONTRACT_ID
   resources:  'C...', // RESOURCES_CONTRACT_ID
   fleet:      'C...', // FLEET_CONTRACT_ID
@@ -192,7 +192,7 @@ import {
   TransactionFailedError,
   TransactionRejectedError,
   NetworkError,
-} from '@starbound-realms/sdk';
+} from '@soroban-empires/sdk';
 
 try {
   await galaxy.claimSystem(playerAddress, systemId, sign);
@@ -216,10 +216,10 @@ are never retried.
 
 ---
 
-## Advanced: `StarboundClient` directly
+## Advanced: `SorobanEmpiresClient` directly
 
 All domain clients (`GalaxyClient`, `FleetClient`, etc.) are thin wrappers
-around `StarboundClient`. You can use it directly for calls that don't have a
+around `SorobanEmpiresClient`. You can use it directly for calls that don't have a
 dedicated client method:
 
 ```ts
@@ -237,13 +237,13 @@ const raw = await client.simulateReadCall(
 
 ## Inspecting the connected network: `getNetworkInfo`
 
-`StarboundClient.getNetworkInfo()` reports which network a client is pointed
+`SorobanEmpiresClient.getNetworkInfo()` reports which network a client is pointed
 at. It is synchronous and makes no RPC request, so it is cheap to call before
 doing anything that costs fees — e.g. to refuse to run a script against the
 wrong network, or to show a network badge in the UI.
 
 ```ts
-const client = StarboundClient.testnet(contractIds);
+const client = SorobanEmpiresClient.testnet(contractIds);
 
 const info = client.getNetworkInfo();
 // => {
@@ -273,14 +273,14 @@ node sdk/examples/network-info.ts
 
 ## Custom network / mainnet
 
-`StarboundClient.testnet(contractIds)` is a convenience factory. For mainnet or
+`SorobanEmpiresClient.testnet(contractIds)` is a convenience factory. For mainnet or
 a custom RPC node, use the constructor directly:
 
 ```ts
-import { StarboundClient, Networks } from '@starbound-realms/sdk';
+import { SorobanEmpiresClient, Networks } from '@soroban-empires/sdk';
 import { Networks as StellarNetworks } from '@stellar/stellar-sdk';
 
-const client = new StarboundClient({
+const client = new SorobanEmpiresClient({
   rpcUrl: 'https://mainnet.stellar.validationcloud.io/v1/<key>',
   networkPassphrase: StellarNetworks.PUBLIC,
   contractIds: { galaxyMap: 'C...', resources: 'C...', fleet: 'C...', battle: 'C...' },

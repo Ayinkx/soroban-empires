@@ -1,6 +1,6 @@
 # Freighter Wallet Setup Troubleshooting
 
-Connecting your Freighter wallet to Starbound Realms is required to claim systems, mine resources, build fleets, and battle other players. If you're having trouble, start here.
+Connecting your Freighter wallet to Soroban Empires is required to claim systems, mine resources, build fleets, and battle other players. If you're having trouble, start here.
 
 ---
 
@@ -13,7 +13,7 @@ Connecting your Freighter wallet to Starbound Realms is required to claim system
 **Fix:**
 1. Go to [Freighter's official extension page](https://www.freighter.app/)
 2. Click the **Install** button for your browser (Chrome, Firefox, Edge, or Brave)
-3. Reload the Starbound Realms page
+3. Reload the Soroban Empires page
 4. Try connecting again
 
 ### "Freighter is not installed or not available"
@@ -44,7 +44,7 @@ Connecting your Freighter wallet to Starbound Realms is required to claim system
 1. Open Freighter (click the extension icon in your browser's top-right)
 2. At the top, check the network dropdown — it should say **Testnet**
 3. If it says **Public Network** or another network, click it and select **Testnet**
-4. Reload the Starbound Realms page
+4. Reload the Soroban Empires page
 5. Your account should now appear
 
 ### "Your wallet can't hold IRON/NRGY/PLSM yet" (yellow banner)
@@ -64,7 +64,7 @@ Connecting your Freighter wallet to Starbound Realms is required to claim system
 
 **Fix:**
 1. Ensure Freighter is set to **Testnet** (not Public Network)
-2. Reload the Starbound Realms page completely (Cmd+Shift+R or Ctrl+Shift+R)
+2. Reload the Soroban Empires page completely (Cmd+Shift+R or Ctrl+Shift+R)
 3. If the error persists, check the app's `.env` file to confirm it matches your Freighter network
 
 ### Still can't connect after trying all of this?
@@ -72,7 +72,7 @@ Connecting your Freighter wallet to Starbound Realms is required to claim system
 **Next steps:**
 1. Open the browser's developer console (F12 or Cmd+Option+I) and look for any error messages
 2. Check the [Freighter documentation](https://docs.freighter.app/)
-3. File an issue on the [Starbound Realms GitHub](https://github.com/Ayinkx/starbound-realms/issues) with:
+3. File an issue on the [Soroban Empires GitHub](https://github.com/Ayinkx/soroban-empires/issues) with:
    - Your browser and OS
    - Which step fails (Freighter installed? Network correct? Transaction approved?)
    - Any error messages from the console
@@ -94,7 +94,7 @@ Connecting your Freighter wallet to Starbound Realms is required to claim system
 
 A trustline is a Stellar protocol feature that lets you opt-in to receiving a custom asset (like IRON, NRGY, or PLSM). Without a trustline, your account cannot receive that asset — the transaction fails silently.
 
-**Why?** It's a security feature: an account holder has explicit control over which custom assets they're willing to hold. Starbound Realms automates this for you with the **Set up resources** button, but under the hood, it's creating three trustlines (one per resource) in a single transaction.
+**Why?** It's a security feature: an account holder has explicit control over which custom assets they're willing to hold. Soroban Empires automates this for you with the **Set up resources** button, but under the hood, it's creating three trustlines (one per resource) in a single transaction.
 
 **Can I remove a trustline?** Yes, but you'll stop receiving that resource and it's rarely necessary. Leave them set up.
 
@@ -103,5 +103,5 @@ A trustline is a Stellar protocol feature that lets you opt-in to receiving a cu
 ## Still need help?
 
 - **Discord community:** Join the Stellar community at [stellar.org/community](https://stellar.org/community)
-- **Report a bug:** [GitHub Issues](https://github.com/Ayinkx/starbound-realms/issues)
+- **Report a bug:** [GitHub Issues](https://github.com/Ayinkx/soroban-empires/issues)
 - **Freighter docs:** [freighter.app](https://www.freighter.app/)

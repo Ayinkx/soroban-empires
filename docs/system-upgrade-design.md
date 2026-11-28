@@ -2,7 +2,7 @@
 
 **Status:** Proposed / Accepted  
 **Issue:** #83  
-**Authors:** Starbound Realms Contributors  
+**Authors:** Soroban Empires Contributors  
 
 ---
 

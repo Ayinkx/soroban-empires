@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { nativeToScVal, rpc, xdr, StrKey } from '@stellar/stellar-sdk';
-import { StarboundClient, MIN_STELLAR_SDK_VERSION, assertCompatibleStellarSdk } from './client.js';
+import { SorobanEmpiresClient, MIN_STELLAR_SDK_VERSION, assertCompatibleStellarSdk } from './client.js';
 import { SimulationError, NetworkError } from './errors.js';
 
 const CONTRACT_ID = StrKey.encodeContract(Buffer.alloc(32, 3));
@@ -17,8 +17,8 @@ describe('assertCompatibleStellarSdk', () => {
   });
 });
 
-function makeClient(server: Partial<rpc.Server>): StarboundClient {
-  const client = new StarboundClient({
+function makeClient(server: Partial<rpc.Server>): SorobanEmpiresClient {
+  const client = new SorobanEmpiresClient({
     rpcUrl: 'https://example.invalid',
     networkPassphrase: 'Test SDF Network ; September 2015',
     contractIds: { galaxyMap: CONTRACT_ID, resources: CONTRACT_ID, fleet: CONTRACT_ID, battle: CONTRACT_ID },

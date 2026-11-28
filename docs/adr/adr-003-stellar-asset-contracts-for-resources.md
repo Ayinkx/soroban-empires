@@ -37,12 +37,12 @@ We chose **Stellar Asset Contracts (SACs)** to issue and administer Iron, Energy
 ### Comparison to Alternatives
 
 If we used a game-state contract:
-- Players could only use Iron within Starbound Realms.
+- Players could only use Iron within Soroban Empires.
 - Trading resources would require complex escrow logic.
 - If the game shuts down, resources are stranded.
 
 With SACs:
-- Resources are real Stellar assets; they retain value even if Starbound Realms ends.
+- Resources are real Stellar assets; they retain value even if Soroban Empires ends.
 - Players can trade on StellarDEX freely.
 - Resources can be used in future games or applications built on Stellar.
 
@@ -53,7 +53,7 @@ With SACs:
 - **Player agency:** Players own their resources as real assets, tradeable anywhere.
 - **Economic liquidity:** Resources can be pooled on StellarDEX, creating a liquid market.
 - **Ecosystem alignment:** Resources follow Stellar's design philosophy (native assets, no wrapping).
-- **Future-proof:** If Starbound Realms evolves or merges with other games, resources remain portable.
+- **Future-proof:** If Soroban Empires evolves or merges with other games, resources remain portable.
 
 ### Negative
 
@@ -71,5 +71,5 @@ With SACs:
 - [Stellar Asset Contracts](https://developers.stellar.org/docs/learn/stellar-basics/stellar-asset-contracts)
 - [Stellar Documentation: Custom Assets](https://developers.stellar.org/docs/learn/stellar-basics/custom-assets)
 - [StellarDEX](https://stellar.expert/explore/public)
-- GitHub Issue: [#17 — Resource model decision](https://github.com/Ayinkx/starbound-realms/issues/17)
+- GitHub Issue: [#17 — Resource model decision](https://github.com/Ayinkx/soroban-empires/issues/17)
 - Code: [contracts/resources/src/lib.rs](../../../contracts/resources/src/lib.rs)

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ResourcesClient } from '@starbound-realms/sdk';
-import { getResourceIssuer, getStarboundClient } from '../lib/starboundClient';
+import { ResourcesClient } from '@soroban-empires/sdk';
+import { getResourceIssuer, getSorobanEmpiresClient } from '../lib/sorobanEmpiresClient';
 
 export interface UseTrustlinesResult {
   /** Resource asset codes the player can't receive yet; null until checked or when disconnected. */
@@ -37,7 +37,7 @@ export function useTrustlines(
     setIsLoading(true);
     setError(null);
     try {
-      const resources = new ResourcesClient(getStarboundClient());
+      const resources = new ResourcesClient(getSorobanEmpiresClient());
       const result = await resources.findMissingTrustlines(walletAddress, getResourceIssuer());
       if (isMounted.current) {
         setMissing(result);
@@ -68,7 +68,7 @@ export function useTrustlines(
     setIsSettingUp(true);
     setError(null);
     try {
-      const client = getStarboundClient();
+      const client = getSorobanEmpiresClient();
       const resources = new ResourcesClient(client);
       await resources.establishTrustlines(walletAddress, getResourceIssuer(), (xdr) =>
         signTransaction(xdr, client.networkPassphrase)

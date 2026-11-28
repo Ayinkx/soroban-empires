@@ -1,5 +1,5 @@
 /**
- * `StarboundClient.getNetworkInfo` example for `@starbound-realms/sdk`.
+ * `SorobanEmpiresClient.getNetworkInfo` example for `@soroban-empires/sdk`.
  *
  * Shows which network a client is pointed at, then performs one read-only
  * call (`GalaxyClient.getGridSize`) to confirm the RPC endpoint reported by
@@ -18,7 +18,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { StarboundClient, GalaxyClient } from '../dist/index.js';
+import { SorobanEmpiresClient, GalaxyClient } from '../dist/index.js';
 
 function loadTestnetEnv(): Record<string, string> {
   const envPath = resolve(dirname(fileURLToPath(import.meta.url)), '../../.env.testnet');
@@ -41,7 +41,7 @@ const contractId = (key: string): string => {
 };
 
 async function main(): Promise<void> {
-  const client = StarboundClient.testnet({
+  const client = SorobanEmpiresClient.testnet({
     galaxyMap: contractId('CONTRACT_GALAXY_MAP'),
     resources: contractId('CONTRACT_RESOURCES'),
     fleet: contractId('CONTRACT_FLEET'),

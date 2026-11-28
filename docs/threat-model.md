@@ -1,8 +1,8 @@
-# Threat Model for Starbound Realms Contracts
+# Threat Model for Soroban Empires Contracts
 
 ## Overview
 
-This document outlines the security properties and threats for each of the four smart contracts in Starbound Realms. It is intended for contributors, auditors, and operators to understand what an attacker could do, what mitigates those risks, and what remains unmitigated.
+This document outlines the security properties and threats for each of the four smart contracts in Soroban Empires. It is intended for contributors, auditors, and operators to understand what an attacker could do, what mitigates those risks, and what remains unmitigated.
 
 ---
 

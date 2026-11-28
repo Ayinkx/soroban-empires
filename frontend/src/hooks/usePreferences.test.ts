@@ -77,14 +77,14 @@ describe('usePreferences', () => {
       result.current.setPreferences({ theme: 'light', soundEffects: false });
     });
 
-    const stored = JSON.parse(mockLocalStorage.getItem('starbound-preferences') || '{}');
+    const stored = JSON.parse(mockLocalStorage.getItem('soroban-empires-preferences') || '{}');
     expect(stored.theme).toBe('light');
     expect(stored.soundEffects).toBe(false);
   });
 
   it('restores preferences from localStorage', () => {
     mockLocalStorage.setItem(
-      'starbound-preferences',
+      'soroban-empires-preferences',
       JSON.stringify({ theme: 'light', soundEffects: false, notifications: true })
     );
 

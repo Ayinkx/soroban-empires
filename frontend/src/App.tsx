@@ -11,7 +11,7 @@ import { RecentlyActivePlayers } from './components/RecentlyActivePlayers';
 import { NotificationProvider, useNotification } from './components/Notifications';
 import { OnboardingModal } from './components/OnboardingModal';
 import { truncateAddress } from './lib/format';
-import { getConfiguredNetworkLabel } from './lib/starboundClient';
+import { getConfiguredNetworkLabel } from './lib/sorobanEmpiresClient';
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:3000';
 const NETWORK_LABEL = getConfiguredNetworkLabel();
@@ -296,7 +296,7 @@ function AppContent() {
           </li>
           <li>
             <a
-              href="https://github.com/Ayinkx/starbound-realms"
+              href="https://github.com/Ayinkx/soroban-empires"
               target="_blank"
               rel="noreferrer"
               style={styles.navLink}
@@ -306,7 +306,7 @@ function AppContent() {
           </li>
           <li>
             <a
-              href="https://github.com/Ayinkx/starbound-realms/blob/main/docs/architecture.md"
+              href="https://github.com/Ayinkx/soroban-empires/blob/main/docs/architecture.md"
               target="_blank"
               rel="noreferrer"
               style={styles.navLink}
@@ -361,7 +361,7 @@ function AppContent() {
             </button>
           )}
           <a
-            href="https://github.com/Ayinkx/starbound-realms"
+            href="https://github.com/Ayinkx/soroban-empires"
             target="_blank"
             rel="noreferrer"
           >
@@ -418,7 +418,7 @@ function AppContent() {
         <p>
           {t('footer.openSource')}
           <a
-            href="https://github.com/Ayinkx/starbound-realms"
+            href="https://github.com/Ayinkx/soroban-empires"
             style={styles.footerLink}
             target="_blank"
             rel="noreferrer"

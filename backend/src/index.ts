@@ -91,7 +91,7 @@ app.use(errorHandler);
 // ── Start ─────────────────────────────────────────────────────────────────────
 
 app.listen(PORT, () => {
-  log('info', 'Starbound Realms API running', { port: PORT });
+  log('info', 'Soroban Empires API running', { port: PORT });
 });
 
 startIndexerIfConfigured();

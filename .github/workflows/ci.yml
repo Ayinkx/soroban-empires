@@ -282,7 +282,7 @@ jobs:
         working-directory: frontend
 
       - name: Build sdk
-        # frontend depends on @starbound-realms/sdk as a workspace package;
+        # frontend depends on @soroban-empires/sdk as a workspace package;
         # its dist/ is gitignored, so it must be built before frontend's own
         # type check or build can resolve it.
         run: pnpm run build

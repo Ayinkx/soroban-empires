@@ -11,14 +11,14 @@ import {
   TransactionBuilder,
   rpc,
 } from '@stellar/stellar-sdk';
-import { StarboundClient } from './client.js';
+import { SorobanEmpiresClient } from './client.js';
 import { TransactionRejectedError, TransactionFailedError, NetworkError } from './errors.js';
 
 const CONTRACT_ID = StrKey.encodeContract(Buffer.alloc(32, 5));
 const SOURCE = Keypair.random().publicKey();
 
-function makeClient(server: Partial<rpc.Server>): StarboundClient {
-  const client = new StarboundClient({
+function makeClient(server: Partial<rpc.Server>): SorobanEmpiresClient {
+  const client = new SorobanEmpiresClient({
     rpcUrl: 'https://example.invalid',
     networkPassphrase: Networks.TESTNET,
     contractIds: { galaxyMap: CONTRACT_ID, resources: CONTRACT_ID, fleet: CONTRACT_ID, battle: CONTRACT_ID },

@@ -1,5 +1,5 @@
 /**
- * Typed error hierarchy for the Starbound SDK.
+ * Typed error hierarchy for the Soroban Empires SDK.
  *
  * Callers can branch on error type with `instanceof`, while the message text
  * is kept identical to what plain `Error` objects previously carried so any

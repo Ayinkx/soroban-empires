@@ -1,5 +1,5 @@
 import { Contract, nativeToScVal } from '@stellar/stellar-sdk';
-import { StarboundClient, TransactionSigner } from './client.js';
+import { SorobanEmpiresClient, TransactionSigner } from './client.js';
 
 /**
  * SDK client for the alliance Soroban contract.
@@ -10,7 +10,7 @@ import { StarboundClient, TransactionSigner } from './client.js';
  * - contract id from this.client.contractIds
  */
 export class AllianceClient {
-  constructor(private readonly client: StarboundClient) {}
+  constructor(private readonly client: SorobanEmpiresClient) {}
 
   private getContractId(): string {
     const contractId = this.client.contractIds.alliance;

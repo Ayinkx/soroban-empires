@@ -17,7 +17,7 @@ WASM_DIR="target/wasm32-unknown-unknown/release"
 STATE_FILE="scripts/.deploy-state"
 GRID_SIZE="${GRID_SIZE:-8}"
 
-echo "🌌 Starbound Realms — Testnet Setup"
+echo "🌌 Soroban Empires — Testnet Setup"
 echo "────────────────────────────────────"
 
 # ── Step 1: Create identity if it doesn't exist ───────────────────────────────
@@ -167,7 +167,7 @@ set_asset_admin_if_needed() {
 # ── Step 10: Write contract IDs and config to .env files ─────────────────────
 write_env_files() {
   cat > backend/.env <<EOF
-DATABASE_URL=postgres://postgres:postgres@localhost:5432/starbound
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/soroban-empires
 SOROBAN_RPC_URL=https://soroban-testnet.stellar.org
 STELLAR_NETWORK_PASSPHRASE=Test SDF Network ; September 2015
 CONTRACT_GALAXY_MAP=$GALAXY_MAP

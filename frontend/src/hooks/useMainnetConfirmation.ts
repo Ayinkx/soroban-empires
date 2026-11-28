@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { MAINNET_PASSPHRASE } from '../lib/starboundClient';
+import { MAINNET_PASSPHRASE } from '../lib/sorobanEmpiresClient';
 
 export interface UseMainnetConfirmationResult {
   signTransactionWithConfirmation: (

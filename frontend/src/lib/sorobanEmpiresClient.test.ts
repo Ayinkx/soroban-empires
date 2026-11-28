@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildStarboundClientConfig, getNetworkLabel, readResourceIssuer } from './starboundClient';
+import { buildSorobanEmpiresClientConfig, getNetworkLabel, readResourceIssuer } from './sorobanEmpiresClient';
 
 function validEnv(): Record<string, string | undefined> {
   return {
@@ -12,9 +12,9 @@ function validEnv(): Record<string, string | undefined> {
   };
 }
 
-describe('buildStarboundClientConfig', () => {
-  it('maps VITE_ env vars to a StarboundClientConfig', () => {
-    const config = buildStarboundClientConfig(validEnv());
+describe('buildSorobanEmpiresClientConfig', () => {
+  it('maps VITE_ env vars to a SorobanEmpiresClientConfig', () => {
+    const config = buildSorobanEmpiresClientConfig(validEnv());
 
     expect(config).toEqual({
       rpcUrl: 'https://soroban-testnet.stellar.org',
@@ -32,7 +32,7 @@ describe('buildStarboundClientConfig', () => {
     const env = validEnv();
     env.VITE_CONTRACT_FLEET = '';
 
-    expect(() => buildStarboundClientConfig(env)).toThrow(/VITE_CONTRACT_FLEET/);
+    expect(() => buildSorobanEmpiresClientConfig(env)).toThrow(/VITE_CONTRACT_FLEET/);
   });
 
   it.each([
@@ -46,7 +46,7 @@ describe('buildStarboundClientConfig', () => {
     const env = validEnv();
     delete env[key];
 
-    expect(() => buildStarboundClientConfig(env)).toThrow(new RegExp(key));
+    expect(() => buildSorobanEmpiresClientConfig(env)).toThrow(new RegExp(key));
   });
 });
 

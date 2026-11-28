@@ -1,5 +1,5 @@
 import { Contract, nativeToScVal } from '@stellar/stellar-sdk';
-import { StarboundClient, TransactionSigner } from './client.js';
+import { SorobanEmpiresClient, TransactionSigner } from './client.js';
 import { validateStellarAddress, validateNonNegativeInteger } from './errors.js';
 
 export interface StarSystem {
@@ -50,9 +50,9 @@ function toStarSystem(systemId: number, raw: RawStarSystem): StarSystem {
 /** SDK client for the `galaxy-map` Soroban contract. */
 export class GalaxyClient {
   /**
-   * @param client - The underlying {@link StarboundClient} used for all RPC calls.
+   * @param client - The underlying {@link SorobanEmpiresClient} used for all RPC calls.
    */
-  constructor(private readonly client: StarboundClient) {}
+  constructor(private readonly client: SorobanEmpiresClient) {}
 
   /**
    * Fetch a single star system by ID from the chain.

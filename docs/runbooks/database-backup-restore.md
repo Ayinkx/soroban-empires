@@ -16,7 +16,7 @@ From the repository root, with the stack running:
 bash scripts/backup-db.sh
 ```
 
-This writes `backups/starbound-<UTC timestamp>.dump`. The script checks the
+This writes `backups/soroban-empires-<UTC timestamp>.dump`. The script checks the
 file with `pg_restore --list` before keeping it, so a failed run leaves no
 file behind. It also deletes dumps older than `BACKUP_RETENTION_DAYS`
 (default 14).
@@ -24,7 +24,7 @@ file behind. It also deletes dumps older than `BACKUP_RETENTION_DAYS`
 To write somewhere else:
 
 ```bash
-BACKUP_DIR=/var/backups/starbound bash scripts/backup-db.sh
+BACKUP_DIR=/var/backups/soroban-empires bash scripts/backup-db.sh
 ```
 
 ## 2. Schedule it
@@ -32,7 +32,7 @@ BACKUP_DIR=/var/backups/starbound bash scripts/backup-db.sh
 Run the backup daily. On Linux, add this to `crontab -e`:
 
 ```cron
-15 3 * * * cd /path/to/starbound-realms && bash scripts/backup-db.sh >> /var/log/starbound-backup.log 2>&1
+15 3 * * * cd /path/to/soroban-empires && bash scripts/backup-db.sh >> /var/log/soroban-empires-backup.log 2>&1
 ```
 
 Copy the dumps off the machine that holds the volume. A backup on the same
@@ -44,10 +44,10 @@ A backup you have not restored is not yet a backup. Restore into a scratch
 database, not the live one:
 
 ```bash
-docker compose exec -T postgres createdb -U postgres starbound_restore_check
-docker compose exec -T postgres pg_restore -U postgres -d starbound_restore_check --no-owner < backups/<file>.dump
-docker compose exec -T postgres psql -U postgres -d starbound_restore_check -c "SELECT COUNT(*) FROM star_systems;"
-docker compose exec -T postgres dropdb -U postgres starbound_restore_check
+docker compose exec -T postgres createdb -U postgres soroban-empires_restore_check
+docker compose exec -T postgres pg_restore -U postgres -d soroban-empires_restore_check --no-owner < backups/<file>.dump
+docker compose exec -T postgres psql -U postgres -d soroban-empires_restore_check -c "SELECT COUNT(*) FROM star_systems;"
+docker compose exec -T postgres dropdb -U postgres soroban-empires_restore_check
 ```
 
 The row count should match the live database, give or take events indexed
@@ -55,7 +55,7 @@ since the backup was taken.
 
 ## 4. Restore into the live database
 
-This replaces objects in the `starbound` database. Use it only after a
+This replaces objects in the `soroban-empires` database. Use it only after a
 failure, or when you have decided to roll back.
 
 ```bash

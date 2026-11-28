@@ -1,13 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
 import { Keypair, StrKey } from '@stellar/stellar-sdk';
 import { GalaxyClient } from './galaxy.js';
-import { StarboundClient } from './client.js';
+import { SorobanEmpiresClient } from './client.js';
 
 const PLAYER = Keypair.random().publicKey();
 const GALAXY_MAP = StrKey.encodeContract(Buffer.alloc(32, 6));
 
-function makeClient(overrides: Record<string, ReturnType<typeof vi.fn>>): StarboundClient {
-  return { contractIds: { galaxyMap: GALAXY_MAP }, ...overrides } as unknown as StarboundClient;
+function makeClient(overrides: Record<string, ReturnType<typeof vi.fn>>): SorobanEmpiresClient {
+  return { contractIds: { galaxyMap: GALAXY_MAP }, ...overrides } as unknown as SorobanEmpiresClient;
 }
 
 describe('getGridSize', () => {

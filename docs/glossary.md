@@ -12,13 +12,13 @@ New to Stellar but not new to blockchain? Start with [Account](#account),
 ## Account
 
 A Stellar public key pair (the `G...` address you see in the game) that can hold balances, sign
-transactions, and own trustlines. Every player, issuer, and admin in Starbound Realms is an
+transactions, and own trustlines. Every player, issuer, and admin in Soroban Empires is an
 account. See [Accounts](https://developers.stellar.org/docs/learn/fundamentals/stellar-data-structures/accounts).
 
 ## Admin (asset admin)
 
 The account or contract authorized to control a token — most importantly to **mint** new supply.
-In Starbound Realms the `resources` contract is the admin of the `IRON`, `NRGY`, and `PLSM` token
+In Soroban Empires the `resources` contract is the admin of the `IRON`, `NRGY`, and `PLSM` token
 contracts, so it can mint for mining and for the admin-only `mint` function without any other
 signature. See [Stellar Asset Contract](https://developers.stellar.org/docs/tokens/stellar-asset-contract).
 
@@ -98,7 +98,7 @@ A ledger's monotonically increasing number (`1, 2, 3, …`). Soroban's
 ## Mainnet / Testnet
 
 The two Stellar networks: **mainnet** holds real value; **testnet** is SDF's free playground
-network, where Starbound Realms is currently deployed (network passphrase
+network, where Soroban Empires is currently deployed (network passphrase
 `Test SDF Network ; September 2015`). Testnet tokens have no monetary value. See
 [Networks](https://developers.stellar.org/docs/networks).
 
@@ -157,7 +157,7 @@ and [sendTransaction](https://developers.stellar.org/docs/data/apis/rpc/api-refe
 ## Soroban
 
 Stellar's smart-contract platform — deterministic Rust contracts compiled to WASM and executed
-in a sandboxed host. All authoritative game state in Starbound Realms lives in four Soroban
+in a sandboxed host. All authoritative game state in Soroban Empires lives in four Soroban
 contracts. See [Soroban smart contracts](https://developers.stellar.org/docs/smart-contracts).
 
 ## Soroban RPC
@@ -176,7 +176,7 @@ enough. See [Contract storage](https://developers.stellar.org/docs/learn/fundame
 
 ## Stellar
 
-The L1 blockchain Starbound Realms settles on — fast, low-fee transactions and a native asset
+The L1 blockchain Soroban Empires settles on — fast, low-fee transactions and a native asset
 model. See the [Stellar documentation glossary](https://developers.stellar.org/docs/learn/glossary)
 for the broader vocabulary.
 
@@ -184,7 +184,7 @@ for the broader vocabulary.
 
 The official JavaScript/TypeScript library (`@stellar/stellar-sdk`) for building, signing, and
 parsing Stellar transactions and XDR. The repo's own TypeScript SDK (`sdk/`) wraps it — see the
-[sdk README](https://github.com/Ayinkx/starbound-realms/blob/main/sdk/README.md) for the pinned
+[sdk README](https://github.com/Ayinkx/soroban-empires/blob/main/sdk/README.md) for the pinned
 version requirement.
 
 ## Transaction

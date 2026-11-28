@@ -1,5 +1,5 @@
 import { Contract, nativeToScVal, scValToNative } from '@stellar/stellar-sdk';
-import { StarboundClient, TransactionSigner } from './client.js';
+import { SorobanEmpiresClient, TransactionSigner } from './client.js';
 import { validateStellarAddress, validateNonNegativeInteger } from './errors.js';
 
 export interface BattleResult {
@@ -78,9 +78,9 @@ function toBattleResult(raw: RawBattleResult): BattleResult {
 /** SDK client for the `battle` Soroban contract. */
 export class BattleClient {
   /**
-   * @param client - The underlying {@link StarboundClient} used for all RPC calls.
+   * @param client - The underlying {@link SorobanEmpiresClient} used for all RPC calls.
    */
-  constructor(private readonly client: StarboundClient) {}
+  constructor(private readonly client: SorobanEmpiresClient) {}
 
   /**
    * Fetch a single battle result by ID from the chain.

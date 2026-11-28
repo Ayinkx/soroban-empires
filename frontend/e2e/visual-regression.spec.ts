@@ -41,7 +41,7 @@ const THEMES = ['dark', 'light'] as const;
 type Theme = (typeof THEMES)[number];
 
 /** Key matches PREFERENCES_KEY in src/hooks/usePreferences.ts. */
-const PREFERENCES_STORAGE_KEY = 'starbound-preferences';
+const PREFERENCES_STORAGE_KEY = 'soroban-empires-preferences';
 
 /**
  * Snapshot file name for a screen in a theme. Dark keeps the original name so
@@ -102,7 +102,7 @@ for (const theme of THEMES) {
       // Skip the first-visit onboarding modal so it can't cover the screens under test.
       // Key matches ONBOARDING_STORAGE_KEY in src/components/OnboardingModal.tsx.
       await page.addInitScript(() => {
-        window.localStorage.setItem('starbound:onboarding-dismissed', 'true');
+        window.localStorage.setItem('soroban-empires:onboarding-dismissed', 'true');
       });
       await useTheme(page, theme);
       // Horizon and Soroban RPC are not under test; blocking them keeps screenshots

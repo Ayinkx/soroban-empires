@@ -15,8 +15,8 @@ This runbook tells you how to detect lag, diagnose the cause, and recover.
 SSH to the backend host and check the indexer process:
 
 ```bash
-systemctl status starbound-indexer
-journalctl -u starbound-indexer -f
+systemctl status soroban-empires-indexer
+journalctl -u soroban-empires-indexer -f
 ```
 
 Look for errors in the logs. If the service is running but you see repeated timeouts or connection errors, the indexer is likely stalled.
@@ -66,9 +66,9 @@ Look for a metric like `indexer_last_poll_ms`. If it's consistently growing (e.g
 
 1. **Is the indexer process running?**
    ```bash
-   systemctl status starbound-indexer
+   systemctl status soroban-empires-indexer
    ```
-   If stopped, restart it: `systemctl start starbound-indexer`
+   If stopped, restart it: `systemctl start soroban-empires-indexer`
 
 2. **Are database writes working?**
    ```bash
@@ -86,7 +86,7 @@ Look for a metric like `indexer_last_poll_ms`. If it's consistently growing (e.g
 
 4. **Are there permission errors?**
    ```bash
-   journalctl -u starbound-indexer | grep -i "permission\|denied"
+   journalctl -u soroban-empires-indexer | grep -i "permission\|denied"
    ```
 
 5. **Is disk full?**
@@ -103,7 +103,7 @@ Look for a metric like `indexer_last_poll_ms`. If it's consistently growing (e.g
 
 | Symptom | Likely Cause | Fix |
 |---|---|---|
-| Indexer process dead | Service crashed or was stopped | `systemctl start starbound-indexer` |
+| Indexer process dead | Service crashed or was stopped | `systemctl start soroban-empires-indexer` |
 | Cursor very old, RPC unreachable | Soroban RPC down | Wait for RPC to recover, or switch to backup RPC |
 | Cursor old, database full | Disk exhausted | Add disk space or archive old events |
 | Cursor old, permission denied in logs | Database user lacks write permission | Grant `INSERT, UPDATE` on all tables to the indexer user |
@@ -118,9 +118,9 @@ Look for a metric like `indexer_last_poll_ms`. If it's consistently growing (e.g
 If the indexer is simply stalled:
 
 ```bash
-systemctl restart starbound-indexer
+systemctl restart soroban-empires-indexer
 sleep 5
-journalctl -u starbound-indexer -n 20
+journalctl -u soroban-empires-indexer -n 20
 ```
 
 The indexer will resume from the last saved cursor and catch up. This usually takes seconds to minutes depending on lag.
@@ -137,7 +137,7 @@ SET ledger_sequence = (SELECT MAX(sequence) FROM contract_events) - 1000,
 WHERE contract_id = 'C...';
 SQL
 
-systemctl restart starbound-indexer
+systemctl restart soroban-empires-indexer
 ```
 
 This tells the indexer to re-process the last 1000 ledgers. You may see duplicate events in the database briefly; this is acceptable and automatic deduplication handles it.
@@ -152,7 +152,7 @@ TRUNCATE contract_events, star_systems, battles, fleet_snapshots, resource_event
 DELETE FROM indexer_cursor;
 SQL
 
-systemctl restart starbound-indexer
+systemctl restart soroban-empires-indexer
 ```
 
 **Warning:** This loses all historical data. Use only as a last resort. The indexer will crawl the entire contract history from the beginning (can take 30+ minutes depending on network age).
@@ -163,7 +163,7 @@ The indexer cannot proceed while Soroban RPC is unavailable. Wait for RPC recove
 
 ```bash
 export SOROBAN_RPC_URL="https://soroban-testnet-backup.example.com"
-systemctl restart starbound-indexer
+systemctl restart soroban-empires-indexer
 ```
 
 ---
@@ -186,7 +186,7 @@ After recovery, verify the indexer is healthy:
 
 3. **Check logs for errors:**
    ```bash
-   journalctl -u starbound-indexer | tail -50 | grep -i "error\|panic"
+   journalctl -u soroban-empires-indexer | tail -50 | grep -i "error\|panic"
    ```
    There should be no errors.
 
@@ -204,7 +204,7 @@ After recovery, verify the indexer is healthy:
 ## Escalation
 
 If you cannot recover after 30 minutes, contact the maintainers on the project's Slack. Provide:
-- Output of `systemctl status starbound-indexer`
-- Output of `journalctl -u starbound-indexer -n 100`
+- Output of `systemctl status soroban-empires-indexer`
+- Output of `journalctl -u soroban-empires-indexer -n 100`
 - Output of `SELECT * FROM indexer_cursor ORDER BY updated_at DESC LIMIT 1;`
 - Output of `SELECT MAX(sequence) FROM contract_events;`

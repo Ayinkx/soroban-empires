@@ -52,7 +52,7 @@ export interface ContractIds {
   alliance?: string;
 }
 
-export interface StarboundClientConfig {
+export interface SorobanEmpiresClientConfig {
   /** Soroban RPC endpoint URL. */
   rpcUrl: string;
   /** Stellar network passphrase (e.g. `Networks.TESTNET`). */
@@ -62,7 +62,7 @@ export interface StarboundClientConfig {
 }
 
 /**
- * Minimum tested `@stellar/stellar-sdk` version required by `@starbound-realms/sdk`.
+ * Minimum tested `@stellar/stellar-sdk` version required by `@soroban-empires/sdk`.
  *
  * Versions prior to 17 (e.g. 13.x) lack `xdr.TransactionMeta` v4 support, which
  * Stellar testnet returns since Protocol 23 — causing every write confirmation
@@ -135,7 +135,7 @@ function sleep(ms: number): Promise<void> {
 }
 
 /** Low-level Soroban RPC wrapper shared by all SDK module clients. */
-export class StarboundClient {
+export class SorobanEmpiresClient {
   public readonly server: rpc.Server;
   public readonly networkPassphrase: string;
   public readonly contractIds: ContractIds;
@@ -144,7 +144,7 @@ export class StarboundClient {
    * @param config - RPC endpoint, network passphrase, and deployed contract IDs.
    * @throws If the runtime `@stellar/stellar-sdk` is incompatible (missing `xdr.TransactionMeta.v4`).
    */
-  constructor(config: StarboundClientConfig) {
+  constructor(config: SorobanEmpiresClientConfig) {
     assertCompatibleStellarSdk();
     this.server = new rpc.Server(config.rpcUrl, { allowHttp: false });
     this.networkPassphrase = config.networkPassphrase;
@@ -155,10 +155,10 @@ export class StarboundClient {
    * Returns a pre-configured testnet client.
    *
    * @param contractIds - Deployed contract IDs on the Stellar testnet.
-   * @returns A {@link StarboundClient} pointed at the Stellar testnet RPC.
+   * @returns A {@link SorobanEmpiresClient} pointed at the Stellar testnet RPC.
    */
-  static testnet(contractIds: ContractIds): StarboundClient {
-    return new StarboundClient({
+  static testnet(contractIds: ContractIds): SorobanEmpiresClient {
+    return new SorobanEmpiresClient({
       rpcUrl: 'https://soroban-testnet.stellar.org',
       networkPassphrase: Networks.TESTNET,
       contractIds,

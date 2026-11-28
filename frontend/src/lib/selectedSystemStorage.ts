@@ -1,5 +1,5 @@
 /** localStorage key holding the id of the star system the player last selected (#133). */
-export const SELECTED_SYSTEM_STORAGE_KEY = 'starbound-selected-system';
+export const SELECTED_SYSTEM_STORAGE_KEY = 'soroban-empires-selected-system';
 
 type SelectionStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 

@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Starbound Realms is a fully on-chain, turn-based strategy game where every player action (claiming systems, mining resources, building fleets, resolving battles) must be recorded on a blockchain. The game required:
+Soroban Empires is a fully on-chain, turn-based strategy game where every player action (claiming systems, mining resources, building fleets, resolving battles) must be recorded on a blockchain. The game required:
 
 1. **Fast finality** — Players need to see the outcome of their actions quickly (sub-10 second confirmation).
 2. **Low transaction costs** — Gaming should be accessible; $0.01–$0.10 per transaction is acceptable; $1+ per transaction is prohibitive.
@@ -15,7 +15,7 @@ Starbound Realms is a fully on-chain, turn-based strategy game where every playe
 
 ## Decision
 
-We chose **Stellar** as the primary blockchain platform for Starbound Realms, using **Soroban** smart contracts for game logic and native **Stellar Asset Contracts (SACs)** for resource tokens (Iron, Energy, Plasma).
+We chose **Stellar** as the primary blockchain platform for Soroban Empires, using **Soroban** smart contracts for game logic and native **Stellar Asset Contracts (SACs)** for resource tokens (Iron, Energy, Plasma).
 
 ## Rationale
 
@@ -62,5 +62,5 @@ We chose **Stellar** as the primary blockchain platform for Starbound Realms, us
 - [Stellar Documentation](https://developers.stellar.org/)
 - [Stellar Consensus Protocol](https://developers.stellar.org/docs/learn/stellar-basics)
 - [Soroban Smart Contracts](https://soroban.stellar.org/)
-- [Why Stellar?](https://github.com/Ayinkx/starbound-realms/blob/main/docs/WHY_STELLAR_SOROBAN.md)
-- GitHub Issue: [#15 — Platform selection](https://github.com/Ayinkx/starbound-realms/issues/15)
+- [Why Stellar?](https://github.com/Ayinkx/soroban-empires/blob/main/docs/WHY_STELLAR_SOROBAN.md)
+- GitHub Issue: [#15 — Platform selection](https://github.com/Ayinkx/soroban-empires/issues/15)

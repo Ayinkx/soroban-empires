@@ -1,6 +1,6 @@
-# Contributing to Starbound Realms
+# Contributing to Soroban Empires
 
-Thanks for your interest in contributing. Starbound Realms is open to contributors of all skill levels — whether you write Rust, TypeScript, or just want to improve docs.
+Thanks for your interest in contributing. Soroban Empires is open to contributors of all skill levels — whether you write Rust, TypeScript, or just want to improve docs.
 
 Please note that this project is released with a [Code of Conduct](CODE_OF_CONDUCT.md). By participating in this project you agree to abide by its terms.
 
@@ -8,11 +8,11 @@ Please note that this project is released with a [Code of Conduct](CODE_OF_CONDU
 
 ## Where to Start
 
-- [`good first issue`](https://github.com/Ayinkx/starbound-realms/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) — Scoped, beginner-friendly tasks
-- [`help wanted`](https://github.com/Ayinkx/starbound-realms/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) — Larger features open for contributors
-- [`contracts`](https://github.com/Ayinkx/starbound-realms/issues?q=is%3Aissue+is%3Aopen+label%3Acontracts) — Soroban / Rust
-- [`frontend`](https://github.com/Ayinkx/starbound-realms/issues?q=is%3Aissue+is%3Aopen+label%3Afrontend) — React / TypeScript
-- [`backend`](https://github.com/Ayinkx/starbound-realms/issues?q=is%3Aissue+is%3Aopen+label%3Abackend) — Node.js / indexer
+- [`good first issue`](https://github.com/Ayinkx/soroban-empires/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) — Scoped, beginner-friendly tasks
+- [`help wanted`](https://github.com/Ayinkx/soroban-empires/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) — Larger features open for contributors
+- [`contracts`](https://github.com/Ayinkx/soroban-empires/issues?q=is%3Aissue+is%3Aopen+label%3Acontracts) — Soroban / Rust
+- [`frontend`](https://github.com/Ayinkx/soroban-empires/issues?q=is%3Aissue+is%3Aopen+label%3Afrontend) — React / TypeScript
+- [`backend`](https://github.com/Ayinkx/soroban-empires/issues?q=is%3Aissue+is%3Aopen+label%3Abackend) — Node.js / indexer
 
 ---
 
@@ -33,8 +33,8 @@ Please note that this project is released with a [Code of Conduct](CODE_OF_CONDU
 
 ```bash
 # Fork and clone
-git clone https://github.com/YOUR_USERNAME/starbound-realms.git
-cd starbound-realms
+git clone https://github.com/YOUR_USERNAME/soroban-empires.git
+cd soroban-empires
 
 # Install Node dependencies
 pnpm install
@@ -226,4 +226,4 @@ When you open a PR, GitHub will automatically request review from the code owner
 
 ## Questions?
 
-Open a [GitHub Discussion](https://github.com/Ayinkx/starbound-realms/discussions) or comment on the issue you're working on.
+Open a [GitHub Discussion](https://github.com/Ayinkx/soroban-empires/discussions) or comment on the issue you're working on.

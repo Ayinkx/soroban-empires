@@ -59,7 +59,7 @@ describe('useAudio', () => {
   });
 
   it('plays victory sound when sound effects are enabled', () => {
-    mockLocalStorage.setItem('starbound-preferences', JSON.stringify({ soundEffects: true }));
+    mockLocalStorage.setItem('soroban-empires-preferences', JSON.stringify({ soundEffects: true }));
 
     const { result } = renderHook(() => useAudio());
 
@@ -72,7 +72,7 @@ describe('useAudio', () => {
   });
 
   it('plays defeat sound when sound effects are enabled', () => {
-    mockLocalStorage.setItem('starbound-preferences', JSON.stringify({ soundEffects: true }));
+    mockLocalStorage.setItem('soroban-empires-preferences', JSON.stringify({ soundEffects: true }));
 
     const { result } = renderHook(() => useAudio());
 
@@ -85,7 +85,7 @@ describe('useAudio', () => {
   });
 
   it('does not play sound when sound effects are disabled', () => {
-    mockLocalStorage.setItem('starbound-preferences', JSON.stringify({ soundEffects: false }));
+    mockLocalStorage.setItem('soroban-empires-preferences', JSON.stringify({ soundEffects: false }));
 
     const { result } = renderHook(() => useAudio());
 
@@ -97,7 +97,7 @@ describe('useAudio', () => {
   });
 
   it('handles audio context errors gracefully', () => {
-    mockLocalStorage.setItem('starbound-preferences', JSON.stringify({ soundEffects: true }));
+    mockLocalStorage.setItem('soroban-empires-preferences', JSON.stringify({ soundEffects: true }));
 
     const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 

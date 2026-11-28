@@ -1,4 +1,4 @@
-import type { NetworkLabel } from '../lib/starboundClient';
+import type { NetworkLabel } from '../lib/sorobanEmpiresClient';
 
 const COLORS: Record<NetworkLabel, string> = {
   Testnet: 'var(--green)',

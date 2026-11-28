@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Starbound Realms is deployed on **Stellar testnet only**. There is no mainnet deployment and no
+Soroban Empires is deployed on **Stellar testnet only**. There is no mainnet deployment and no
 token with monetary value, so no real funds are at risk today. Contract bugs are still worth
 reporting privately — a mint, burn, or battle bug found now is one less surprise at mainnet launch.
 
@@ -16,10 +16,10 @@ to patch.
 
 Report privately using GitHub's private vulnerability reporting:
 
-**<https://github.com/Ayinkx/starbound-realms/security/advisories/new>**
+**<https://github.com/Ayinkx/soroban-empires/security/advisories/new>**
 
 If the reporting form is not visible, private vulnerability reporting may not yet be enabled for
-this repository — open a [GitHub Discussion](https://github.com/Ayinkx/starbound-realms/discussions)
+this repository — open a [GitHub Discussion](https://github.com/Ayinkx/soroban-empires/discussions)
 asking a maintainer to enable it (Settings → Code security → Private vulnerability reporting),
 then submit the report through the form above.
 

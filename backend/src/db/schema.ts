@@ -1,5 +1,5 @@
 /**
- * PostgreSQL schema reference for Starbound Realms indexer.
+ * PostgreSQL schema reference for Soroban Empires indexer.
  *
  * The live schema is now managed by versioned migrations in `migrations/`
  * (see #139). The SQL below is kept as a human-readable reference only —

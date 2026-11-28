@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ResourcesClient, ResourceType } from '@starbound-realms/sdk';
-import { getStarboundClient } from '../lib/starboundClient';
+import { ResourcesClient, ResourceType } from '@soroban-empires/sdk';
+import { getSorobanEmpiresClient } from '../lib/sorobanEmpiresClient';
 
 export type ResourceBalances = Record<ResourceType, bigint>;
 
@@ -32,7 +32,7 @@ export function useResourceBalances(playerAddress: string | null): UseResourceBa
     setIsLoading(true);
     setError(null);
     try {
-      const client = new ResourcesClient(getStarboundClient());
+      const client = new ResourcesClient(getSorobanEmpiresClient());
       const result = await client.getAllBalances(playerAddress);
       if (isMounted.current) {
         setBalances(result);

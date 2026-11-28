@@ -85,6 +85,6 @@ describe('BattleShareView', () => {
 
     render(<BattleShareView backendUrl="http://backend.example" battleId={42} />);
 
-    expect(await screen.findByRole('link', { name: /back to starbound realms/i })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /back to soroban-empires realms/i })).toBeInTheDocument();
   });
 });

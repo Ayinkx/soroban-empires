@@ -63,7 +63,7 @@ test.describe('connect wallet to galaxy', () => {
     // Skip the first-visit onboarding modal, which would otherwise cover the Connect button.
     // Key matches ONBOARDING_STORAGE_KEY in src/components/OnboardingModal.tsx.
     await page.addInitScript(() => {
-      window.localStorage.setItem('starbound:onboarding-dismissed', 'true');
+      window.localStorage.setItem('soroban-empires:onboarding-dismissed', 'true');
     });
     await page.addInitScript(installFreighterStub, PLAYER_ADDRESS);
     // Horizon and Soroban RPC calls would hit the live network; they are not under test.

@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `@starbound-realms/sdk` are documented in this file.
+All notable changes to `@soroban-empires/sdk` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
@@ -8,18 +8,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- **Runtime `@stellar/stellar-sdk` compatibility check** (`assertCompatibleStellarSdk`, `MIN_STELLAR_SDK_VERSION = '17.2.1'`): `StarboundClient` now verifies at construction time that `xdr.TransactionMeta.v4` is present and throws a descriptive error if an incompatible `<17` SDK is resolved.
+- **Runtime `@stellar/stellar-sdk` compatibility check** (`assertCompatibleStellarSdk`, `MIN_STELLAR_SDK_VERSION = '17.2.1'`): `SorobanEmpiresClient` now verifies at construction time that `xdr.TransactionMeta.v4` is present and throws a descriptive error if an incompatible `<17` SDK is resolved.
 - **Runnable end-to-end testnet example** (`sdk/examples/full-loop.ts`): Plain Node script using a `Keypair` signer (no Freighter needed) that establishes resource trustlines, claims systems, mines/obtains resources, builds a fleet unit, and resolves an on-chain battle against the live testnet deployment.
 - **Typed error hierarchy and automatic retry-with-backoff** (`NetworkError`, `SimulationError`, `TransactionRejectedError`, `TransactionFailedError`, `isTransientNetworkError`, `withRetry`):
-  - `StarboundClient` throws specific error subclasses instead of generic `Error` instances so callers can branch with `instanceof`.
+  - `SorobanEmpiresClient` throws specific error subclasses instead of generic `Error` instances so callers can branch with `instanceof`.
   - Read calls (`simulateReadCall`) and pre-submission RPC calls (`getAccount`, `prepareTransaction`) automatically retry transient network failures (such as `"client error (SendRequest)"`) up to 3 times with exponential backoff.
-- **Full TSDoc / JSDoc coverage** across `StarboundClient`, `GalaxyClient`, `ResourcesClient`, `FleetClient`, and `BattleClient` (`@param`, `@returns`, `@throws`), plus package documentation in `sdk/README.md`.
-- **Resource trustline helpers** (`ResourcesClient.findMissingTrustlines`, `ResourcesClient.establishTrustlines`, `buildTrustlineKey`, `RESOURCE_ASSET_CODES`) and **`StarboundClient.submitClassicTransaction`** (#14):
+- **Full TSDoc / JSDoc coverage** across `SorobanEmpiresClient`, `GalaxyClient`, `ResourcesClient`, `FleetClient`, and `BattleClient` (`@param`, `@returns`, `@throws`), plus package documentation in `sdk/README.md`.
+- **Resource trustline helpers** (`ResourcesClient.findMissingTrustlines`, `ResourcesClient.establishTrustlines`, `buildTrustlineKey`, `RESOURCE_ASSET_CODES`) and **`SorobanEmpiresClient.submitClassicTransaction`** (#14):
   - In-game resources (`IRON`, `NRGY`, `PLSM`) are classic Stellar assets wrapped as Stellar Asset Contracts (SAC), requiring a classic `ChangeTrust` trustline before a player can hold or mine them.
   - `findMissingTrustlines` queries `getLedgerEntries` in a single batch to detect missing trustlines; `establishTrustlines` submits `ChangeTrust` operations only for missing assets in one transaction (and is a no-op if all three exist).
   - `submitClassicTransaction` builds, signs, submits, and polls classic non-Soroban operations directly without calling `prepareTransaction` (which rejects classic operations with `"unsupported operation type: OperationTypeChangeTrust"`).
 - **Write methods across domain clients**:
-  - `StarboundClient.submitTransaction` with the wallet-agnostic `TransactionSigner` (`(xdr: string) => Promise<string>`) abstraction.
+  - `SorobanEmpiresClient.submitTransaction` with the wallet-agnostic `TransactionSigner` (`(xdr: string) => Promise<string>`) abstraction.
   - `GalaxyClient.claimSystem` (`claim_system`).
   - `FleetClient.buildUnit` (`build_unit`), `FleetClient.moveFleet` (`move_fleet`), and `unitTypeToScVal`.
   - `BattleClient.resolveBattle` (`resolve_battle`), decoding and returning the on-chain `u64` battle ID as a `number`.

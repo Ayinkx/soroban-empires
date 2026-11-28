@@ -1,5 +1,5 @@
 import { Contract, nativeToScVal, scValToNative, xdr } from '@stellar/stellar-sdk';
-import { StarboundClient, TransactionSigner } from './client.js';
+import { SorobanEmpiresClient, TransactionSigner } from './client.js';
 
 export type ResourceType = 'Iron' | 'Energy' | 'Plasma';
 
@@ -30,7 +30,7 @@ interface RawTradeOffer {
 /** SDK client for escrowed offers in the resources contract and backend trade API. */
 export class TradeClient {
   constructor(
-    private readonly client: StarboundClient,
+    private readonly client: SorobanEmpiresClient,
     private readonly backendUrl?: string
   ) {}
 

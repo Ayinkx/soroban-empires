@@ -1,5 +1,5 @@
 {
-  "name": "@starbound-realms/frontend",
+  "name": "@soroban-empires/frontend",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -12,7 +12,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@starbound-realms/sdk": "workspace:*",
+    "@soroban-empires/sdk": "workspace:*",
     "@stellar/freighter-api": "^2.0.0",
     "@stellar/stellar-sdk": "17.2.1",
     "i18next": "^27.2.2",

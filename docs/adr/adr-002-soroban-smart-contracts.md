@@ -24,7 +24,7 @@ We chose **Soroban** as the primary environment for smart contracts, writing all
 2. **Predictable costs:** Unlike Ethereum where gas can spike unpredictably, Soroban charges based on operations (bandwidth, CPU, memory). Developers can estimate costs with high confidence.
 3. **Rust + WASM:** Strong type safety and mature tooling. WASM is portable and auditable.
 4. **Official support:** Maintained by the Stellar Development Foundation; guaranteed roadmap and community support.
-5. **Mature as of 2024:** By the time Starbound Realms launched, Soroban had been used in production by multiple projects (Stellar Quest, various DeFi protocols).
+5. **Mature as of 2024:** By the time Soroban Empires launched, Soroban had been used in production by multiple projects (Stellar Quest, various DeFi protocols).
 
 ### Comparison to Alternatives
 
@@ -60,4 +60,4 @@ We chose **Soroban** as the primary environment for smart contracts, writing all
 - [Soroban Documentation](https://soroban.stellar.org/)
 - [Soroban SDK (Rust)](https://docs.rs/soroban-sdk/)
 - [Stellar Docs: Smart Contracts](https://developers.stellar.org/docs/learn/smart-contracts)
-- GitHub Issue: [#16 — Contract platform decision](https://github.com/Ayinkx/starbound-realms/issues/16)
+- GitHub Issue: [#16 — Contract platform decision](https://github.com/Ayinkx/soroban-empires/issues/16)

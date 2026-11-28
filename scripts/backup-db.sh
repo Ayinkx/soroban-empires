@@ -5,7 +5,7 @@
 # Env:     BACKUP_DIR              default ./backups
 #          BACKUP_RETENTION_DAYS   default 14 (0 keeps everything)
 #          POSTGRES_SERVICE        default postgres (docker compose service)
-#          POSTGRES_DB             default starbound
+#          POSTGRES_DB             default soroban-empires
 #          POSTGRES_USER           default postgres
 #
 # The dump is written to a .partial file and renamed only after it passes
@@ -16,7 +16,7 @@ set -euo pipefail
 BACKUP_DIR="${1:-${BACKUP_DIR:-./backups}}"
 RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-14}"
 SERVICE="${POSTGRES_SERVICE:-postgres}"
-DB="${POSTGRES_DB:-starbound}"
+DB="${POSTGRES_DB:-soroban-empires}"
 DB_USER="${POSTGRES_USER:-postgres}"
 
 mkdir -p "$BACKUP_DIR"

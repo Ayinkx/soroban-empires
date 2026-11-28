@@ -1,5 +1,5 @@
 import { Asset, Contract, Keypair, nativeToScVal, Operation, xdr } from '@stellar/stellar-sdk';
-import { StarboundClient, TransactionSigner } from './client.js';
+import { SorobanEmpiresClient, TransactionSigner } from './client.js';
 import { validateStellarAddress, validateNonNegativeInteger } from './errors.js';
 
 export type ResourceType = 'Iron' | 'Energy' | 'Plasma';
@@ -50,9 +50,9 @@ export function resourceTypeToScVal(resource: ResourceType): xdr.ScVal {
 /** SDK client for the `resources` Soroban contract. */
 export class ResourcesClient {
   /**
-   * @param client - The underlying {@link StarboundClient} used for all RPC calls.
+   * @param client - The underlying {@link SorobanEmpiresClient} used for all RPC calls.
    */
-  constructor(private readonly client: StarboundClient) {}
+  constructor(private readonly client: SorobanEmpiresClient) {}
 
   /**
    * Get a player's balance for a given resource type.

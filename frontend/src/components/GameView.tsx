@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { GalaxyClient, FleetClient, BattleClient, UnitType } from '@starbound-realms/sdk';
+import { GalaxyClient, FleetClient, BattleClient, UnitType } from '@soroban-empires/sdk';
 import { useGalaxyData } from '../hooks/useGalaxyData';
 import { useFleetData } from '../hooks/useFleetData';
 import { useResourceBalances } from '../hooks/useResourceBalances';
@@ -24,7 +24,7 @@ import { useNotification, useNotifications } from './Notifications';
 import { MobileBottomNav, GameTab } from './MobileBottomNav';
 import { GalaxyMapSkeleton } from './GalaxyMapSkeleton';
 import { useIsMobileViewport } from '../hooks/useIsMobileViewport';
-import { getStarboundClient } from '../lib/starboundClient';
+import { getSorobanEmpiresClient } from '../lib/sorobanEmpiresClient';
 import { readStoredSystemId, storeSystemId, clearStoredSystemId } from '../lib/selectedSystemStorage';
 
 // ── Styles ────────────────────────────────────────────────────────────────────
@@ -136,7 +136,7 @@ export function GameView({ walletAddress, signTransaction, backendUrl }: GameVie
     async (systemId: number) => {
       setClaimError(null);
       try {
-        const client = getStarboundClient();
+        const client = getSorobanEmpiresClient();
         const galaxy = new GalaxyClient(client);
         notify(`Claim transaction submitted for system ${systemId}…`);
         await galaxy.claimSystem(walletAddress, systemId, (xdr) => 
@@ -176,7 +176,7 @@ export function GameView({ walletAddress, signTransaction, backendUrl }: GameVie
     async (unitType: UnitType, count: number) => {
       setBuildError(null);
       try {
-        const client = getStarboundClient();
+        const client = getSorobanEmpiresClient();
         const fleetClient = new FleetClient(client);
         await fleetClient.buildUnit(walletAddress, unitType, count, (xdr) =>
           signTransactionWithConfirmation(xdr, client.networkPassphrase, `Build ${count} ${unitType}`)
@@ -195,7 +195,7 @@ export function GameView({ walletAddress, signTransaction, backendUrl }: GameVie
     async (targetSystemId: number) => {
       setMoveError(null);
       try {
-        const client = getStarboundClient();
+        const client = getSorobanEmpiresClient();
         const fleetClient = new FleetClient(client);
         notify(`Fleet movement to system ${targetSystemId} submitted…`);
         await fleetClient.moveFleet(walletAddress, targetSystemId, (xdr) =>
@@ -223,7 +223,7 @@ export function GameView({ walletAddress, signTransaction, backendUrl }: GameVie
       setAttackError(null);
       setBattleResult(null);
       try {
-        const client = getStarboundClient();
+        const client = getSorobanEmpiresClient();
         const battleClient = new BattleClient(client);
         notify(`Attack on system ${systemId} submitted…`);
         const battleId = await battleClient.resolveBattle(walletAddress, defender, systemId, (xdr) =>

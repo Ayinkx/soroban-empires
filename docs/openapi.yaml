@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: Starbound Realms API
+  title: Soroban Empires API
   version: 0.1.0
   description: Read API for galaxy state, player profiles, battles, fleets, and leaderboard data.
 servers:

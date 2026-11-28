@@ -1,12 +1,12 @@
-# Starbound Realms — Architecture
+# Soroban Empires — Architecture
 
-This document describes the technical architecture of Starbound Realms: how the system is structured, how data flows between layers, and the design decisions behind each component.
+This document describes the technical architecture of Soroban Empires: how the system is structured, how data flows between layers, and the design decisions behind each component.
 
 ---
 
 ## System Overview
 
-Starbound Realms is a fully on-chain strategy game. All authoritative game state lives in Soroban smart contracts on the Stellar network. No central server can alter, pause, or roll back game state — only valid on-chain transactions can change it.
+Soroban Empires is a fully on-chain strategy game. All authoritative game state lives in Soroban smart contracts on the Stellar network. No central server can alter, pause, or roll back game state — only valid on-chain transactions can change it.
 
 The system has four layers:
 

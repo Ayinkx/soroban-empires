@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Fleet as SdkFleet, UnitType, calculateFleetAttack, calculateFleetDefense, getUnitCost, getUnitUpkeep } from '@starbound-realms/sdk';
+import { Fleet as SdkFleet, UnitType, calculateFleetAttack, calculateFleetDefense, getUnitCost, getUnitUpkeep } from '@soroban-empires/sdk';
 
 const UNIT_TYPES: UnitType[] = ['Scout', 'Fighter', 'Cruiser', 'Dreadnought'];
 

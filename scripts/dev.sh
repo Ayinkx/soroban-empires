@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# One-command local development script for Starbound Realms
+# One-command local development script for Soroban Empires
 # Starts backend and frontend together with clear output
 
 set -e
 
-echo "🚀 Starbound Realms - Local Development"
+echo "🚀 Soroban Empires - Local Development"
 echo "======================================"
 echo ""
 

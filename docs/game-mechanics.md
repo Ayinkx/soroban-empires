@@ -1,6 +1,6 @@
 # Game Mechanics
 
-This document describes the full game mechanics of Starbound Realms.
+This document describes the full game mechanics of Soroban Empires.
 
 ---
 

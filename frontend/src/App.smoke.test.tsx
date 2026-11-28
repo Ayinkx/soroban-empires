@@ -112,9 +112,9 @@ vi.mock('./hooks/useTrustlines', () => ({
   useTrustlines: mockUseTrustlines,
 }));
 
-// ── SDK & starboundClient mocks ───────────────────────────────────────────────
+// ── SDK & sorobanEmpiresClient mocks ───────────────────────────────────────────────
 
-vi.mock('@starbound-realms/sdk', () => ({
+vi.mock('@soroban-empires/sdk', () => ({
   GalaxyClient: vi.fn(),
   FleetClient: vi.fn(),
   BattleClient: vi.fn(),
@@ -126,8 +126,8 @@ vi.mock('@starbound-realms/sdk', () => ({
   UnitType: { Scout: 'Scout', Fighter: 'Fighter', Cruiser: 'Cruiser', Dreadnought: 'Dreadnought' },
 }));
 
-vi.mock('./lib/starboundClient', () => ({
-  getStarboundClient: vi.fn().mockReturnValue({ networkPassphrase: 'Test SDF Network ; September 2015' }),
+vi.mock('./lib/sorobanEmpiresClient', () => ({
+  getSorobanEmpiresClient: vi.fn().mockReturnValue({ networkPassphrase: 'Test SDF Network ; September 2015' }),
   getResourceIssuer: vi.fn().mockReturnValue('GISSUER'),
   getConfiguredNetworkLabel: vi.fn(() => 'Testnet'),
 }));
@@ -193,7 +193,7 @@ describe('App — composition smoke tests', () => {
     render(<App />);
 
     // Nav and hero are always visible
-    expect(screen.getByText(/starbound realms/i)).toBeInTheDocument();
+    expect(screen.getByText(/soroban-empires realms/i)).toBeInTheDocument();
     expect(screen.getByText(/conquer the galaxy/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /connect freighter/i })).toBeInTheDocument();
 

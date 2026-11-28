@@ -1,6 +1,6 @@
 # Why Stellar and Soroban?
 
-Starbound Realms uses Stellar as its settlement layer and Soroban as its smart-contract runtime. This is a deliberate choice for a game that needs frequent, inexpensive state changes without giving a central server control over ownership or combat outcomes.
+Soroban Empires uses Stellar as its settlement layer and Soroban as its smart-contract runtime. This is a deliberate choice for a game that needs frequent, inexpensive state changes without giving a central server control over ownership or combat outcomes.
 
 ## Why Stellar?
 

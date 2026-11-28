@@ -189,7 +189,7 @@ describe('BattleLog', () => {
   });
 
   it('plays victory sound when player wins a battle', async () => {
-    mockLocalStorage.setItem('starbound-preferences', JSON.stringify({ soundEffects: true }));
+    mockLocalStorage.setItem('soroban-empires-preferences', JSON.stringify({ soundEffects: true }));
 
     const { rerender } = render(
       <BattleLog
@@ -215,7 +215,7 @@ describe('BattleLog', () => {
   });
 
   it('plays defeat sound when player loses a battle', async () => {
-    mockLocalStorage.setItem('starbound-preferences', JSON.stringify({ soundEffects: true }));
+    mockLocalStorage.setItem('soroban-empires-preferences', JSON.stringify({ soundEffects: true }));
 
     const { rerender } = render(
       <BattleLog

@@ -1,4 +1,4 @@
-# The Starbound Realms Economy: Resource Sinks and Sources
+# The Soroban Empires Economy: Resource Sinks and Sources
 
 This document explains where in-game resources (Iron, Energy, Plasma) come from and where they go. Understanding the balance between sources and sinks is key to the game's long-term health.
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FleetClient, Fleet } from '@starbound-realms/sdk';
-import { getStarboundClient } from '../lib/starboundClient';
+import { FleetClient, Fleet } from '@soroban-empires/sdk';
+import { getSorobanEmpiresClient } from '../lib/sorobanEmpiresClient';
 
 export interface UseFleetDataResult {
   fleet: Fleet | null;
@@ -32,7 +32,7 @@ export function useFleetData(playerAddress: string | null): UseFleetDataResult {
     setIsLoading(true);
     setError(null);
     try {
-      const client = new FleetClient(getStarboundClient());
+      const client = new FleetClient(getSorobanEmpiresClient());
       const result = await client.getFleet(playerAddress);
       if (isMounted.current) {
         setFleet(result);

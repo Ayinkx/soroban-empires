@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADRs)
 
-This directory contains architecture decision records (ADRs) for significant decisions made in Starbound Realms. Each ADR documents:
+This directory contains architecture decision records (ADRs) for significant decisions made in Soroban Empires. Each ADR documents:
 
 - **What** was decided
 - **Why** it was decided

@@ -7,7 +7,7 @@
 #
 # Usage:   bash scripts/restore-db.sh <file.dump> --yes
 # Env:     POSTGRES_SERVICE        default postgres
-#          POSTGRES_DB             default starbound
+#          POSTGRES_DB             default soroban-empires
 #          POSTGRES_USER           default postgres
 #          RESTORE_STOP_SERVICES   default backend (space-separated; empty to skip)
 #
@@ -17,7 +17,7 @@ set -euo pipefail
 FILE="${1:?usage: restore-db.sh <file.dump> --yes}"
 CONFIRM="${2:-}"
 SERVICE="${POSTGRES_SERVICE:-postgres}"
-DB="${POSTGRES_DB:-starbound}"
+DB="${POSTGRES_DB:-soroban-empires}"
 DB_USER="${POSTGRES_USER:-postgres}"
 STOP_SERVICES="${RESTORE_STOP_SERVICES-backend}"
 
