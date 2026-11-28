@@ -278,6 +278,11 @@ describe.skipIf(skipReason !== null)(
         onError: (err) => indexerErrors.push(err),
       });
 
+      // One poll cycle has run (a page plus its cursor follow-up). Surface any
+      // indexer failure as itself instead of waiting for a bare timeout.
+      await waitFor(async () => (rpc.requests.length >= 2 ? true : undefined));
+      expect(indexerErrors).toEqual([]);
+
       const player = await waitFor(async () => {
         const res = await request(api).get(`/player/${PLAYER}`);
         return res.status === 200 ? res.body.player : undefined;
