@@ -54,7 +54,10 @@ const styles: Record<string, React.CSSProperties> = {
   },
 
   navLink: {
+    background: 'none',
+    border: 'none',
     color: 'var(--text-muted)',
+    fontFamily: 'inherit',
     textDecoration: 'none',
     fontSize: '0.9rem',
     transition: 'color 0.2s',

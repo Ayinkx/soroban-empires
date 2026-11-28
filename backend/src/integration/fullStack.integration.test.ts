@@ -221,7 +221,7 @@ describe.skipIf(skipReason !== null)(
     beforeAll(async () => {
       adminUrl = startPostgres();
       adminPool = new Pool({ connectionString: adminUrl });
-      await adminPool.query(`CREATE DATABASE ${testDatabase}`);
+      await adminPool.query(`CREATE DATABASE "${testDatabase}"`);
 
       const databaseUrl = withDatabase(adminUrl, testDatabase);
       await runner({
@@ -254,7 +254,7 @@ describe.skipIf(skipReason !== null)(
       await db?.end();
       if (adminPool) {
         await adminPool
-          .query(`DROP DATABASE IF EXISTS ${testDatabase} WITH (FORCE)`)
+          .query(`DROP DATABASE IF EXISTS "${testDatabase}" WITH (FORCE)`)
           .catch(() => {});
         await adminPool.end();
       }
