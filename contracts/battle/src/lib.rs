@@ -1195,9 +1195,8 @@ mod tests {
         fx.client.propose_pact(&alice, &bob);
         fx.client.accept_pact(&bob, &alice);
 
-        assert_eq!(fx.client.get_pact_status(&alice, &bob), PactStatus::Active);
-        assert_eq!(fx.client.get_pact_status(&bob, &alice), PactStatus::Active);
-
+        // Read the events before any view call: a view invocation starts a new
+        // call frame and the test environment only exposes the latest one.
         let events = env.events().all();
         let (_, topics, data) = events
             .into_iter()
@@ -1209,6 +1208,9 @@ mod tests {
         );
         let emitted_proposer: Address = data.into_val(&env);
         assert_eq!(emitted_proposer, alice);
+
+        assert_eq!(fx.client.get_pact_status(&alice, &bob), PactStatus::Active);
+        assert_eq!(fx.client.get_pact_status(&bob, &alice), PactStatus::Active);
     }
 
     #[test]
