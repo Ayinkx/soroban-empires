@@ -44,8 +44,10 @@ rustup target add wasm32-unknown-unknown
 # 4. Start local Postgres
 docker-compose up -d postgres
 
-# 5. Set up backend env
+# 5. Set up backend env & run database migrations
 cd backend && cp .env.example .env
+# Ensure DATABASE_URL is set as configured in backend/.env.example:1
+pnpm migrate:up
 
 # 6. Run backend
 pnpm dev
@@ -53,6 +55,8 @@ pnpm dev
 # 7. Run frontend (separate terminal)
 cd frontend && pnpm dev
 ```
+
+> **Note:** `DATABASE_URL` must be set before executing migrations. For restoring an existing database backup dump and applying incremental migrations post-restore, consult [`docs/runbooks/database-backup-restore.md`](runbooks/database-backup-restore.md#5-migrations).
 
 ---
 

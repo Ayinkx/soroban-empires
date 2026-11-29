@@ -45,12 +45,16 @@ rustup target add wasm32-unknown-unknown
 # Start Postgres
 docker-compose up -d postgres
 
-# Backend
-cd backend && cp .env.example .env && pnpm dev
+# Backend setup & migrations (DATABASE_URL must be configured, see backend/.env.example)
+cd backend && cp .env.example .env
+pnpm migrate:up
+pnpm dev
 
 # Frontend (separate terminal)
 cd frontend && pnpm dev
 ```
+
+> **Note:** Ensure `DATABASE_URL` is set before running migrations (defaults to `postgres://postgres:postgres@localhost:5432/soroban-empires` in `backend/.env.example`). If restoring a database backup dump, refer to [`docs/runbooks/database-backup-restore.md`](docs/runbooks/database-backup-restore.md#5-migrations) for post-restore migration guidance.
 
 Full setup instructions: [`docs/contributing.md`](docs/contributing.md)
 
