@@ -11,7 +11,8 @@
     "dev:frontend": "pnpm --filter frontend dev",
     "dev:backend": "pnpm --filter backend dev",
     "build": "pnpm --filter sdk build && pnpm --filter frontend build && pnpm --filter backend build",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "pnpm --filter @soroban-empires/sdk test && pnpm --filter @soroban-empires/backend test && pnpm --filter @soroban-empires/frontend test"
   },
   "devDependencies": {
     "eslint": "^9.17.0",
