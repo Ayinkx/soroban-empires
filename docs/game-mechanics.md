@@ -17,7 +17,7 @@ Each star system has:
 | `resource_type`      | One of: Iron, Energy, Plasma                                      |
 | `resource_yield`     | Amount of resources produced per mining cycle (10–50 units)       |
 | `defense_rating`     | Base defense value (5–20), adds to defender fleet stats in battle |
-| `last_claimed`       | Ledger timestamp of the last mining action                        |
+| `last_claimed`       | Ledger timestamp when the owner acquired the system               |
 
 ---
 
@@ -54,9 +54,16 @@ SDK's `ResourcesClient.establishTrustlines` creates all missing trustlines in a 
 signs, and does nothing if none are missing. In the app, a banner offers this once a wallet is connected; it
 never prompts for a signature on its own.
 
-**How resources are created today:** only through `resources.mint`, which is admin-only. There is no
-player-callable mining function yet, so each system's `resource_yield` and `last_claimed` are stored but not
-used. Passive mining (a player claiming their systems' yield) is planned, not implemented.
+### Mining
+
+System owners can call `resources.mine(player, system_id)` to claim accrued resources. Each complete
+five-minute period earns the system's `resource_yield`. The contract counts from the later
+of the last mine and when the current owner acquired the system. A partial
+period carries over to the next claim.
+
+A successful claim mints the system's resource to its owner and emits the
+[`mined` event](contract-events.md#event-mined). The separate `resources.mint` call is
+restricted to administrators.
 
 ### Player trading
 
