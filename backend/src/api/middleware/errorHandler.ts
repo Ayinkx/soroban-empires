@@ -1,6 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
 import { log } from '../../logger';
 
+const GENERIC_MESSAGE = 'Internal server error';
+
 export interface AppError extends Error {
   statusCode?: number;
 }
@@ -11,13 +13,24 @@ export function errorHandler(
   res: Response,
   _next: NextFunction,
 ): void {
-  const statusCode = err.statusCode || 500;
-  const message = err.message || 'Internal server error';
+  const statusCode = toErrorStatus(err.statusCode);
+  const isServerError = statusCode >= 500;
 
-  log('error', message, { statusCode, requestId: _req.header('x-request-id') });
+  // log() adds the request's correlationId itself.
+  log('error', err.message || GENERIC_MESSAGE, {
+    statusCode,
+    ...(isServerError && { stack: err.stack }),
+  });
 
   res.status(statusCode).json({
-    error: message,
+    // A 5xx message can carry database or driver details, so clients never see it.
+    error: isServerError ? GENERIC_MESSAGE : err.message || GENERIC_MESSAGE,
     ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
   });
+}
+
+/** Returns a 4xx or 5xx status unchanged; anything else is an unexpected error, so 500. */
+function toErrorStatus(status: number | undefined): number {
+  const isErrorStatus = Number.isInteger(status) && status! >= 400 && status! <= 599;
+  return isErrorStatus ? status! : 500;
 }

@@ -135,12 +135,28 @@ describe('fetchContractEvents', () => {
     expect(response.events).toHaveLength(3);
   });
 
+  it('reads on through empty pages until the node repeats its cursor', async () => {
+    // Recorded from testnet: each request scans about 10,000 ledgers.
+    const getEvents = vi
+      .fn()
+      .mockResolvedValueOnce({ events: [], latestLedger: 100, cursor: 'scanned-40' })
+      .mockResolvedValueOnce({ events: [makeRawEvent()], latestLedger: 100, cursor: 'scanned-80' })
+      .mockResolvedValue({ events: [], latestLedger: 100, cursor: 'scanned-100' });
+    const server = { getEvents } as unknown as rpc.Server;
+
+    const response = await fetchContractEvents(server, [CONTRACT_ID], 50);
+
+    expect(getEvents).toHaveBeenCalledTimes(4);
+    expect(response.events).toHaveLength(1);
+  });
+
   it('stops before RPC cursor pagination can loop indefinitely', async () => {
-    const getEvents = vi.fn().mockResolvedValue({
+    let calls = 0;
+    const getEvents = vi.fn(async () => ({
       events: [],
       latestLedger: 100,
-      cursor: 'same-cursor',
-    });
+      cursor: ['a', 'b'][calls++ % 2],
+    }));
     const server = { getEvents } as unknown as rpc.Server;
 
     await expect(fetchContractEvents(server, [CONTRACT_ID], 50)).rejects.toThrow(/pagination/i);
@@ -150,6 +166,8 @@ describe('fetchContractEvents', () => {
 // ── runIndexerPollCycle ──────────────────────────────────────────────────────
 
 describe('runIndexerPollCycle', () => {
+  const getHealth = vi.fn().mockResolvedValue({ oldestLedger: 1, latestLedger: 100 });
+
   beforeEach(() => {
     vi.mocked(processEvent).mockClear();
   });
@@ -157,6 +175,7 @@ describe('runIndexerPollCycle', () => {
   it('persists every decoded event via the processor', async () => {
     const rawEvent = makeRawEvent();
     const server = {
+      getHealth,
       getEvents: vi.fn().mockResolvedValue({ events: [rawEvent], latestLedger: 100 }),
     } as unknown as rpc.Server;
     const db = {} as any;
@@ -180,7 +199,7 @@ describe('runIndexerPollCycle', () => {
         cursor: 'next',
       })
       .mockResolvedValueOnce({ events: [makeRawEvent({ ledger: 52 })], latestLedger: 100 });
-    const server = { getEvents } as unknown as rpc.Server;
+    const server = { getEvents, getHealth } as unknown as rpc.Server;
 
     await runIndexerPollCycle(server, {} as any, [CONTRACT_ID], 50);
 
@@ -190,12 +209,37 @@ describe('runIndexerPollCycle', () => {
 
   it('returns the ledger to resume from on the next cycle', async () => {
     const server = {
+      getHealth,
       getEvents: vi.fn().mockResolvedValue({ events: [], latestLedger: 200 }),
     } as unknown as rpc.Server;
 
     const nextLedger = await runIndexerPollCycle(server, {} as any, [CONTRACT_ID], 1);
 
     expect(nextLedger).toBe(201);
+  });
+
+  it.each([
+    ['a new database', 0],
+    ['a cursor older than the node keeps', 42],
+  ])('starts just after the oldest ledger the node has for %s', async (_case, cursor) => {
+    const getEvents = vi.fn().mockResolvedValue({ events: [], latestLedger: 900 });
+    getHealth.mockResolvedValueOnce({ oldestLedger: 500, latestLedger: 900 });
+    const server = { getEvents, getHealth } as unknown as rpc.Server;
+
+    await runIndexerPollCycle(server, {} as any, [CONTRACT_ID], cursor);
+
+    expect(getEvents).toHaveBeenCalledWith(expect.objectContaining({ startLedger: 510 }));
+  });
+
+  it('asks for no events until a new ledger closes, because the node refuses that', async () => {
+    const getEvents = vi.fn().mockResolvedValue({ events: [], latestLedger: 101 });
+    const server = { getEvents, getHealth } as unknown as rpc.Server;
+
+    expect(await runIndexerPollCycle(server, {} as any, [CONTRACT_ID], 101)).toBe(101);
+    expect(getEvents).not.toHaveBeenCalled();
+
+    getHealth.mockResolvedValueOnce({ oldestLedger: 1, latestLedger: 101 });
+    expect(await runIndexerPollCycle(server, {} as any, [CONTRACT_ID], 101)).toBe(102);
   });
 });
 
@@ -216,6 +260,21 @@ describe('startEventListener', () => {
 
     await vi.advanceTimersByTimeAsync(1000);
     expect(runPollCycle).toHaveBeenNthCalledWith(2, 11);
+
+    vi.useRealTimers();
+  });
+
+  it('waits for a slow poll cycle instead of starting another one', async () => {
+    const slowCycle = () => new Promise<number>((resolve) => setTimeout(() => resolve(11), 2500));
+    const runPollCycle = vi.fn().mockImplementationOnce(slowCycle).mockResolvedValue(21);
+
+    startEventListener({ runPollCycle, startLedger: 1, pollIntervalMs: 1000 });
+
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(runPollCycle.mock.calls).toEqual([[1]]);
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(runPollCycle.mock.calls).toEqual([[1], [11]]);
 
     vi.useRealTimers();
   });

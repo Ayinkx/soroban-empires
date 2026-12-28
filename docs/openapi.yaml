@@ -106,7 +106,16 @@ paths:
   /battles:
     get:
       summary: List recent battles
-      responses: { '200': { description: Recent battles } }
+      parameters:
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100, default: 20 },
+          }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        '200': { description: Recent battles }
+        '400': { $ref: '#/components/responses/BadRequest' }
   /battles/{battleId}:
     get:
       summary: Get one battle
@@ -131,33 +140,55 @@ paths:
   /leaderboard:
     get:
       summary: Get the player leaderboard
-      responses: { '200': { description: Ranked players } }
+      parameters:
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100, default: 20 },
+          }
+      responses:
+        '200': { description: Ranked players }
+        '400': { $ref: '#/components/responses/BadRequest' }
   /leaderboard/alliances:
     get:
       summary: Get the alliance leaderboard
-      responses: { '200': { description: Ranked alliances } }
+      parameters:
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100, default: 20 },
+          }
+      responses:
+        '200': { description: Ranked alliances }
+        '400': { $ref: '#/components/responses/BadRequest' }
   /trades:
     get:
-      summary: List open trade offers
-      responses: { '200': { description: Open trade offers } }
-    post:
-      summary: Create a trade offer
+      summary: List open on-chain trade offers that have not expired
+      description: With `maker`, lists that player's open offers instead, expired ones included.
+      parameters:
+        - { name: maker, in: query, schema: { type: string } }
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100, default: 20 },
+          }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
       responses:
-        '201': { description: Trade offer created }
+        '200': { description: Open trade offers }
         '400': { $ref: '#/components/responses/BadRequest' }
-  /trades/{offerId}/accept:
-    post:
-      summary: Accept a trade offer
-      parameters: [{ name: offerId, in: path, required: true, schema: { type: string } }]
-      responses:
-        '200': { description: Trade offer accepted }
-        '400': { description: Caller is the offer's creator }
-        '404': { description: Trade offer not found }
-        '409': { description: Offer is no longer open }
   /events:
     get:
       summary: List game events
-      responses: { '200': { description: Game events } }
+      parameters:
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100, default: 20 },
+          }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        '200': { description: Game events }
+        '400': { $ref: '#/components/responses/BadRequest' }
 components:
   responses:
     BadRequest:

@@ -37,6 +37,27 @@ export function parseIntegerId(raw: string, label: string, max = Number.MAX_SAFE
   return id;
 }
 
+const DEFAULT_PAGE_SIZE = 20;
+const MAX_PAGE_SIZE = 100;
+
+/** Reads `limit` (1 to 100, default 20) from a query string; throws a 400 when it is invalid. */
+export function parseLimit(query: Record<string, unknown>): number {
+  if (query.limit === undefined) {
+    return DEFAULT_PAGE_SIZE;
+  }
+  const limit = parseIntegerId(String(query.limit), 'limit', MAX_PAGE_SIZE);
+  if (limit === 0) {
+    throw badRequest('Invalid limit');
+  }
+  return limit;
+}
+
+/** Reads `limit` and `offset` from a query string; throws a 400 when either is invalid. */
+export function parsePagination(query: Record<string, unknown>): { limit: number; offset: number } {
+  const offset = query.offset === undefined ? 0 : parseIntegerId(String(query.offset), 'offset');
+  return { limit: parseLimit(query), offset };
+}
+
 /**
  * Wraps a parser as a `router.param` callback, so a route parameter is checked
  * before any handler for that route runs. A thrown 400 goes to the error handler.

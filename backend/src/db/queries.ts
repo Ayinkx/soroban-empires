@@ -16,6 +16,61 @@ export async function fetchStarSystemById(db: Pool, systemId: number) {
   return result.rows[0] ?? null;
 }
 
+export interface StoredStarSystem {
+  system_id: number;
+  owner: string | null;
+  coord_x: number;
+  coord_y: number;
+  resource_type: string;
+  resource_yield: number;
+  defense_rating: number;
+  last_claimed: number;
+  upgrade_level: number;
+}
+
+/**
+ * Stores the whole galaxy as read from the contract, and sets how many systems
+ * each player owns to match it. One statement, so readers never see half of it.
+ */
+export async function saveGalaxy(db: Pool, systems: StoredStarSystem[]): Promise<void> {
+  await db.query(
+    `WITH systems AS (
+       SELECT * FROM jsonb_to_recordset($1::jsonb) AS s(
+         system_id INTEGER, owner VARCHAR, coord_x INTEGER, coord_y INTEGER,
+         resource_type VARCHAR, resource_yield INTEGER, defense_rating INTEGER,
+         last_claimed BIGINT, upgrade_level INTEGER
+       )
+     ), saved AS (
+       INSERT INTO star_systems (
+         system_id, owner, coord_x, coord_y, resource_type,
+         resource_yield, defense_rating, last_claimed, upgrade_level
+       )
+       SELECT system_id, owner, coord_x, coord_y, resource_type,
+              resource_yield, defense_rating, last_claimed, upgrade_level
+       FROM systems
+       ON CONFLICT (system_id) DO UPDATE SET
+         owner = EXCLUDED.owner,
+         coord_x = EXCLUDED.coord_x,
+         coord_y = EXCLUDED.coord_y,
+         resource_type = EXCLUDED.resource_type,
+         resource_yield = EXCLUDED.resource_yield,
+         defense_rating = EXCLUDED.defense_rating,
+         last_claimed = EXCLUDED.last_claimed,
+         upgrade_level = EXCLUDED.upgrade_level,
+         updated_at = NOW()
+     ), owners AS (
+       SELECT owner, COUNT(*)::INTEGER AS total FROM systems WHERE owner IS NOT NULL GROUP BY owner
+     ), former_owners AS (
+       UPDATE players SET systems_owned = 0
+       WHERE systems_owned <> 0 AND address NOT IN (SELECT owner FROM owners)
+     )
+     INSERT INTO players (address, systems_owned)
+     SELECT owner, total FROM owners
+     ON CONFLICT (address) DO UPDATE SET systems_owned = EXCLUDED.systems_owned`,
+    [JSON.stringify(systems)],
+  );
+}
+
 export async function upsertStarSystem(
   db: Pool,
   systemId: number,
@@ -171,6 +226,17 @@ export async function applyFleetLosses(
   );
 }
 
+/** Sets every unit count to zero, for a fleet an admin reset on-chain. */
+export async function clearFleetSnapshot(db: Pool, address: string) {
+  await db.query(
+    `UPDATE fleet_snapshots
+     SET scouts = 0, fighters = 0, cruisers = 0, dreadnoughts = 0,
+         location = NULL, last_moved = NULL, updated_at = NOW()
+     WHERE address = $1`,
+    [address],
+  );
+}
+
 function unitTypeToColumn(unitType: string): string {
   switch (unitType) {
     case 'Scout':
@@ -203,6 +269,12 @@ export async function saveIndexerCursor(db: Pool, ledger: number) {
   );
 }
 
+/**
+ * Saves a battle and adds it to the winner's and loser's records.
+ *
+ * One statement does both, so a crash cannot save one without the other, and
+ * indexing the same battle twice counts it once.
+ */
 export async function saveBattle(
   db: Pool,
   battleId: number,
@@ -214,10 +286,21 @@ export async function saveBattle(
   ledgerSequence: number,
 ) {
   await db.query(
-    `INSERT INTO battles
-       (battle_id, attacker, defender, system_id, winner, rounds, ledger_sequence)
-     VALUES ($1, $2, $3, $4, $5, $6, $7)
-     ON CONFLICT (battle_id) DO NOTHING`,
+    `WITH new_battle AS (
+       INSERT INTO battles
+         (battle_id, attacker, defender, system_id, winner, rounds, ledger_sequence)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       ON CONFLICT (battle_id) DO NOTHING
+       RETURNING attacker, defender, winner
+     )
+     INSERT INTO players (address, battles_won, battles_lost)
+     SELECT winner, 1, 0 FROM new_battle
+     UNION ALL
+     SELECT CASE WHEN winner = attacker THEN defender ELSE attacker END, 0, 1 FROM new_battle
+     ON CONFLICT (address) DO UPDATE SET
+       battles_won = players.battles_won + EXCLUDED.battles_won,
+       battles_lost = players.battles_lost + EXCLUDED.battles_lost,
+       last_active = NOW()`,
     [battleId, attacker, defender, systemId, winner, rounds, ledgerSequence],
   );
 }
@@ -280,78 +363,74 @@ export async function fetchBattleReplay(db: Pool, battleId: number) {
 
 // ── Trade Offers (#204) ───────────────────────────────────────────────────────
 
-export async function fetchOpenTradeOffers(db: Pool, limit = 20, offset = 0) {
+/** An on-chain trade offer as stored in the `offer` JSONB column. Amounts are i128, so strings. */
+export interface StoredTradeOffer {
+  offer_id: string;
+  maker: string;
+  offer_resource: string;
+  offer_amount: string;
+  want_resource: string;
+  want_amount: string;
+  /** Unix seconds. */
+  created_at: number;
+  /** Unix seconds. */
+  expires_at: number;
+}
+
+export type ClosedTradeStatus = 'accepted' | 'cancelled';
+
+/** Returns open offers that have not expired, newest first. */
+export async function fetchOpenTradeOffers(
+  db: Pool,
+  limit = 20,
+  offset = 0,
+): Promise<(StoredTradeOffer & { status: 'open' })[]> {
   const result = await db.query(
-    `SELECT * FROM trade_offers WHERE status = 'open' ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
+    `SELECT offer FROM trade_offers
+     WHERE status = 'open'
+       AND (offer->>'expires_at')::bigint > EXTRACT(EPOCH FROM NOW())
+     ORDER BY ledger_sequence DESC, offer_id DESC
+     LIMIT $1 OFFSET $2`,
     [limit, offset],
   );
-  return result.rows;
+  return result.rows.map((row) => ({ ...row.offer, status: 'open' }));
 }
 
-export async function fetchTradeOfferById(db: Pool, offerId: number) {
-  const result = await db.query('SELECT * FROM trade_offers WHERE offer_id = $1', [offerId]);
-  return result.rows[0] ?? null;
-}
-
-export async function insertTradeOffer(
+/**
+ * Returns every open offer of one maker, newest first. Expired offers are
+ * included: their escrow is only refunded once the maker cancels them.
+ */
+export async function fetchOpenTradeOffersByMaker(
   db: Pool,
   maker: string,
-  offerResource: string,
-  offerAmount: bigint,
-  wantResource: string,
-  wantAmount: bigint,
-  ledgerSequence?: number,
-) {
+  limit = 20,
+  offset = 0,
+): Promise<(StoredTradeOffer & { status: 'open' })[]> {
   const result = await db.query(
-    `INSERT INTO trade_offers
-       (maker, offer_resource, offer_amount, want_resource, want_amount, ledger_sequence)
-     VALUES ($1, $2, $3, $4, $5, $6)
-     RETURNING *`,
-    [
-      maker,
-      offerResource,
-      offerAmount.toString(),
-      wantResource,
-      wantAmount.toString(),
-      ledgerSequence ?? null,
-    ],
+    `SELECT offer FROM trade_offers
+     WHERE status = 'open' AND offer->>'maker' = $1
+     ORDER BY ledger_sequence DESC, offer_id DESC
+     LIMIT $2 OFFSET $3`,
+    [maker, limit, offset],
   );
-  return result.rows[0];
+  return result.rows.map((row) => ({ ...row.offer, status: 'open' }));
 }
 
-export async function acceptTradeOffer(db: Pool, offerId: number, taker: string) {
-  const result = await db.query(
-    `UPDATE trade_offers
-     SET status = 'accepted', taker = $2, updated_at = NOW()
-     WHERE offer_id = $1 AND status = 'open'
-     RETURNING *`,
-    [offerId, taker],
-  );
-  return result.rows[0] ?? null;
-}
-
-export async function saveTradeOffer(
-  db: Pool,
-  offerId: string,
-  offer: unknown,
-  ledgerSequence: number,
-) {
-  const result = await db.query(
+/** Stores a new offer. Indexing the same event again leaves the stored offer as it is. */
+export async function saveTradeOffer(db: Pool, offer: StoredTradeOffer, ledgerSequence: number) {
+  await db.query(
     `INSERT INTO trade_offers (offer_id, offer, ledger_sequence, status)
      VALUES ($1, $2, $3, 'open')
-     ON CONFLICT (offer_id) DO UPDATE SET offer = $2, ledger_sequence = $3, updated_at = NOW()
-     RETURNING *`,
-    [offerId, typeof offer === 'string' ? offer : JSON.stringify(offer), ledgerSequence],
+     ON CONFLICT (offer_id) DO NOTHING`,
+    [offer.offer_id, JSON.stringify(offer), ledgerSequence],
   );
-  return result.rows[0];
 }
 
-export async function updateTradeOfferStatus(db: Pool, offerId: string, status: string) {
-  const result = await db.query(
-    `UPDATE trade_offers SET status = $2, updated_at = NOW() WHERE offer_id = $1 RETURNING *`,
-    [offerId, status],
-  );
-  return result.rows[0] ?? null;
+export async function closeTradeOffer(db: Pool, offerId: string, status: ClosedTradeStatus) {
+  await db.query(`UPDATE trade_offers SET status = $2, updated_at = NOW() WHERE offer_id = $1`, [
+    offerId,
+    status,
+  ]);
 }
 
 // ── Galaxy Events (#207) ──────────────────────────────────────────────────────

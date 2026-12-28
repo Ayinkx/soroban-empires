@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { log, getCorrelationId } from './logger';
+import { errorText, log, getCorrelationId } from './logger';
 
 function spyOnStdoutWrite() {
   return vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
@@ -48,5 +48,14 @@ describe('logger', () => {
 
   it('returns undefined correlation ID outside a request context', () => {
     expect(getCorrelationId()).toBeUndefined();
+  });
+});
+
+describe('errorText', () => {
+  it('shows the message of an error and the contents of a plain object', () => {
+    expect(errorText(new Error('rpc down'))).toBe('Error: rpc down');
+    expect(errorText({ code: -32600, message: 'bad ledger' })).toBe(
+      '{"code":-32600,"message":"bad ledger"}',
+    );
   });
 });

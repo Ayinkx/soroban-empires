@@ -28,6 +28,11 @@ export function log(level: LogLevel, message: string, fields: Record<string, unk
   process.stdout.write(`${JSON.stringify(logEntry)}\n`);
 }
 
+/** Readable text for a thrown value. The Stellar SDK throws RPC errors as plain objects. */
+export function errorText(err: unknown): string {
+  return err instanceof Error ? String(err) : JSON.stringify(err);
+}
+
 type MetricsRecorder = {
   recordHttpRequest: () => void;
   recordHttpDuration: (durationMs: number) => void;

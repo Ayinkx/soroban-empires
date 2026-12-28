@@ -11,11 +11,11 @@ import {
   addAllianceMember,
   removeAllianceMember,
   saveTradeOffer,
-  updateTradeOfferStatus,
+  closeTradeOffer,
+  ClosedTradeStatus,
+  clearFleetSnapshot,
   createNotification,
   saveGalaxyEvent,
-  insertTradeOffer,
-  acceptTradeOffer,
   setStarSystemUpgradeLevel,
 } from '../db/queries';
 
@@ -66,6 +66,9 @@ export async function processEvent(
     case 'losses':
       await processFleetLosses(db, event);
       break;
+    case 'fleet_reset':
+      await processFleetReset(db, event);
+      break;
     case 'system_abandoned':
       await processSystemAbandoned(db, event);
       break;
@@ -86,15 +89,10 @@ export async function processEvent(
       break;
     case 'trade_cancelled':
       await processTradeOfferClosed(db, event, 'cancelled');
+      break;
     case 'pirate_raid':
     case 'resource_surge':
       await processGalaxyEvent(db, event);
-      break;
-    case 'trade_created':
-      await processTradeCreated(db, event);
-      break;
-    case 'trade_accepted':
-      await processTradeAccepted(db, event);
       break;
     case 'upgraded':
       await processSystemUpgraded(db, event);
@@ -108,31 +106,42 @@ export async function processEvent(
   broadcast?.(event);
 }
 
-function getTradeOfferId(event: ContractEvent): string {
-  const value = event.value as { offer_id?: unknown } | null;
-  const id = value && typeof value === 'object' ? value.offer_id : undefined;
-  const candidate =
-    id ?? (value !== null && typeof value !== 'object' ? value : undefined) ?? event.topic[1];
-  if (
-    typeof candidate !== 'string' &&
-    typeof candidate !== 'number' &&
-    typeof candidate !== 'bigint'
-  ) {
-    throw new Error(`Invalid ${event.topic[0]} event: missing offer ID`);
-  }
-  return String(candidate);
-}
-
+/** Handles trade_offered — topic: ["trade_offered", maker], value: TradeOffer struct */
 async function processTradeOffered(db: Pool, event: ContractEvent): Promise<void> {
-  await saveTradeOffer(db, getTradeOfferId(event), event.value, event.ledgerSequence);
+  const offer = event.value;
+
+  await saveTradeOffer(
+    db,
+    {
+      offer_id: String(offer.offer_id),
+      maker: offer.maker,
+      offer_resource: unwrapEnum(offer.offer_resource),
+      offer_amount: String(offer.offer_amount),
+      want_resource: unwrapEnum(offer.want_resource),
+      want_amount: String(offer.want_amount),
+      created_at: Number(offer.created_at),
+      expires_at: Number(offer.expires_at),
+    },
+    event.ledgerSequence,
+  );
 }
 
+/**
+ * Handles trade_accepted — topic: ["trade_accepted", taker], value: [offer_id, maker]
+ * and trade_cancelled — topic: ["trade_cancelled", maker], value: offer_id
+ */
 async function processTradeOfferClosed(
   db: Pool,
   event: ContractEvent,
-  status: 'accepted' | 'cancelled',
+  status: ClosedTradeStatus,
 ): Promise<void> {
-  await updateTradeOfferStatus(db, getTradeOfferId(event), status);
+  const offerId = Array.isArray(event.value) ? event.value[0] : event.value;
+  await closeTradeOffer(db, String(offerId), status);
+}
+
+/** A Soroban enum variant without data decodes to a one-item array, such as ["Iron"]. */
+export function unwrapEnum(value: string | string[]): string {
+  return Array.isArray(value) ? value[0] : value;
 }
 
 /**
@@ -214,12 +223,24 @@ async function processBattleResolved(db: Pool, event: ContractEvent): Promise<vo
   });
 }
 
+async function saveResource(
+  db: Pool,
+  event: ContractEvent,
+  player: string,
+  resourceType: string | string[],
+  action: 'mint' | 'burn' | 'mine',
+  amount: bigint | number | string,
+): Promise<void> {
+  const resource = unwrapEnum(resourceType);
+  await saveResourceEvent(db, player, resource, action, BigInt(amount), event.ledgerSequence);
+}
+
 /** Handles minted event — topic: ["minted", player], value: [ResourceType, amount] */
 async function processResourceMinted(db: Pool, event: ContractEvent): Promise<void> {
   const player = event.topic[1];
   const [resourceType, amount] = event.value;
 
-  await saveResourceEvent(db, player, resourceType, 'mint', BigInt(amount), event.ledgerSequence);
+  await saveResource(db, event, player, resourceType, 'mint', amount);
 }
 
 /** Handles burned event — topic: ["burned", player], value: [ResourceType, amount] */
@@ -227,7 +248,7 @@ async function processResourceBurned(db: Pool, event: ContractEvent): Promise<vo
   const player = event.topic[1];
   const [resourceType, amount] = event.value;
 
-  await saveResourceEvent(db, player, resourceType, 'burn', BigInt(amount), event.ledgerSequence);
+  await saveResource(db, event, player, resourceType, 'burn', amount);
 }
 
 /** Handles mined event — topic: ["mined", player], value: [system_id, ResourceType, amount] */
@@ -235,7 +256,7 @@ async function processResourceMined(db: Pool, event: ContractEvent): Promise<voi
   const player = event.topic[1];
   const [, resourceType, amount] = event.value;
 
-  await saveResourceEvent(db, player, resourceType, 'mine', BigInt(amount), event.ledgerSequence);
+  await saveResource(db, event, player, resourceType, 'mine', amount);
 }
 
 /**
@@ -246,7 +267,7 @@ async function processUnitsBuilt(db: Pool, event: ContractEvent): Promise<void> 
   const player = event.topic[1];
   const [unitType, count] = event.value;
 
-  await upsertFleetSnapshot(db, player, unitType, Number(count));
+  await upsertFleetSnapshot(db, player, unwrapEnum(unitType), Number(count));
 }
 
 /**
@@ -265,6 +286,11 @@ async function processFleetLosses(db: Pool, event: ContractEvent): Promise<void>
     Number(cruisers),
     Number(dreadnoughts),
   );
+}
+
+/** Handles fleet_reset — topic: ["fleet_reset", admin], value: the player whose fleet was reset */
+async function processFleetReset(db: Pool, event: ContractEvent): Promise<void> {
+  await clearFleetSnapshot(db, event.value);
 }
 
 /**
@@ -318,33 +344,4 @@ async function processGalaxyEvent(db: Pool, event: ContractEvent): Promise<void>
   const affectedPlayer = event.value?.player ?? undefined;
 
   await saveGalaxyEvent(db, eventType, systemId, magnitude, event.ledgerSequence, affectedPlayer);
-}
-
-/**
- * Handles trade_created — topic: ["trade_created", maker],
- * value: { offer_id, offer_resource, offer_amount, want_resource, want_amount }
- */
-async function processTradeCreated(db: Pool, event: ContractEvent): Promise<void> {
-  const maker = event.topic[1];
-  const { offer_resource, offer_amount, want_resource, want_amount } = event.value;
-
-  await insertTradeOffer(
-    db,
-    maker,
-    String(offer_resource),
-    BigInt(offer_amount),
-    String(want_resource),
-    BigInt(want_amount),
-    event.ledgerSequence,
-  );
-}
-
-/**
- * Handles trade_accepted — topic: ["trade_accepted", taker], value: offer_id
- */
-async function processTradeAccepted(db: Pool, event: ContractEvent): Promise<void> {
-  const taker = event.topic[1];
-  const offerId = Number(Array.isArray(event.value) ? event.value[0] : event.value);
-
-  await acceptTradeOffer(db, offerId, taker);
 }

@@ -1,7 +1,7 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { Pool } from 'pg';
 import { fetchRecentBattles, fetchBattleById, fetchBattleReplay } from '../../db/queries';
-import { parseIntegerId, validateParam } from '../validators';
+import { parseIntegerId, parsePagination, validateParam } from '../validators';
 
 export function createBattleRouter(db: Pool): Router {
   const router = Router();
@@ -18,7 +18,7 @@ export function createBattleRouter(db: Pool): Router {
 function fetchBattlesList(db: Pool) {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { limit, offset } = parsePaginationParams(req.query);
+      const { limit, offset } = parsePagination(req.query);
       const battles = await fetchRecentBattles(db, limit, offset);
       res.json({ battles, limit, offset });
     } catch (err) {
@@ -44,13 +44,6 @@ function fetchSingleBattle(db: Pool) {
       next(err);
     }
   };
-}
-
-/** Parses and validates pagination query params */
-function parsePaginationParams(query: Record<string, unknown>): { limit: number; offset: number } {
-  const limit = Math.min(parseInt(String(query.limit ?? '20'), 10) || 20, 100);
-  const offset = parseInt(String(query.offset ?? '0'), 10) || 0;
-  return { limit, offset };
 }
 
 /** Parses and validates a battle ID from a route param */
