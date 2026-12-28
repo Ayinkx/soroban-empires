@@ -312,7 +312,7 @@ impl ResourcesContract {
 
         verify_player_owns_system(&system, &player);
 
-        let cost = 100i128 * (system.upgrade_level + 1) as i128;
+        let cost = 100i128 * (system.upgrade_level as i128 + 1);
         let balance = Self::balance(env.clone(), player.clone(), ResourceType::Plasma);
 
         if balance < cost {
@@ -1344,5 +1344,220 @@ mod tests {
         fx.client.mint(&player, &ResourceType::Iron, &100);
 
         assert_eq!(fx.client.balance(&player, &ResourceType::Iron), 100);
+    }
+
+    // ── Trade offers ──────────────────────────────────────────────────────────
+
+    const EXPIRY: u64 = 1_000;
+
+    /// A maker holding 100 Iron and a taker holding 100 Energy.
+    fn setup_traders(env: &Env) -> (MiningFixture<'_>, Address, Address) {
+        let fx = setup_mining(env);
+        let maker = Address::generate(env);
+        let taker = Address::generate(env);
+        fx.client.mint(&maker, &ResourceType::Iron, &100);
+        fx.client.mint(&taker, &ResourceType::Energy, &100);
+        (fx, maker, taker)
+    }
+
+    /// Offers 40 of the maker's Iron for 25 Energy.
+    fn offer_iron(fx: &MiningFixture<'_>, maker: &Address, expires_at: u64) -> u64 {
+        fx.client.create_trade_offer(
+            maker,
+            &ResourceType::Iron,
+            &40,
+            &ResourceType::Energy,
+            &25,
+            &expires_at,
+        )
+    }
+
+    #[test]
+    fn creating_an_offer_moves_the_offered_amount_into_escrow() {
+        let env = Env::default();
+        let (fx, maker, _) = setup_traders(&env);
+
+        let offer_id = offer_iron(&fx, &maker, EXPIRY);
+
+        assert_eq!(fx.client.balance(&maker, &ResourceType::Iron), 60);
+        assert_eq!(
+            fx.client.balance(&fx.client.address, &ResourceType::Iron),
+            40
+        );
+        let open = fx.client.get_open_trade_offers(&0, &10);
+        assert_eq!(open.len(), 1);
+        assert_eq!(open.get(0).unwrap().offer_id, offer_id);
+        assert_eq!(open.get(0).unwrap().status, TradeStatus::Open);
+    }
+
+    #[test]
+    fn accepting_an_offer_swaps_both_resources_and_empties_the_escrow() {
+        let env = Env::default();
+        let (fx, maker, taker) = setup_traders(&env);
+        let offer_id = offer_iron(&fx, &maker, EXPIRY);
+
+        fx.client.accept_trade_offer(&taker, &offer_id);
+
+        assert_eq!(fx.client.balance(&maker, &ResourceType::Iron), 60);
+        assert_eq!(fx.client.balance(&maker, &ResourceType::Energy), 25);
+        assert_eq!(fx.client.balance(&taker, &ResourceType::Iron), 40);
+        assert_eq!(fx.client.balance(&taker, &ResourceType::Energy), 75);
+        assert_eq!(
+            fx.client.balance(&fx.client.address, &ResourceType::Iron),
+            0
+        );
+        assert_eq!(fx.client.get_open_trade_offers(&0, &10).len(), 0);
+    }
+
+    #[test]
+    fn cancelling_an_offer_refunds_the_escrow_and_closes_it() {
+        let env = Env::default();
+        let (fx, maker, _) = setup_traders(&env);
+        let offer_id = offer_iron(&fx, &maker, EXPIRY);
+
+        fx.client.cancel_trade_offer(&maker, &offer_id);
+
+        assert_eq!(fx.client.balance(&maker, &ResourceType::Iron), 100);
+        assert_eq!(fx.client.get_open_trade_offers(&0, &10).len(), 0);
+    }
+
+    #[test]
+    fn an_expired_offer_can_still_be_cancelled_for_a_refund() {
+        let env = Env::default();
+        let (fx, maker, _) = setup_traders(&env);
+        let offer_id = offer_iron(&fx, &maker, EXPIRY);
+        env.ledger().set_timestamp(EXPIRY + 1);
+
+        fx.client.cancel_trade_offer(&maker, &offer_id);
+
+        assert_eq!(fx.client.balance(&maker, &ResourceType::Iron), 100);
+    }
+
+    #[test]
+    #[should_panic(expected = "trade resources must differ")]
+    fn an_offer_for_the_same_resource_is_rejected() {
+        let env = Env::default();
+        let (fx, maker, _) = setup_traders(&env);
+
+        fx.client.create_trade_offer(
+            &maker,
+            &ResourceType::Iron,
+            &1,
+            &ResourceType::Iron,
+            &1,
+            &EXPIRY,
+        );
+    }
+
+    #[test]
+    fn an_offer_with_a_zero_or_negative_amount_is_rejected() {
+        let env = Env::default();
+        let (fx, maker, _) = setup_traders(&env);
+
+        for (offered, wanted) in [(0, 1), (1, 0), (-5, 1), (1, -5)] {
+            let result = fx.client.try_create_trade_offer(
+                &maker,
+                &ResourceType::Iron,
+                &offered,
+                &ResourceType::Energy,
+                &wanted,
+                &EXPIRY,
+            );
+            assert!(result.is_err(), "accepted {offered} for {wanted}");
+        }
+        assert_eq!(fx.client.balance(&maker, &ResourceType::Iron), 100);
+    }
+
+    #[test]
+    #[should_panic(expected = "trade expiry must be in the future")]
+    fn an_offer_expiring_now_is_rejected() {
+        let env = Env::default();
+        let (fx, maker, _) = setup_traders(&env);
+        env.ledger().set_timestamp(EXPIRY);
+
+        offer_iron(&fx, &maker, EXPIRY);
+    }
+
+    #[test]
+    #[should_panic(expected = "trade offer expired")]
+    fn an_expired_offer_cannot_be_accepted() {
+        let env = Env::default();
+        let (fx, maker, taker) = setup_traders(&env);
+        let offer_id = offer_iron(&fx, &maker, EXPIRY);
+        env.ledger().set_timestamp(EXPIRY);
+
+        fx.client.accept_trade_offer(&taker, &offer_id);
+    }
+
+    #[test]
+    #[should_panic(expected = "cannot accept own trade offer")]
+    fn a_maker_cannot_accept_their_own_offer() {
+        let env = Env::default();
+        let (fx, maker, _) = setup_traders(&env);
+        let offer_id = offer_iron(&fx, &maker, EXPIRY);
+
+        fx.client.accept_trade_offer(&maker, &offer_id);
+    }
+
+    #[test]
+    #[should_panic(expected = "only the maker can cancel")]
+    fn nobody_else_can_cancel_an_offer() {
+        let env = Env::default();
+        let (fx, maker, taker) = setup_traders(&env);
+        let offer_id = offer_iron(&fx, &maker, EXPIRY);
+
+        fx.client.cancel_trade_offer(&taker, &offer_id);
+    }
+
+    #[test]
+    #[should_panic(expected = "trade offer is not open")]
+    fn an_offer_cannot_be_accepted_twice() {
+        let env = Env::default();
+        let (fx, maker, taker) = setup_traders(&env);
+        let offer_id = offer_iron(&fx, &maker, EXPIRY);
+        fx.client.accept_trade_offer(&taker, &offer_id);
+
+        fx.client.accept_trade_offer(&taker, &offer_id);
+    }
+
+    #[test]
+    fn open_offers_are_paged_and_leave_out_expired_ones() {
+        let env = Env::default();
+        let (fx, maker, _) = setup_traders(&env);
+        let mut ids = Vec::new(&env);
+        // The second offer expires first; the other three stay open.
+        for expires_at in [EXPIRY, 10, EXPIRY, EXPIRY] {
+            ids.push_back(fx.client.create_trade_offer(
+                &maker,
+                &ResourceType::Iron,
+                &1,
+                &ResourceType::Energy,
+                &1,
+                &expires_at,
+            ));
+        }
+        env.ledger().set_timestamp(10);
+
+        let page = |offset: u32, limit: u32| {
+            let mut found = Vec::new(&env);
+            for offer in fx.client.get_open_trade_offers(&offset, &limit).iter() {
+                found.push_back(offer.offer_id);
+            }
+            found
+        };
+        let id = |index: u32| ids.get(index).unwrap();
+        assert_eq!(page(0, 2), Vec::from_array(&env, [id(0), id(2)]));
+        assert_eq!(page(2, 2), Vec::from_array(&env, [id(3)]));
+        assert_eq!(page(3, 2).len(), 0);
+    }
+
+    #[test]
+    #[should_panic(expected = "trade page limit exceeded")]
+    fn a_page_larger_than_the_limit_is_rejected() {
+        let env = Env::default();
+        let (fx, _, _) = setup_traders(&env);
+
+        fx.client
+            .get_open_trade_offers(&0, &(MAX_TRADE_PAGE_SIZE + 1));
     }
 }

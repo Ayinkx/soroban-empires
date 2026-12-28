@@ -8,8 +8,8 @@ use battle::{BattleContract, BattleContractClient};
 use fleet::{FleetContract, FleetContractClient, UnitType, MOVE_COOLDOWN_SECONDS};
 use galaxy_map::{GalaxyMapContract, GalaxyMapContractClient};
 use resources::{ResourceType, ResourcesContract, ResourcesContractClient, MINING_PERIOD_SECONDS};
-use soroban_sdk::testutils::{Address as _, Ledger as _};
-use soroban_sdk::{vec, Address, Env};
+use soroban_sdk::testutils::{Address as _, Ledger as _, MockAuth, MockAuthInvoke};
+use soroban_sdk::{vec, Address, Env, IntoVal};
 
 /// Side length of the grid; 3×3 gives systems 0–8.
 const GRID_SIZE: u32 = 3;
@@ -20,6 +20,7 @@ struct World<'a> {
     resources: ResourcesContractClient<'a>,
     fleet: FleetContractClient<'a>,
     battle: BattleContractClient<'a>,
+    plasma: Address,
 }
 
 /// Registers all four contracts in `env` and runs their `initialize` calls.
@@ -50,6 +51,7 @@ fn deploy_world(env: &Env) -> World<'_> {
         &plasma.address(),
     );
     resources.set_galaxy_map(&admin, &galaxy_id);
+    galaxy.set_resources_contract(&admin, &resources_id);
     fleet.initialize(&admin, &resources_id, &galaxy_id);
     battle.initialize(&admin, &galaxy_id, &fleet_id);
     galaxy.set_battle_contract(&admin, &battle_id);
@@ -60,6 +62,7 @@ fn deploy_world(env: &Env) -> World<'_> {
         resources,
         fleet,
         battle,
+        plasma: plasma.address(),
     }
 }
 
@@ -136,4 +139,72 @@ fn full_loop_runs_across_all_four_contracts_in_one_env() {
         world.resources.balance(&attacker, &ResourceType::Energy),
         600
     );
+}
+
+/// Calling galaxy-map directly, with only the player's signature, must not
+/// upgrade a system: that would skip the Plasma cost charged by `resources`.
+#[test]
+fn a_player_cannot_upgrade_a_system_without_paying_plasma() {
+    let env = Env::default();
+    let world = deploy_world(&env);
+    let player = Address::generate(&env);
+    let system_id = 0u32;
+    world.galaxy.claim_system(&player, &system_id);
+
+    let result = world
+        .galaxy
+        .mock_auths(&[MockAuth {
+            address: &player,
+            invoke: &MockAuthInvoke {
+                contract: &world.galaxy.address,
+                fn_name: "upgrade_system",
+                args: (player.clone(), system_id).into_val(&env),
+                sub_invokes: &[],
+            },
+        }])
+        .try_upgrade_system(&player, &system_id);
+
+    assert!(result.is_err());
+    assert_eq!(world.galaxy.get_system(&system_id).upgrade_level, 0);
+}
+
+/// The paid route: the player signs one call to `resources`, which burns the
+/// Plasma and then upgrades the system in galaxy-map.
+#[test]
+fn upgrading_a_system_through_resources_costs_plasma() {
+    let env = Env::default();
+    let world = deploy_world(&env);
+    let player = Address::generate(&env);
+    let system_id = 0u32;
+    world.galaxy.claim_system(&player, &system_id);
+    world.resources.mint(&player, &ResourceType::Plasma, &150);
+
+    world
+        .resources
+        .mock_auths(&[MockAuth {
+            address: &player,
+            invoke: &MockAuthInvoke {
+                contract: &world.resources.address,
+                fn_name: "upgrade_system",
+                args: (player.clone(), system_id).into_val(&env),
+                sub_invokes: &[
+                    MockAuthInvoke {
+                        contract: &world.plasma,
+                        fn_name: "burn",
+                        args: (player.clone(), 100i128).into_val(&env),
+                        sub_invokes: &[],
+                    },
+                    MockAuthInvoke {
+                        contract: &world.galaxy.address,
+                        fn_name: "upgrade_system",
+                        args: (player.clone(), system_id).into_val(&env),
+                        sub_invokes: &[],
+                    },
+                ],
+            },
+        }])
+        .upgrade_system(&player, &system_id);
+
+    assert_eq!(world.galaxy.get_system(&system_id).upgrade_level, 1);
+    assert_eq!(world.resources.balance(&player, &ResourceType::Plasma), 50);
 }

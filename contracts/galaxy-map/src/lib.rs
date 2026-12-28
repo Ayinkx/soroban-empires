@@ -20,6 +20,8 @@ pub enum DataKey {
     PlayerAlliance(Address),
     NextAllianceId,
     Paused,
+    ResourcesContract,
+    ActiveEvent,
 }
 
 // ── Event Types ───────────────────────────────────────────────────────────────
@@ -57,6 +59,23 @@ pub struct StarSystem {
     pub defense_rating: u32,
     pub last_claimed: u64,
     pub upgrade_level: u32,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, PartialEq)]
+pub enum GalaxyEventKind {
+    PirateRaid,
+    ResourceSurge,
+}
+
+/// The random event currently affecting a system. `magnitude` is the change
+/// that was really applied, so ending the event restores the exact stat.
+#[contracttype]
+#[derive(Clone, Debug, PartialEq)]
+pub struct ActiveEvent {
+    pub system_id: u32,
+    pub kind: GalaxyEventKind,
+    pub magnitude: u32,
 }
 
 #[contracttype]
@@ -233,10 +252,19 @@ impl GalaxyMapContract {
 
     /// Upgrade a system's defense by one level, costing 100 * (level + 1) Plasma.
     ///
+    /// Players upgrade through `resources.upgrade_system`, which burns the
+    /// Plasma and then calls this. A direct call is rejected, because it would
+    /// raise the level without anyone paying for it.
+    ///
+    /// # Panics
+    /// * `"resources contract not set"` before [`Self::set_resources_contract`] has been called.
+    /// * `"system is at the maximum upgrade level"` when `upgrade_level` is `u32::MAX`.
+    ///
     /// # Events
     /// Emits `(symbol_short!("upgraded"), player)` with payload `(system_id, next_level, cost)`.
     pub fn upgrade_system(env: Env, player: Address, system_id: u32) {
         player.require_auth();
+        require_call_from_resources_contract(&env);
         require_not_paused(&env);
 
         let mut system: StarSystem = env
@@ -247,7 +275,10 @@ impl GalaxyMapContract {
 
         verify_system_is_owned_by(&system, &player);
 
-        let next_level = system.upgrade_level + 1;
+        let next_level = system
+            .upgrade_level
+            .checked_add(1)
+            .expect("system is at the maximum upgrade level");
         let cost = 100u128 * next_level as u128;
 
         system.upgrade_level = next_level;
@@ -261,6 +292,16 @@ impl GalaxyMapContract {
             (symbol_short!("upgraded"), player),
             (system_id, next_level, cost),
         );
+    }
+
+    /// Registers the resources contract allowed to call `upgrade_system`. Admin only.
+    pub fn set_resources_contract(env: Env, caller: Address, resources_contract: Address) {
+        caller.require_auth();
+        verify_caller_is_admin(&env, &caller);
+
+        env.storage()
+            .instance()
+            .set(&DataKey::ResourcesContract, &resources_contract);
     }
 
     /// Registers the battle contract allowed to call `transfer_ownership_after_battle`. Admin only.
@@ -322,13 +363,21 @@ impl GalaxyMapContract {
     /// - **resource_surge**: increases the targeted system's `resource_yield` by
     ///   [`SURGE_YIELD_BONUS`] and emits a `resource_surge` event.
     ///
+    /// Each effect lasts until the next event: triggering one first restores the
+    /// system changed by the event before it. See [`Self::get_active_event`].
+    ///
     /// A cooldown of [`EVENT_COOLDOWN_LEDGERS`] prevents back-to-back triggers in
     /// the same hour. Any caller may invoke this, but nothing happens if the
     /// cooldown has not elapsed since the last event.
     ///
     /// Returns `true` when an event was triggered, `false` when the cooldown
     /// skipped the call.
+    ///
+    /// # Panics
+    /// Panics with `"contract is paused"` while the contract is paused.
     pub fn trigger_random_event(env: Env) -> bool {
+        require_not_paused(&env);
+
         let current_ledger = env.ledger().sequence();
         let last: u32 = env
             .storage()
@@ -350,6 +399,8 @@ impl GalaxyMapContract {
             return false;
         }
 
+        end_active_event(&env);
+
         let total_systems = grid_size * grid_size;
 
         // Soroban Prng is seeded by the current ledger + contract address,
@@ -363,13 +414,13 @@ impl GalaxyMapContract {
             .get(&DataKey::System(system_id))
             .expect("system not found");
 
-        if event_roll == 0 {
+        let (kind, magnitude) = if event_roll == 0 {
             // Pirate raid: reduce defense, floor at 1.
             let new_defense = system
                 .defense_rating
                 .saturating_sub(RAID_DEFENSE_PENALTY)
                 .max(1);
-            let magnitude = system.defense_rating - new_defense;
+            let magnitude = system.defense_rating.saturating_sub(new_defense);
             system.defense_rating = new_defense;
             env.storage()
                 .persistent()
@@ -377,24 +428,40 @@ impl GalaxyMapContract {
 
             env.events()
                 .publish((Symbol::new(&env, "pirate_raid"), system_id), magnitude);
+            (GalaxyEventKind::PirateRaid, magnitude)
         } else {
             // Resource surge: increase yield.
-            system.resource_yield += SURGE_YIELD_BONUS;
+            let new_yield = system.resource_yield.saturating_add(SURGE_YIELD_BONUS);
+            let magnitude = new_yield - system.resource_yield;
+            system.resource_yield = new_yield;
             env.storage()
                 .persistent()
                 .set(&DataKey::System(system_id), &system);
 
-            env.events().publish(
-                (Symbol::new(&env, "resource_surge"), system_id),
-                SURGE_YIELD_BONUS,
-            );
-        }
+            env.events()
+                .publish((Symbol::new(&env, "resource_surge"), system_id), magnitude);
+            (GalaxyEventKind::ResourceSurge, magnitude)
+        };
+
+        env.storage().instance().set(
+            &DataKey::ActiveEvent,
+            &ActiveEvent {
+                system_id,
+                kind,
+                magnitude,
+            },
+        );
 
         env.storage()
             .instance()
             .set(&DataKey::LastEventLedger, &current_ledger);
 
         true
+    }
+
+    /// Returns the random event currently in effect, if there is one.
+    pub fn get_active_event(env: Env) -> Option<ActiveEvent> {
+        env.storage().instance().get(&DataKey::ActiveEvent)
     }
 
     pub fn get_system(env: Env, system_id: u32) -> StarSystem {
@@ -438,8 +505,8 @@ impl GalaxyMapContract {
             .expect("not initialized")
     }
 
-    /// Clears `owner` and `last_claimed` on every system in the grid, for a
-    /// new season. Admin only. Loops the same way as `initialize`, so it is
+    /// Clears `owner` and `last_claimed` on every system in the grid, and each
+    /// former owner's system list, for a new season. Admin only. Loops the same way as `initialize`, so it is
     /// bounded by the same `MAX_GRID_SIZE` resource-cost ceiling.
     pub fn reset_season(env: Env, caller: Address) {
         caller.require_auth();
@@ -459,13 +526,20 @@ impl GalaxyMapContract {
                 .persistent()
                 .get(&DataKey::System(id))
                 .expect("system not found");
-            system.owner = None;
+            if let Some(owner) = system.owner.take() {
+                env.storage()
+                    .persistent()
+                    .remove(&DataKey::PlayerSystems(owner));
+            }
             system.last_claimed = 0;
             env.storage()
                 .persistent()
                 .set(&DataKey::System(id), &system);
             id += 1;
         }
+
+        env.events()
+            .publish((Symbol::new(&env, "season_reset"), caller), total);
     }
 
     /// Create a new alliance. The caller becomes the leader and first member.
@@ -619,7 +693,7 @@ impl GalaxyMapContract {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-/// Panics unless `caller` owns the system; returns the owner on success.
+/// Panics with `"caller is not the admin"` unless `caller` is the stored admin.
 fn verify_caller_is_admin(env: &Env, caller: &Address) {
     let admin: Address = env
         .storage()
@@ -644,6 +718,42 @@ fn require_not_paused(env: &Env) {
     }
 }
 
+/// Panics unless the registered resources contract made this call.
+///
+/// A contract address authorizes a call only by being its direct caller, so no
+/// player can satisfy this with a signature.
+fn require_call_from_resources_contract(env: &Env) {
+    let resources_contract: Address = env
+        .storage()
+        .instance()
+        .get(&DataKey::ResourcesContract)
+        .expect("resources contract not set");
+    resources_contract.require_auth();
+}
+
+/// Undoes the stat change of the random event in effect, if there is one.
+fn end_active_event(env: &Env) {
+    let active: Option<ActiveEvent> = env.storage().instance().get(&DataKey::ActiveEvent);
+    let Some(event) = active else { return };
+
+    let key = DataKey::System(event.system_id);
+    let mut system: StarSystem = env
+        .storage()
+        .persistent()
+        .get(&key)
+        .expect("system not found");
+    match event.kind {
+        GalaxyEventKind::PirateRaid => {
+            system.defense_rating = system.defense_rating.saturating_add(event.magnitude);
+        }
+        GalaxyEventKind::ResourceSurge => {
+            system.resource_yield = system.resource_yield.saturating_sub(event.magnitude);
+        }
+    }
+    env.storage().persistent().set(&key, &system);
+    env.storage().instance().remove(&DataKey::ActiveEvent);
+}
+
 fn verify_caller_is_battle_contract(env: &Env, caller: &Address) {
     let battle_contract: Address = env
         .storage()
@@ -655,6 +765,7 @@ fn verify_caller_is_battle_contract(env: &Env, caller: &Address) {
     }
 }
 
+/// Panics unless `caller` owns the system; returns the owner on success.
 fn verify_system_is_owned_by(system: &StarSystem, caller: &Address) -> Address {
     match &system.owner {
         None => panic!("system is not owned"),
@@ -683,9 +794,12 @@ fn remove_system_from_player_list(env: &Env, player: &Address, system_id: u32) {
     if let Some(index) = systems.first_index_of(system_id) {
         systems.remove(index);
     }
-    env.storage()
-        .persistent()
-        .set(&DataKey::PlayerSystems(player.clone()), &systems);
+    let key = DataKey::PlayerSystems(player.clone());
+    if systems.is_empty() {
+        env.storage().persistent().remove(&key);
+    } else {
+        env.storage().persistent().set(&key, &systems);
+    }
 }
 
 #[cfg(test)]
@@ -701,6 +815,7 @@ mod tests {
         let client = GalaxyMapContractClient::new(env, &contract_id);
         let admin = Address::generate(env);
         client.initialize(&admin, &4);
+        client.set_resources_contract(&admin, &Address::generate(env));
         (client, admin)
     }
 
@@ -1672,5 +1787,266 @@ mod tests {
             }));
             assert!(result.is_err());
         }
+    }
+
+    // ── Upgrade limits and access ─────────────────────────────────────────────
+
+    /// Overwrites a stored system, to reach states play cannot reach quickly.
+    fn put_system(env: &Env, contract: &Address, system_id: u32, system: &StarSystem) {
+        env.as_contract(contract, || {
+            env.storage()
+                .persistent()
+                .set(&DataKey::System(system_id), system);
+        });
+    }
+
+    #[test]
+    fn upgrade_system_works_just_below_the_maximum_level() {
+        let env = Env::default();
+        let (client, _) = setup_galaxy(&env);
+        let player = Address::generate(&env);
+        client.claim_system(&player, &0);
+        let mut system = client.get_system(&0);
+        system.upgrade_level = u32::MAX - 1;
+        put_system(&env, &client.address, 0, &system);
+
+        client.upgrade_system(&player, &0);
+
+        assert_eq!(client.get_system(&0).upgrade_level, u32::MAX);
+    }
+
+    #[test]
+    #[should_panic(expected = "system is at the maximum upgrade level")]
+    fn upgrade_system_panics_at_the_maximum_level() {
+        let env = Env::default();
+        let (client, _) = setup_galaxy(&env);
+        let player = Address::generate(&env);
+        client.claim_system(&player, &0);
+        let mut system = client.get_system(&0);
+        system.upgrade_level = u32::MAX;
+        put_system(&env, &client.address, 0, &system);
+
+        client.upgrade_system(&player, &0);
+    }
+
+    #[test]
+    #[should_panic(expected = "resources contract not set")]
+    fn upgrade_system_panics_when_no_resources_contract_is_registered() {
+        let env = Env::default();
+        env.mock_all_auths();
+        let contract_id = env.register(GalaxyMapContract, ());
+        let client = GalaxyMapContractClient::new(&env, &contract_id);
+        client.initialize(&Address::generate(&env), &2);
+        let player = Address::generate(&env);
+        client.claim_system(&player, &0);
+
+        client.upgrade_system(&player, &0);
+    }
+
+    #[test]
+    #[should_panic(expected = "caller is not the admin")]
+    fn set_resources_contract_panics_for_non_admin_caller() {
+        let env = Env::default();
+        let (client, _) = setup_galaxy(&env);
+        let stranger = Address::generate(&env);
+
+        client.set_resources_contract(&stranger, &stranger);
+    }
+
+    // ── Random events ─────────────────────────────────────────────────────────
+
+    /// A 4×4 galaxy whose entries outlive the many cooldowns these tests skip.
+    fn setup_long_lived_galaxy(env: &Env) -> (GalaxyMapContractClient<'_>, Address) {
+        env.ledger()
+            .with_mut(|ledger| ledger.min_persistent_entry_ttl = 1_000_000);
+        setup_galaxy(env)
+    }
+
+    fn trigger_after_cooldown(env: &Env, client: &GalaxyMapContractClient<'_>) {
+        let next = env.ledger().sequence() + EVENT_COOLDOWN_LEDGERS;
+        env.ledger().set_sequence_number(next);
+        assert!(client.trigger_random_event());
+    }
+
+    fn stats(client: &GalaxyMapContractClient<'_>) -> std::vec::Vec<(u32, u32)> {
+        (0..16)
+            .map(|id| client.get_system(&id))
+            .map(|system| (system.defense_rating, system.resource_yield))
+            .collect()
+    }
+
+    #[test]
+    fn a_random_event_changes_only_the_system_it_reports() {
+        let env = Env::default();
+        let (client, _) = setup_long_lived_galaxy(&env);
+        let mut expected = stats(&client);
+        assert_eq!(client.get_active_event(), None);
+
+        trigger_after_cooldown(&env, &client);
+
+        let event = client.get_active_event().unwrap();
+        let (defense, resource_yield) = &mut expected[event.system_id as usize];
+        match event.kind {
+            GalaxyEventKind::PirateRaid => *defense -= event.magnitude,
+            GalaxyEventKind::ResourceSurge => *resource_yield += event.magnitude,
+        }
+        assert_eq!(stats(&client), expected);
+    }
+
+    #[test]
+    fn a_new_random_event_undoes_the_previous_one() {
+        let env = Env::default();
+        let (client, _) = setup_long_lived_galaxy(&env);
+        let original = stats(&client);
+        let (mut raids, mut surges) = (0, 0);
+
+        for _ in 0..40 {
+            trigger_after_cooldown(&env, &client);
+
+            let event = client.get_active_event().unwrap();
+            match event.kind {
+                GalaxyEventKind::PirateRaid => raids += 1,
+                GalaxyEventKind::ResourceSurge => surges += 1,
+            }
+            for (id, (now, before)) in stats(&client).iter().zip(&original).enumerate() {
+                if id as u32 != event.system_id {
+                    assert_eq!(now, before, "system {id} kept an old event's effect");
+                }
+            }
+        }
+
+        // Both kinds must have happened for the loop to have tested both undos.
+        assert!(raids > 0 && surges > 0);
+    }
+
+    #[test]
+    fn an_upgrade_bought_during_an_event_survives_the_end_of_it() {
+        let env = Env::default();
+        let (client, _) = setup_long_lived_galaxy(&env);
+        let player = Address::generate(&env);
+        let original = stats(&client);
+        trigger_after_cooldown(&env, &client);
+        let affected = client.get_active_event().unwrap().system_id;
+        client.claim_system(&player, &affected);
+        client.upgrade_system(&player, &affected);
+
+        // Wait for an event to land somewhere else.
+        while client.get_active_event().unwrap().system_id == affected {
+            trigger_after_cooldown(&env, &client);
+        }
+
+        let (defense, resource_yield) = original[affected as usize];
+        let system = client.get_system(&affected);
+        assert_eq!(system.defense_rating, defense + 2);
+        assert_eq!(system.resource_yield, resource_yield + 5);
+    }
+
+    #[test]
+    fn a_surge_on_a_system_at_the_maximum_yield_does_not_overflow() {
+        let env = Env::default();
+        let (client, _) = setup_long_lived_galaxy(&env);
+        for id in 0..16 {
+            let mut system = client.get_system(&id);
+            system.resource_yield = u32::MAX;
+            put_system(&env, &client.address, id, &system);
+        }
+
+        let mut surges = 0;
+        for _ in 0..40 {
+            trigger_after_cooldown(&env, &client);
+            if client.get_active_event().unwrap().kind == GalaxyEventKind::ResourceSurge {
+                surges += 1;
+            }
+            assert!(stats(&client).iter().all(|(_, y)| *y == u32::MAX));
+        }
+        assert!(surges > 0);
+    }
+
+    #[test]
+    fn a_random_event_is_rejected_while_paused_and_changes_nothing() {
+        let env = Env::default();
+        let (client, admin) = setup_long_lived_galaxy(&env);
+        let original = stats(&client);
+        env.ledger().set_sequence_number(EVENT_COOLDOWN_LEDGERS);
+        client.pause(&admin);
+
+        assert!(client.try_trigger_random_event().is_err());
+
+        assert_eq!(stats(&client), original);
+        assert_eq!(client.get_active_event(), None);
+    }
+
+    #[test]
+    #[should_panic(expected = "contract is paused")]
+    fn trigger_random_event_panics_when_paused() {
+        let env = Env::default();
+        let (client, admin) = setup_galaxy(&env);
+        client.pause(&admin);
+
+        client.trigger_random_event();
+    }
+
+    // ── Player system lists ───────────────────────────────────────────────────
+
+    fn has_player_list(env: &Env, contract: &Address, player: &Address) -> bool {
+        env.as_contract(contract, || {
+            env.storage()
+                .persistent()
+                .has(&DataKey::PlayerSystems(player.clone()))
+        })
+    }
+
+    #[test]
+    fn abandoning_the_last_system_removes_the_stored_list() {
+        let env = Env::default();
+        let (client, _) = setup_galaxy(&env);
+        let player = Address::generate(&env);
+        client.claim_system(&player, &0);
+        client.claim_system(&player, &1);
+
+        client.abandon_system(&player, &0);
+        assert!(has_player_list(&env, &client.address, &player));
+
+        client.abandon_system(&player, &1);
+        assert!(!has_player_list(&env, &client.address, &player));
+        assert_eq!(client.get_player_systems(&player).len(), 0);
+    }
+
+    #[test]
+    fn reset_season_emits_season_reset_event() {
+        let env = Env::default();
+        let (client, admin) = setup_galaxy(&env);
+        let grid_size = client.get_grid_size();
+
+        client.reset_season(&admin);
+
+        let (contract, topics, data) = env.events().all().last().unwrap();
+        assert_eq!(contract, client.address);
+        assert_eq!(
+            topics,
+            (Symbol::new(&env, "season_reset"), admin).into_val(&env)
+        );
+        let total: u32 = data.into_val(&env);
+        assert_eq!(total, grid_size * grid_size);
+    }
+
+    #[test]
+    fn reset_season_clears_every_players_system_list() {
+        let env = Env::default();
+        let (client, admin) = setup_galaxy(&env);
+        let alice = Address::generate(&env);
+        let bob = Address::generate(&env);
+        client.claim_system(&alice, &0);
+        client.claim_system(&alice, &1);
+        client.claim_system(&bob, &2);
+
+        client.reset_season(&admin);
+
+        assert_eq!(client.get_player_systems(&alice).len(), 0);
+        assert_eq!(client.get_player_systems(&bob).len(), 0);
+
+        // A system claimed again in the new season is listed once, not twice.
+        client.claim_system(&alice, &0);
+        assert_eq!(client.get_player_systems(&alice), vec![&env, 0u32]);
     }
 }
