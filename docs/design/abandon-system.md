@@ -1,6 +1,8 @@
 # Design proposal: voluntarily abandon a claimed system (#299)
 
-Status: **proposal, for discussion in issue #299.** Nothing here is implemented.
+Status: **partly implemented.** `abandon_system` exists in galaxy-map, the SDK and the
+frontend, without the reclaim cooldown discussed below. The event is named
+`system_abandoned`.
 
 ## Problem
 

@@ -45,7 +45,7 @@ Upgrading a system provides the following compounding benefits:
 
 ## 4. Execution Model
 
-- **Transaction Execution:** Instant on-chain state transition via `galaxy-map.upgrade_system(player, system_id)`.
+- **Transaction Execution:** Instant on-chain state transition via `resources.upgrade_system(player, system_id)`, which burns the Plasma and then calls `galaxy-map.upgrade_system`. `galaxy-map` accepts that call only from the registered `resources` contract.
 - **Authorization:** Only the verified `owner` of the system may initiate an upgrade (`player.require_auth()`).
 - **Cooldown / Locks:** A system undergoing battle or transfer cannot be upgraded simultaneously.
 

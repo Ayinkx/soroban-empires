@@ -74,4 +74,4 @@ With SACs:
 - [Stellar Documentation: Custom Assets](https://developers.stellar.org/docs/learn/stellar-basics/custom-assets)
 - [StellarDEX](https://stellar.expert/explore/public)
 - GitHub Issue: [#17 — Resource model decision](https://github.com/Ayinkx/soroban-empires/issues/17)
-- Code: [contracts/resources/src/lib.rs](../../../contracts/resources/src/lib.rs)
+- Code: [contracts/resources/src/lib.rs](../../contracts/resources/src/lib.rs)

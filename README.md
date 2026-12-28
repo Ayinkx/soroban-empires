@@ -11,9 +11,9 @@
 
 ---
 
-## 🚀 Live on Testnet
+## 🚀 Testnet
 
-The game is deployed and running on Stellar testnet (deployed 12 October 2026, grid size 8×8). You can inspect every contract directly on [Stellar Expert](https://stellar.expert/explorer/testnet):
+These testnet contracts are the 12 October 2026 deployment (grid size 8×8) of [Starbound Realms](https://github.com/OlaGreat/starbound-realms), the project this one started from. They are **older than the contracts in this repository**: trading, alliances, system upgrades and other newer functions are missing there. To play the current version, deploy it with [`./scripts/setup-testnet.sh`](scripts/setup-testnet.sh).
 
 | Contract     | Address                                                    | Explorer                                                                                                            |
 | ------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -32,7 +32,7 @@ Resource tokens (Stellar Asset Contracts, administered by the `resources` contra
 
 Network: `Test SDF Network ; September 2015` — RPC: `https://soroban-testnet.stellar.org`
 
-To use these addresses locally, copy `.env.testnet` into your `backend/.env` and `frontend/.env`.
+To browse the older deployment locally, copy `.env.testnet` into your `backend/.env` and `frontend/.env`.
 
 ---
 
@@ -40,7 +40,7 @@ To use these addresses locally, copy `.env.testnet` into your `backend/.env` and
 
 Soroban Empires is a turn-based, on-chain strategy game where players compete for control of a procedurally generated galaxy. Every action — claiming a star system, mining resources, building a fleet, initiating a battle — is a transaction on the Stellar blockchain, executed by Soroban smart contracts.
 
-There is no central server controlling game state. No admin key that can alter outcomes. No hidden logic. The galaxy is on-chain, open, and permanent.
+Game state lives in the contracts, not on a central server, and every move can be checked on-chain. The contracts do have an admin account: it can mint resources, pause the game, reset a season, and choose which contracts are trusted. The [threat model](docs/threat-model.md) covers what that means for players.
 
 **Game loop in one sentence:** Claim star systems → mine their resources → build fleets → conquer neighbors → dominate the galaxy.
 
@@ -237,10 +237,12 @@ This script will:
 
 - Create a testnet keypair
 - Fund it via Friendbot
-- Build and deploy all four Soroban contracts
+- Build and deploy all four Soroban contracts, then connect them to each other
 - Write deployed contract IDs to `.env` files
 
 ### 5. Start the backend
+
+With Docker running, `./scripts/dev.sh` does steps 5 and 6 for you, including the database migrations. To start them by hand:
 
 ```bash
 cd backend
@@ -268,7 +270,7 @@ CI runs the same commands on every push and pull request:
 pnpm exec prettier --check .
 pnpm lint
 
-# SDK, backend and frontend unit tests + type checks
+# SDK, backend and frontend unit tests + type checks (`pnpm test` in the repo root runs all three suites)
 (cd sdk && pnpm test && pnpm exec tsc --noEmit && pnpm run build)
 (cd backend && pnpm test && pnpm exec tsc --noEmit)
 (cd frontend && pnpm run build && pnpm test && pnpm exec tsc --noEmit)
@@ -285,7 +287,7 @@ cargo audit
 (cd frontend && pnpm test:e2e)
 ```
 
-The backend's full-stack integration test needs Postgres: set `INTEGRATION_DATABASE_URL`, or have Docker available so it can start the compose service itself.
+The backend's full-stack integration test uses the Postgres in `INTEGRATION_DATABASE_URL` if that is set, or the compose service if Docker is running. Without either, it uses an in-memory Postgres.
 
 ---
 
@@ -341,7 +343,7 @@ New to the project? Start here:
 - [x] Frontend — galaxy map renderer
 - [x] Frontend — fleet builder UI
 - [x] Frontend — battle log & wallet integration
-- [x] Testnet deployment — live, see [Live on Testnet](#-live-on-testnet) above
+- [ ] Testnet deployment of the current contracts — see [Testnet](#-testnet) above
 - [ ] Mainnet launch — see [Mainnet Migration Plan](docs/mainnet-migration-plan.md)
 
 ---

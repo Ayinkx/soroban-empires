@@ -10,6 +10,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **Trading in the game** — the trade screen creates, accepts and cancels offers with a wallet signature, lets the player choose when an offer expires, and lists the player's own offers, including expired ones that can be cancelled for a refund
+- **`GalaxyClient.abandonSystem`** and a working "abandon" button in the frontend (#102)
+- **`set_resources_contract`** on galaxy-map, called by both deployment scripts
+- **`get_active_event`** on galaxy-map, which returns the raid or surge currently affecting a system
+- **`season_reset` event** on galaxy-map
+- **Real SQL in the backend tests** — an in-memory Postgres (PGlite) runs the migrations and queries, so the full-stack test no longer needs Docker
+- `pnpm-lock.yaml` is committed, so every install gets the same packages
+- Skip link and `<main>` landmark (#99), and empty states for fleet and resources (#119)
 - **SECURITY.md** — private vulnerability reporting path (GitHub security advisory) and a testnet-only scope statement (#109)
 - **Stellar/Soroban glossary** — `docs/glossary.md` defines every chain-specific term used across the docs, each linked to official Stellar docs (#110)
 - **Pull request template** — `.github/PULL_REQUEST_TEMPLATE.md` prompts for the linked issue, tests, TDD, and mutation testing (#111)
@@ -21,11 +29,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
+- **Breaking (contracts):** galaxy-map must be told its resources contract with `set_resources_contract` before systems can be upgraded
+- **Breaking (API):** `/trades` is read-only. Offers are made on-chain, where the contract holds the resources
+- **Breaking (SDK):** `TradeClient` always needs a signer and an expiry (#123, #129), alliance IDs are `u32` numbers (#124), `leaveAlliance` takes no alliance ID (#125), and `createAlliance` returns the new ID (#128)
+- Invalid `limit` and `offset` values get a 400 (#65), and the leaderboards honour `limit` (#68)
+- CI cancels outdated runs (#165) and every job has a time limit (#166)
 - `docker-compose.yml` Postgres host port is configurable via `POSTGRES_PORT` and the service has a `pg_isready` healthcheck (#309)
 - `startIndexer` accepts `allowHttp` for local/test RPC endpoints (#309)
 
 ### Fixed
 
+- **Free upgrades** — any player could call `upgrade_system` on galaxy-map directly and pay no Plasma. Only the resources contract can call it now
+- **Raids and surges never ended** — their effect on a system is now undone when the next event is due
+- **Season reset** left players listed as owners of systems they no longer had
+- **Empty galaxy on a new deployment** — nothing ever created the star systems in the database, so `/galaxy` stayed empty. The indexer now reads them from the contract
+- **The indexer could not start on a new database** — it asked for a ledger that Soroban RPC rejects
+- **The indexer rejected resource and unit events**, because Soroban enums decode to arrays
+- **Events counted twice** when a poll cycle failed halfway or was slower than the poll interval
+- The backend ignored its `.env` file
+- Overflow and pause guards in the contracts (#31, #32, #33, #43, #46, #49, #56)
+- Error responses no longer leak internal messages (#62), and malformed JSON gets a 400 (#63)
+- Battle results count towards wins and losses (#84)
+- The backend survives a dropped database connection (#79), and is ready without an indexer (#80)
+- `GalaxyClient` returns `resourceType` as a string (#122), and addresses with a wrong checksum are rejected (#133)
+- Frontend fixes: #88, #93, #94, #98, #100, #104, #111, #113
+- Scripts are executable, and `dev.sh` (#171) and `benchmark-resources.sh` (#172) work again
+- Known vulnerabilities in npm and Cargo dependencies
+- Documentation that described features or guarantees the game does not have
 - **resources contract builds and lints again** — `upgrade_system` passed `&Env` to `balance`, the test `StarSystem` mock was missing `upgrade_level`, and `burn_plasma` had two `needless_borrow` clippy errors; all were blocking `cargo test` for the package (#137)
 - Fleet contract test mock `StarSystem` was missing `upgrade_level`, so the fleet tests did not compile (#308)
 

@@ -125,7 +125,11 @@ Star systems can be upgraded to increase their defensive capability using plasma
 
 **Upgrade mechanic:**
 
-When a system is upgraded via `galaxy-map.upgrade_system`, its `upgrade_level` increases by 1. Each upgrade level adds **5 defense points** to the system during combat.
+The owner calls `resources.upgrade_system`, which burns `100 × next level` Plasma and then has `galaxy-map` apply the upgrade. `galaxy-map` refuses the same call from anyone else, so the cost cannot be skipped. Each upgrade adds:
+
+- **2** to the system's `defense_rating`
+- **5** to its `resource_yield`
+- **1** to its `upgrade_level`, which counts for **5 more defense points** in combat
 
 **Formula:**
 
@@ -136,8 +140,8 @@ system_defense = system.defense_rating + (system.upgrade_level * 5)
 **Example:**
 
 - A system with `defense_rating: 10` and `upgrade_level: 0` has 10 defense points in battle
-- After 1 upgrade: `10 + (1 * 5) = 15` defense points
-- After 2 upgrades: `10 + (2 * 5) = 20` defense points
+- After 1 upgrade (100 Plasma): `12 + (1 * 5) = 17` defense points
+- After 2 upgrades (200 Plasma more): `14 + (2 * 5) = 24` defense points
 
 This scaling ensures that resource investment in system upgrades directly improves defensive performance, creating a resource-to-defense trade-off: players can either spend plasma on upgrades for better defense, or use those resources for fleet building.
 
@@ -155,10 +159,9 @@ There is no hard win condition — the galaxy is persistent. Players compete for
 
 ## Future Mechanics (open for contributors)
 
-- **Alliance system** — players form alliances, share system defense
-- **System upgrades** — spend Plasma to increase a system's defense or yield (proposal: [system-upgrade-design.md](system-upgrade-design.md))
+- **Shared alliance defense** — alliances exist, but members do not defend each other's systems yet
 - **Fleet specializations** — unit type bonuses against specific enemies
-- **Seasonal resets** — optional governance-triggered galaxy resets (proposal: [seasonal-reset-design.md](seasonal-reset-design.md))
+- **Governance-triggered resets** — a season reset exists, but only the admin can start it (design: [seasonal-reset-design.md](seasonal-reset-design.md))
 
 ---
 
