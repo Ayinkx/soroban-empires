@@ -331,6 +331,50 @@ New to the project? Start here:
 
 ## Roadmap
 
+Each open item links to an issue with the details and what "done" means. New here? Start with [#101](https://github.com/Ayinkx/soroban-empires/issues/101), [#204](https://github.com/Ayinkx/soroban-empires/issues/204) or [#208](https://github.com/Ayinkx/soroban-empires/issues/208).
+
+### 1. Playable from start to finish on the website
+
+- [ ] Mine resources from systems you own ([#202](https://github.com/Ayinkx/soroban-empires/issues/202))
+- [ ] Deploy a fleet, so that it can move ([#203](https://github.com/Ayinkx/soroban-empires/issues/203))
+- [ ] Upgrade a system ([#204](https://github.com/Ayinkx/soroban-empires/issues/204))
+- [ ] Create, join and leave alliances ([#205](https://github.com/Ayinkx/soroban-empires/issues/205))
+- [ ] Agree peace pacts ([#206](https://github.com/Ayinkx/soroban-empires/issues/206))
+- [ ] Show notifications to players ([#101](https://github.com/Ayinkx/soroban-empires/issues/101))
+- [ ] Record fleet positions in the indexer ([#207](https://github.com/Ayinkx/soroban-empires/issues/207))
+- [ ] Make the light theme readable ([#208](https://github.com/Ayinkx/soroban-empires/issues/208))
+
+### 2. Fair rules
+
+- [ ] Attack only with a deployed fleet that is near the target ([#209](https://github.com/Ayinkx/soroban-empires/issues/209))
+- [ ] Pay for claiming more than one system ([#210](https://github.com/Ayinkx/soroban-empires/issues/210))
+- [ ] Stop alliance members attacking each other ([#211](https://github.com/Ayinkx/soroban-empires/issues/211))
+- [ ] Make fleet upkeep compulsory ([#212](https://github.com/Ayinkx/soroban-empires/issues/212))
+
+### 3. Provably fair battles
+
+The plan is for battles to take their luck from [drand](https://docs.drand.love/), a public source of randomness that neither player controls and anyone can check.
+
+- [ ] Verify drand values in a contract ([#213](https://github.com/Ayinkx/soroban-empires/issues/213))
+- [ ] Split battles into two steps: attack, then resolve ([#214](https://github.com/Ayinkx/soroban-empires/issues/214))
+- [ ] Support two-step battles in the SDK, indexer and website ([#215](https://github.com/Ayinkx/soroban-empires/issues/215))
+
+### 4. Territory and alliances
+
+- [ ] Supply lines and sieges: cut-off systems get weaker ([#216](https://github.com/Ayinkx/soroban-empires/issues/216))
+- [ ] Allies help defend each other's systems ([#217](https://github.com/Ayinkx/soroban-empires/issues/217))
+- [ ] A shared alliance treasury ([#218](https://github.com/Ayinkx/soroban-empires/issues/218))
+
+### 5. Ready for mainnet
+
+- [ ] Deploy the current contracts to testnet ([#221](https://github.com/Ayinkx/soroban-empires/issues/221))
+- [ ] Upgrade contracts without losing player data ([#219](https://github.com/Ayinkx/soroban-empires/issues/219))
+- [ ] Hand over the admin role safely ([#220](https://github.com/Ayinkx/soroban-empires/issues/220))
+- [ ] Keep stored game data from expiring ([#35](https://github.com/Ayinkx/soroban-empires/issues/35))
+- [ ] Mainnet launch — see the [Mainnet Migration Plan](docs/mainnet-migration-plan.md)
+
+### Done
+
 - [x] Project architecture & design
 - [x] `galaxy-map` contract — core world state (types, storage, `claim_system`)
 - [x] `resources` contract — resource token issuance (mint, burn, balance)
@@ -343,8 +387,6 @@ New to the project? Start here:
 - [x] Frontend — galaxy map renderer
 - [x] Frontend — fleet builder UI
 - [x] Frontend — battle log & wallet integration
-- [ ] Testnet deployment of the current contracts — see [Testnet](#-testnet) above
-- [ ] Mainnet launch — see [Mainnet Migration Plan](docs/mainnet-migration-plan.md)
 
 ---
 
