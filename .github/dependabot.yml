@@ -9,6 +9,16 @@ updates:
     open-pull-requests-limit: 10
     reviewers:
       - 'Ayinkx'
+    labels: ['dependencies']
+    commit-message:
+      prefix: 'chore'
+    groups:
+      # Kept apart, because an SDK upgrade can change how contracts are called.
+      stellar:
+        patterns: ['@stellar/*']
+      minor-and-patch:
+        exclude-patterns: ['@stellar/*']
+        update-types: ['minor', 'patch']
 
   # Cargo (contracts)
   - package-ecosystem: 'cargo'
@@ -19,6 +29,12 @@ updates:
     open-pull-requests-limit: 10
     reviewers:
       - 'Ayinkx'
+    labels: ['dependencies']
+    commit-message:
+      prefix: 'chore'
+    groups:
+      minor-and-patch:
+        update-types: ['minor', 'patch']
 
   # GitHub Actions
   - package-ecosystem: 'github-actions'
@@ -29,3 +45,9 @@ updates:
     open-pull-requests-limit: 5
     reviewers:
       - 'Ayinkx'
+    labels: ['dependencies']
+    commit-message:
+      prefix: 'ci'
+    groups:
+      actions:
+        patterns: ['*']

@@ -9,10 +9,17 @@ on:
       - 'pnpm-workspace.yaml'
   workflow_dispatch:
 
+# A newer push to the same branch replaces the run that is still going. Runs on
+# main always finish, so every commit there keeps its result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   sdk-bundle-size:
     name: SDK Bundle Size Budget
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -26,7 +33,6 @@ jobs:
         with:
           version: 9
 
-      # pnpm-lock.yaml is not tracked, so a frozen install can never match one.
       - name: Install SDK dependencies
         run: pnpm install --filter @soroban-empires/sdk...
 
@@ -37,12 +43,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          budget=256000 # 250 KiB
+          budget=71680 # 70 KiB
           size=$(find sdk/dist -type f -name '*.js' -printf '%s\n' | awk '{ total += $1 } END { print total + 0 }')
           kib=$(awk -v bytes="$size" 'BEGIN { printf "%.1f", bytes / 1024 }')
           budget_kib=$(awk -v bytes="$budget" 'BEGIN { printf "%.0f", bytes / 1024 }')
           echo "Built SDK JavaScript size: ${size} bytes (${kib} KiB); budget: ${budget} bytes (${budget_kib} KiB)."
           if (( size > budget )); then
-            echo "SDK bundle size exceeds the 250 KiB budget." >&2
+            echo "SDK bundle size exceeds the ${budget_kib} KiB budget." >&2
             exit 1
           fi
