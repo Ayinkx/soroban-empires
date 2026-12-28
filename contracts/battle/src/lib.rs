@@ -202,7 +202,7 @@ impl BattleContract {
         verify_fleet_is_not_empty(&attacker_initial);
         let defender_initial = fleet_contract.get_fleet(&defender);
 
-        let system_defense = system.defense_rating + system.upgrade_level * 5;
+        let system_defense = calculate_system_defense(&system);
         let (attacker_final, defender_final, rounds) = run_combat_rounds(
             &env,
             attacker_initial.clone(),
@@ -544,6 +544,13 @@ fn apply_damage_to_fleet(fleet: &mut Fleet, mut damage: u32) {
     }
 }
 
+/// Each upgrade level adds 5 defense to the system's base rating.
+fn calculate_system_defense(system: &StarSystem) -> u32 {
+    system
+        .defense_rating
+        .saturating_add(system.upgrade_level.saturating_mul(5))
+}
+
 /// Ties favor the defender, so the attacker needs a strictly higher roll to win a round.
 fn did_attacker_lose_round(attacker_roll: u32, defender_roll: u32) -> bool {
     attacker_roll <= defender_roll
@@ -552,7 +559,7 @@ fn did_attacker_lose_round(attacker_roll: u32, defender_roll: u32) -> bool {
 /// Rolls a random percentage of `base_power` in the 80–120% range.
 fn roll_power(env: &Env, base_power: u32) -> u32 {
     let percent: u64 = env.prng().gen_range(80u64..=120u64);
-    (base_power as u64 * percent / 100) as u32
+    u32::try_from(base_power as u64 * percent / 100).unwrap_or(u32::MAX)
 }
 
 const MAX_BATTLE_ROUNDS: u32 = 20;
@@ -574,7 +581,8 @@ fn run_combat_rounds(
 
     while !has_combat_ended(rounds, &attacker_fleet, &defender_fleet) {
         let attacker_power = calculate_fleet_attack(&attacker_fleet, &defender_fleet);
-        let defender_power = calculate_fleet_defense(&defender_fleet) + system_defense_rating;
+        let defender_power =
+            calculate_fleet_defense(&defender_fleet).saturating_add(system_defense_rating);
 
         let attacker_roll = roll_power(env, attacker_power);
         let defender_roll = roll_power(env, defender_power);
@@ -609,7 +617,8 @@ fn did_attacker_win(
         return true;
     }
     let attacker_power = calculate_fleet_attack(attacker_final, defender_final);
-    let defender_power = calculate_fleet_defense(defender_final) + system_defense_rating;
+    let defender_power =
+        calculate_fleet_defense(defender_final).saturating_add(system_defense_rating);
     !did_attacker_lose_round(attacker_power, defender_power)
 }
 
@@ -618,22 +627,27 @@ fn did_attacker_win(
 /// a unit's attack is boosted 50% when the defender fleet contains its counter.
 fn calculate_fleet_attack(attacker: &Fleet, defender: &Fleet) -> u32 {
     let boosted = |count: u32, attack: u32, counter_present: bool| {
-        let power = count * attack;
+        let power = count as u64 * attack as u64;
         if counter_present {
             power * 3 / 2
         } else {
             power
         }
     };
-    boosted(attacker.scouts, 2, defender.dreadnoughts > 0)
+    let total = boosted(attacker.scouts, 2, defender.dreadnoughts > 0)
         + boosted(attacker.fighters, 5, defender.scouts > 0)
         + boosted(attacker.cruisers, 12, defender.fighters > 0)
-        + boosted(attacker.dreadnoughts, 30, defender.cruisers > 0)
+        + boosted(attacker.dreadnoughts, 30, defender.cruisers > 0);
+    u32::try_from(total).unwrap_or(u32::MAX)
 }
 
 /// Returns the fleet's total defense power (sum of each unit's defense stat).
 fn calculate_fleet_defense(fleet: &Fleet) -> u32 {
-    fleet.scouts + fleet.fighters * 3 + fleet.cruisers * 8 + fleet.dreadnoughts * 20
+    let total = fleet.scouts as u64
+        + fleet.fighters as u64 * 3
+        + fleet.cruisers as u64 * 8
+        + fleet.dreadnoughts as u64 * 20;
+    u32::try_from(total).unwrap_or(u32::MAX)
 }
 
 #[cfg(test)]
@@ -1538,5 +1552,70 @@ mod tests {
 
             assert!(record.rounds <= MAX_BATTLE_ROUNDS);
         }
+    }
+
+    // ── Extreme stats ─────────────────────────────────────────────────────────
+
+    fn system_with(defense_rating: u32, upgrade_level: u32) -> StarSystem {
+        StarSystem {
+            owner: None,
+            coord_x: 0,
+            coord_y: 0,
+            resource_type: ResourceType::Iron,
+            resource_yield: 0,
+            defense_rating,
+            last_claimed: 0,
+            upgrade_level,
+        }
+    }
+
+    #[test]
+    fn system_defense_adds_five_per_upgrade_level() {
+        assert_eq!(calculate_system_defense(&system_with(10, 0)), 10);
+        assert_eq!(calculate_system_defense(&system_with(10, 2)), 20);
+    }
+
+    #[test]
+    fn system_defense_stops_at_the_maximum() {
+        for (rating, level) in [(u32::MAX, 0), (0, u32::MAX), (u32::MAX, u32::MAX)] {
+            let defense = calculate_system_defense(&system_with(rating, level));
+            assert_eq!(defense, u32::MAX);
+        }
+    }
+
+    #[test]
+    fn fleet_power_stops_at_the_maximum() {
+        let huge = fleet_of(u32::MAX, u32::MAX, u32::MAX, u32::MAX);
+
+        assert_eq!(calculate_fleet_attack(&huge, &huge), u32::MAX);
+        assert_eq!(calculate_fleet_defense(&huge), u32::MAX);
+    }
+
+    #[test]
+    fn a_power_roll_never_wraps_to_a_small_number() {
+        let env = Env::default();
+        let contract_id = env.register(BattleContract, ());
+
+        env.as_contract(&contract_id, || {
+            for _ in 0..200 {
+                // The lowest possible roll is 80% of the base power.
+                assert!(roll_power(&env, u32::MAX) >= u32::MAX / 100 * 80);
+            }
+        });
+    }
+
+    #[test]
+    fn a_battle_against_a_system_with_maximum_defense_resolves() {
+        let env = Env::default();
+        let fx = setup_resolvable_battle(&env);
+        let attacker = Address::generate(&env);
+        let defender = Address::generate(&env);
+        fx.galaxy.seed_system(&defender, &u32::MAX);
+        fx.fleet.seed_fleet(&attacker, &fleet_of(5, 0, 0, 0));
+        fx.fleet.seed_fleet(&defender, &fleet_of(1, 0, 0, 0));
+
+        let battle_id = fx.client.resolve_battle(&attacker, &defender, &1);
+
+        assert_eq!(fx.client.get_battle(&battle_id).winner, defender);
     }
 }

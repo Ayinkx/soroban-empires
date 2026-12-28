@@ -1,8 +1,10 @@
 import { rpc } from '@stellar/stellar-sdk';
 import { Pool } from 'pg';
 import { runIndexerPollCycle, startEventListener, EventListenerHandle } from './eventListener';
+import { inTransaction } from '../db/pool';
 import { fetchIndexerCursor, saveIndexerCursor } from '../db/queries';
-import { EventBroadcaster } from './processor';
+import { ContractEvent, EventBroadcaster } from './processor';
+import { syncGalaxy } from './galaxySync';
 import { CircuitBreaker, CircuitState } from './circuitBreaker';
 import { log } from '../logger';
 
@@ -29,6 +31,8 @@ export interface StartIndexerOptions {
   db: Pool;
   rpcUrl: string;
   contractIds: string[];
+  /** The galaxy-map contract. Its star systems are copied into the database. */
+  galaxyMapId?: string;
   pollIntervalMs: number;
   onError?: (err: unknown) => void;
   /**
@@ -61,19 +65,45 @@ export async function startIndexer(options: StartIndexerOptions): Promise<EventL
     },
   });
 
+  const { db, galaxyMapId } = options;
+  let isGalaxyStale = true;
+  const noteGalaxyChange = (events: ContractEvent[]) => {
+    isGalaxyStale ||= events.some((event) => event.contractId === galaxyMapId);
+  };
+
+  // The events and the cursor are saved together. A cycle that fails halfway is
+  // read again from its start, and must not count its first events twice.
+  const pollAndSaveCursor = (startLedger: number) =>
+    inTransaction(db, (tx) =>
+      createPersistingPollCycle(
+        (ledger) =>
+          runIndexerPollCycle(
+            server,
+            tx,
+            options.contractIds,
+            ledger,
+            options.broadcast,
+            circuitBreaker,
+            noteGalaxyChange,
+          ),
+        (ledger) => saveIndexerCursor(tx, ledger),
+      )(startLedger),
+    );
+
   return startEventListener({
-    runPollCycle: createPersistingPollCycle(
-      (ledger) =>
-        runIndexerPollCycle(
-          server,
-          options.db,
-          options.contractIds,
-          ledger,
-          options.broadcast,
-          circuitBreaker,
-        ),
-      (ledger) => saveIndexerCursor(options.db, ledger),
-    ),
+    runPollCycle: async (ledger) => {
+      const nextLedger = await pollAndSaveCursor(ledger);
+      if (galaxyMapId && isGalaxyStale) {
+        try {
+          await syncGalaxy(server, db, galaxyMapId);
+          isGalaxyStale = false;
+        } catch (err) {
+          // The events are saved already, so only the sync is tried again next cycle.
+          options.onError?.(err);
+        }
+      }
+      return nextLedger;
+    },
     startLedger,
     pollIntervalMs: options.pollIntervalMs,
     onError: options.onError,

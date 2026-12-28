@@ -60,6 +60,7 @@ Soroban contract emits event
   → Backend eventListener.ts polls Soroban RPC
   → processor.ts decodes event payload
   → Writes structured record to PostgreSQL
+  → After a galaxy-map event, galaxySync.ts reads every star system from the contract
 ```
 
 ---
@@ -68,7 +69,7 @@ Soroban contract emits event
 
 ### Design Principles
 
-- Each contract is independently deployable and upgradeable
+- Each contract is deployed separately. None can be upgraded in place: a new version needs a new deployment
 - Contracts communicate via cross-contract calls, not shared storage
 - All state-mutating functions require Soroban auth (`env.require_auth`)
 - Randomness uses Soroban's built-in `Prng` — seeded per-ledger, verifiable
@@ -162,21 +163,37 @@ Combat algorithm:
 
 Polls Soroban RPC for contract events across configured contract IDs. Decodes and writes to PostgreSQL.
 
+Each poll cycle is one database transaction, so a cycle that fails halfway leaves nothing behind and is read again.
+
+Creating the galaxy emits no events, and an RPC node only keeps recent ones. The indexer therefore reads all star systems straight from the galaxy-map contract at startup, and again after every galaxy-map event. A new database starts at the oldest ledger the node still has. Battles, resource events and fleets from before that ledger are not recovered.
+
 **Tables:** `star_systems`, `resource_events`, `fleet_snapshots`, `battles`, `trade_offers`, `players`
 
 ### REST API (read-only)
 
-| Method | Endpoint                   | Description                |
-| ------ | -------------------------- | -------------------------- |
-| GET    | `/galaxy`                  | Full galaxy grid           |
-| GET    | `/galaxy/:systemId`        | Single system              |
-| GET    | `/player/:address`         | Player profile             |
-| GET    | `/player/:address/fleet`   | Player fleet               |
-| GET    | `/player/:address/battles` | Battle history             |
-| GET    | `/battles`                 | Recent battles (paginated) |
-| GET    | `/battles/:battleId`       | Single battle              |
-| GET    | `/trades`                  | Open trade offers          |
-| GET    | `/leaderboard`             | Top players                |
+| Method | Endpoint                         | Description                   |
+| ------ | -------------------------------- | ----------------------------- |
+| GET    | `/health`                        | Database and RPC checks       |
+| GET    | `/health/liveness`               | Whether the process is up     |
+| GET    | `/health/readiness`              | Whether to send traffic here  |
+| GET    | `/metrics`                       | Prometheus metrics            |
+| GET    | `/galaxy`                        | Full galaxy grid              |
+| GET    | `/galaxy/:systemId`              | Single system                 |
+| GET    | `/player/recent`                 | Recently active players       |
+| GET    | `/player/:address`               | Player profile                |
+| GET    | `/player/:address/battles`       | Battle history of a player    |
+| GET    | `/player/:address/alliance`      | Alliance of a player          |
+| GET    | `/player/:address/notifications` | Notifications for a player    |
+| GET    | `/battles`                       | Recent battles (paginated)    |
+| GET    | `/battles/:battleId`             | Single battle                 |
+| GET    | `/battles/:battleId/replay`      | Rounds of a battle            |
+| GET    | `/fleet/:address`                | Fleet of a player             |
+| GET    | `/leaderboard`                   | Top players                   |
+| GET    | `/leaderboard/alliances`         | Top alliances                 |
+| GET    | `/trades`                        | Open trade offers (paginated) |
+| GET    | `/events`                        | Galaxy events (paginated)     |
+
+Invalid `limit` or `offset` values get a 400. The full reference is [openapi.yaml](openapi.yaml).
 
 ---
 
@@ -192,7 +209,7 @@ CONTRACT_GALAXY_MAP=C...
 CONTRACT_RESOURCES=C...
 CONTRACT_FLEET=C...
 CONTRACT_BATTLE=C...
-CONTRACT_ALLIANCE=C... # optional
+CONTRACT_ALLIANCE=C... # optional; alliances are part of galaxy-map by default
 INDEXER_POLL_INTERVAL_MS=5000
 PORT=3000
 ```
@@ -207,7 +224,7 @@ VITE_CONTRACT_GALAXY_MAP=C...
 VITE_CONTRACT_RESOURCES=C...
 VITE_CONTRACT_FLEET=C...
 VITE_CONTRACT_BATTLE=C...
-VITE_CONTRACT_ALLIANCE=C... # optional; required to use AllianceClient
+VITE_CONTRACT_ALLIANCE=C... # optional; alliances are part of galaxy-map by default
 ```
 
 ---

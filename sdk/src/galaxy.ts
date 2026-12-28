@@ -1,13 +1,14 @@
 import { Contract, nativeToScVal } from '@stellar/stellar-sdk';
 import { SorobanEmpiresClient, TransactionSigner } from './client.js';
 import { validateStellarAddress, validateNonNegativeInteger } from './errors.js';
+import { ResourceType, parseResourceType } from './resourceType.js';
 
 export interface StarSystem {
   systemId: number;
   owner: string | null;
   coordX: number;
   coordY: number;
-  resourceType: 'Iron' | 'Energy' | 'Plasma';
+  resourceType: ResourceType;
   resourceYield: number;
   defenseRating: number;
   lastClaimed: number;
@@ -19,7 +20,7 @@ interface RawStarSystem {
   owner: string | null;
   coord_x: number;
   coord_y: number;
-  resource_type: 'Iron' | 'Energy' | 'Plasma';
+  resource_type: string[] | string; // a unit enum decodes to a one-item array
   resource_yield: number;
   defense_rating: number;
   last_claimed: bigint; // u64 decodes to bigint
@@ -39,7 +40,7 @@ function toStarSystem(systemId: number, raw: RawStarSystem): StarSystem {
     owner: raw.owner,
     coordX: raw.coord_x,
     coordY: raw.coord_y,
-    resourceType: raw.resource_type,
+    resourceType: parseResourceType(raw.resource_type),
     resourceYield: raw.resource_yield,
     defenseRating: raw.defense_rating,
     lastClaimed: Number(raw.last_claimed),
@@ -145,6 +146,32 @@ export class GalaxyClient {
       sourceAddress: playerAddress,
       operation: contract.call(
         'claim_system',
+        nativeToScVal(playerAddress, { type: 'address' }),
+        nativeToScVal(systemId, { type: 'u32' }),
+      ),
+      sign,
+    });
+  }
+  /**
+   * Give up a system you own, leaving it unclaimed.
+   *
+   * @param playerAddress - The Stellar address of the system's owner.
+   * @param systemId - The numeric ID of the system to abandon.
+   * @param sign - A {@link TransactionSigner} that provides the owner's signature.
+   * @throws If the player does not own the system, or the transaction fails.
+   */
+  async abandonSystem(
+    playerAddress: string,
+    systemId: number,
+    sign: TransactionSigner,
+  ): Promise<void> {
+    validateStellarAddress(playerAddress);
+    validateNonNegativeInteger(systemId, 'systemId');
+    const contract = new Contract(this.client.contractIds.galaxyMap);
+    await this.client.submitTransaction({
+      sourceAddress: playerAddress,
+      operation: contract.call(
+        'abandon_system',
         nativeToScVal(playerAddress, { type: 'address' }),
         nativeToScVal(systemId, { type: 'u32' }),
       ),

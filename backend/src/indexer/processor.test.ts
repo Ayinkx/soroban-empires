@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { nativeToScVal, scValToNative, xdr } from '@stellar/stellar-sdk';
 
 vi.mock('../db/queries', () => ({
   upsertStarSystem: vi.fn(),
@@ -13,6 +14,10 @@ vi.mock('../db/queries', () => ({
   removeAllianceMember: vi.fn(),
   createNotification: vi.fn(),
   setStarSystemUpgradeLevel: vi.fn(),
+  saveTradeOffer: vi.fn(),
+  closeTradeOffer: vi.fn(),
+  clearFleetSnapshot: vi.fn(),
+  saveGalaxyEvent: vi.fn(),
 }));
 
 import {
@@ -28,6 +33,10 @@ import {
   removeAllianceMember,
   createNotification,
   setStarSystemUpgradeLevel,
+  saveTradeOffer,
+  closeTradeOffer,
+  clearFleetSnapshot,
+  saveGalaxyEvent,
 } from '../db/queries';
 import { processEvent, ContractEvent } from './processor';
 
@@ -580,5 +589,100 @@ describe('processEvent — system_abandoned', () => {
 
     expect(decrementPlayerSystemsOwned).toHaveBeenCalledWith(db, 'GPLAYER');
     expect(incrementPlayerSystemsOwned).not.toHaveBeenCalled();
+  });
+});
+
+// ── Events decoded from real XDR ──────────────────────────────────────────────
+
+/** A contract enum variant such as `ResourceType::Iron`, exactly as it is sent on-chain. */
+const variant = (name: string) => xdr.ScVal.scvVec([xdr.ScVal.scvSymbol(name)]);
+const i128 = (amount: bigint) => nativeToScVal(amount, { type: 'i128' });
+const u64 = (value: number) => nativeToScVal(BigInt(value), { type: 'u64' });
+
+function eventFromXdr(topic: string[], value: xdr.ScVal): ContractEvent {
+  return { contractId: 'C1', topic, value: scValToNative(value), ledgerSequence: 900 };
+}
+
+describe('processEvent — enum values as the contracts really send them', () => {
+  it.each([
+    ['minted', 'mint', [variant('Iron'), i128(50n)]],
+    ['burned', 'burn', [variant('Iron'), i128(50n)]],
+    ['mined', 'mine', [nativeToScVal(3, { type: 'u32' }), variant('Iron'), i128(50n)]],
+  ])('stores the resource name of a %s event', async (topic, action, value) => {
+    await processEvent(db, eventFromXdr([topic, 'GPLAYER'], xdr.ScVal.scvVec(value)));
+
+    expect(saveResourceEvent).toHaveBeenCalledWith(db, 'GPLAYER', 'Iron', action, 50n, 900);
+  });
+
+  it('stores the unit name of a built event', async () => {
+    const value = xdr.ScVal.scvVec([variant('Scout'), nativeToScVal(3, { type: 'u32' })]);
+
+    await processEvent(db, eventFromXdr(['built', 'GPLAYER'], value));
+
+    expect(upsertFleetSnapshot).toHaveBeenCalledWith(db, 'GPLAYER', 'Scout', 3);
+  });
+});
+
+describe('processEvent — trade offers', () => {
+  beforeEach(() => {
+    vi.mocked(saveTradeOffer).mockClear();
+    vi.mocked(closeTradeOffer).mockClear();
+    vi.mocked(saveGalaxyEvent).mockClear();
+  });
+
+  it('stores an offered trade with JSON-safe values', async () => {
+    const field = (key: string, val: xdr.ScVal) =>
+      new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol(key), val });
+    const offer = xdr.ScVal.scvMap([
+      field('created_at', u64(100)),
+      field('expires_at', u64(200)),
+      field('maker', xdr.ScVal.scvString('GMAKER')),
+      field('offer_amount', i128(40n)),
+      field('offer_id', u64(7)),
+      field('offer_resource', variant('Iron')),
+      field('status', variant('Open')),
+      field('want_amount', i128(25n)),
+      field('want_resource', variant('Energy')),
+    ]);
+
+    await processEvent(db, eventFromXdr(['trade_offered', 'GMAKER'], offer));
+
+    const stored = {
+      offer_id: '7',
+      maker: 'GMAKER',
+      offer_resource: 'Iron',
+      offer_amount: '40',
+      want_resource: 'Energy',
+      want_amount: '25',
+      created_at: 100,
+      expires_at: 200,
+    };
+    expect(saveTradeOffer).toHaveBeenCalledWith(db, stored, 900);
+    expect(() => JSON.stringify(vi.mocked(saveTradeOffer).mock.calls[0][1])).not.toThrow();
+  });
+
+  it('closes an accepted trade by its offer id, not by the taker in the topic', async () => {
+    const value = xdr.ScVal.scvVec([u64(7), xdr.ScVal.scvString('GMAKER')]);
+
+    await processEvent(db, eventFromXdr(['trade_accepted', 'GTAKER'], value));
+
+    expect(closeTradeOffer).toHaveBeenCalledWith(db, '7', 'accepted');
+  });
+
+  it('closes a cancelled trade without recording a galaxy event', async () => {
+    await processEvent(db, eventFromXdr(['trade_cancelled', 'GMAKER'], u64(7)));
+
+    expect(closeTradeOffer).toHaveBeenCalledWith(db, '7', 'cancelled');
+    expect(saveGalaxyEvent).not.toHaveBeenCalled();
+  });
+});
+
+describe('processEvent — fleet_reset', () => {
+  it('clears the fleet of the player in the value, not of the admin in the topic', async () => {
+    const event = eventFromXdr(['fleet_reset', 'GADMIN'], xdr.ScVal.scvString('GPLAYER'));
+
+    await processEvent(db, event);
+
+    expect(clearFleetSnapshot).toHaveBeenCalledWith(db, 'GPLAYER');
   });
 });

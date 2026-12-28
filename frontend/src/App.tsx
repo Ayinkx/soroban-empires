@@ -127,6 +127,11 @@ const styles: Record<string, React.CSSProperties> = {
   },
 
   btnSecondary: {
+    display: 'inline-block',
+    textDecoration: 'none',
+    // The default font and line height of the button next to it.
+    fontFamily: 'Arial',
+    lineHeight: 'normal',
     background: 'transparent',
     color: 'var(--text)',
     border: '1px solid var(--border)',
@@ -282,6 +287,10 @@ function AppContent() {
 
   return (
     <div style={styles.page}>
+      <a className="skip-link" href="#main-content">
+        {t('nav.skipToContent')}
+      </a>
+
       {/* First-time-visitor guide (#138) — shows once, tracked in localStorage */}
       <OnboardingModal />
 
@@ -325,93 +334,104 @@ function AppContent() {
         </ul>
       </nav>
 
-      {/* Hero */}
-      <section style={styles.hero}>
-        <span style={styles.badge}>{t('hero.badge')}</span>
+      <main id="main-content" tabIndex={-1}>
+        {/* Hero */}
+        <section style={styles.hero}>
+          <span style={styles.badge}>{t('hero.badge')}</span>
 
-        <h1 style={styles.title}>
-          Conquer the Galaxy.
-          <br />
-          Own Everything.
-        </h1>
+          <h1 style={styles.title}>
+            Conquer the Galaxy.
+            <br />
+            Own Everything.
+          </h1>
 
-        <p style={styles.subtitle}>{t('hero.subtitle')}</p>
+          <p style={styles.subtitle}>{t('hero.subtitle')}</p>
 
-        <div style={styles.ctaGroup}>
-          {walletConnected && walletAddress ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <button
-                type="button"
-                style={styles.walletConnected}
-                aria-label={t('hero.connectedAria', { address: walletAddress })}
-              >
-                {t('hero.connected', { address: truncateAddress(walletAddress) })}
+          <div style={styles.ctaGroup}>
+            {walletConnected && walletAddress ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <button
+                  type="button"
+                  style={styles.walletConnected}
+                  aria-label={t('hero.connectedAria', { address: walletAddress })}
+                >
+                  {t('hero.connected', { address: truncateAddress(walletAddress) })}
+                </button>
+                {/* #125: Copy-to-clipboard button for wallet address */}
+                <button
+                  type="button"
+                  style={styles.copyBtn}
+                  onClick={() => {
+                    navigator.clipboard.writeText(walletAddress);
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 2000);
+                  }}
+                  aria-label={t('hero.copyAria')}
+                >
+                  {copied ? t('hero.copied') : t('hero.copy')}
+                </button>
+              </div>
+            ) : (
+              <button style={styles.btnPrimary} onClick={connectWallet}>
+                {t('hero.connect')}
               </button>
-              {/* #125: Copy-to-clipboard button for wallet address */}
-              <button
-                type="button"
-                style={styles.copyBtn}
-                onClick={() => {
-                  navigator.clipboard.writeText(walletAddress);
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 2000);
-                }}
-                aria-label={t('hero.copyAria')}
-              >
-                {copied ? t('hero.copied') : t('hero.copy')}
-              </button>
+            )}
+            <a
+              href="https://github.com/Ayinkx/soroban-empires"
+              target="_blank"
+              rel="noreferrer"
+              style={styles.btnSecondary}
+            >
+              {t('hero.viewGithub')}
+            </a>
+          </div>
+
+          {/* Game loop */}
+          <div style={styles.gameLoop}>
+            {(t('hero.gameLoop', { returnObjects: true }) as string[]).map((step, i, arr) => (
+              <React.Fragment key={step}>
+                <span style={styles.gameLoopStep}>{step}</span>
+                {i < arr.length - 1 && <span style={styles.gameLoopArrow}>→</span>}
+              </React.Fragment>
+            ))}
+          </div>
+        </section>
+
+        {/* Recently active players (#311) — shows a new visitor the galaxy is alive */}
+        <RecentlyActivePlayersSection />
+
+        {/* Leaderboard — fetched only while open, to stay under the route's rate limit */}
+        {showLeaderboard && <LeaderboardSection />}
+
+        {/* Game view — only rendered once a wallet is connected */}
+        {walletConnected && walletAddress && (
+          <GameView
+            walletAddress={walletAddress}
+            signTransaction={signTransaction}
+            backendUrl={BACKEND_URL}
+          />
+        )}
+
+        {/* Features */}
+        <div style={styles.features}>
+          {[
+            { icon: '🌌', title: t('features.galaxy.title'), desc: t('features.galaxy.desc') },
+            { icon: '⚔️', title: t('features.combat.title'), desc: t('features.combat.desc') },
+            { icon: '⛏️', title: t('features.mine.title'), desc: t('features.mine.desc') },
+            {
+              icon: '🔐',
+              title: t('features.trustless.title'),
+              desc: t('features.trustless.desc'),
+            },
+          ].map((f) => (
+            <div key={f.title} style={styles.featureCard}>
+              <div style={styles.featureIcon}>{f.icon}</div>
+              <div style={styles.featureTitle}>{f.title}</div>
+              <div style={styles.featureDesc}>{f.desc}</div>
             </div>
-          ) : (
-            <button style={styles.btnPrimary} onClick={connectWallet}>
-              {t('hero.connect')}
-            </button>
-          )}
-          <a href="https://github.com/Ayinkx/soroban-empires" target="_blank" rel="noreferrer">
-            <button style={styles.btnSecondary}>{t('hero.viewGithub')}</button>
-          </a>
-        </div>
-
-        {/* Game loop */}
-        <div style={styles.gameLoop}>
-          {(t('hero.gameLoop', { returnObjects: true }) as string[]).map((step, i, arr) => (
-            <React.Fragment key={step}>
-              <span style={styles.gameLoopStep}>{step}</span>
-              {i < arr.length - 1 && <span style={styles.gameLoopArrow}>→</span>}
-            </React.Fragment>
           ))}
         </div>
-      </section>
-
-      {/* Recently active players (#311) — shows a new visitor the galaxy is alive */}
-      <RecentlyActivePlayersSection />
-
-      {/* Leaderboard — fetched only while open, to stay under the route's rate limit */}
-      {showLeaderboard && <LeaderboardSection />}
-
-      {/* Game view — only rendered once a wallet is connected */}
-      {walletConnected && walletAddress && (
-        <GameView
-          walletAddress={walletAddress}
-          signTransaction={signTransaction}
-          backendUrl={BACKEND_URL}
-        />
-      )}
-
-      {/* Features */}
-      <div style={styles.features}>
-        {[
-          { icon: '🌌', title: t('features.galaxy.title'), desc: t('features.galaxy.desc') },
-          { icon: '⚔️', title: t('features.combat.title'), desc: t('features.combat.desc') },
-          { icon: '⛏️', title: t('features.mine.title'), desc: t('features.mine.desc') },
-          { icon: '🔐', title: t('features.trustless.title'), desc: t('features.trustless.desc') },
-        ].map((f) => (
-          <div key={f.title} style={styles.featureCard}>
-            <div style={styles.featureIcon}>{f.icon}</div>
-            <div style={styles.featureTitle}>{f.title}</div>
-            <div style={styles.featureDesc}>{f.desc}</div>
-          </div>
-        ))}
-      </div>
+      </main>
 
       {/* Footer */}
       <footer style={styles.footer}>

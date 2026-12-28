@@ -166,6 +166,31 @@ export function GameView({ walletAddress, signTransaction, backendUrl }: GameVie
     [walletAddress, signTransactionWithConfirmation, refetchGalaxy, clearSelection, notify],
   );
 
+  const [abandonError, setAbandonError] = useState<string | null>(null);
+
+  const abandonSystem = useCallback(
+    async (systemId: number) => {
+      setAbandonError(null);
+      try {
+        const client = getSorobanEmpiresClient();
+        const galaxy = new GalaxyClient(client);
+        await galaxy.abandonSystem(walletAddress, systemId, (xdr) =>
+          signTransactionWithConfirmation(
+            xdr,
+            client.networkPassphrase,
+            `Abandon System ${systemId}`,
+          ),
+        );
+        notify(`System ${systemId} abandoned`);
+        await refetchGalaxy();
+        clearSelection();
+      } catch (err) {
+        setAbandonError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [walletAddress, signTransactionWithConfirmation, refetchGalaxy, clearSelection, notify],
+  );
+
   const {
     fleet,
     isLoading: fleetLoading,
@@ -301,6 +326,7 @@ export function GameView({ walletAddress, signTransaction, backendUrl }: GameVie
   useNotification(trustlineError);
   useNotification(galaxyError);
   useNotification(claimError);
+  useNotification(abandonError);
   useNotification(moveError);
   useNotification(attackError);
   useNotification(balancesError);
@@ -353,6 +379,7 @@ export function GameView({ walletAddress, signTransaction, backendUrl }: GameVie
                   onClaim={claimSystem}
                   onMoveFleet={moveFleet}
                   onAttack={attackSystem}
+                  onAbandon={abandonSystem}
                 />
                 {battleResult && <p style={styles.textMuted}>{battleResult}</p>}
               </>
@@ -384,7 +411,12 @@ export function GameView({ walletAddress, signTransaction, backendUrl }: GameVie
             {isTabVisible('profile') && (
               <div>
                 <h2 style={styles.galaxyTitle}>Trade</h2>
-                <TradeView walletAddress={walletAddress} backendUrl={backendUrl} />
+                <TradeView
+                  walletAddress={walletAddress}
+                  backendUrl={backendUrl}
+                  signTransaction={signTransactionWithConfirmation}
+                  onBalancesChanged={refetchBalances}
+                />
               </div>
             )}
 

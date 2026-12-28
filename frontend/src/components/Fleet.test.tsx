@@ -16,10 +16,10 @@ function makeFleet(overrides: Partial<Fleet> = {}): Fleet {
 }
 
 describe('Fleet', () => {
-  it('renders nothing when there is no fleet data', () => {
-    const { container } = render(<FleetComponent fleet={null} />);
+  it('says so when there is no fleet data', () => {
+    render(<FleetComponent fleet={null} />);
 
-    expect(container).toBeEmptyDOMElement();
+    expect(screen.getByText('Your fleet could not be loaded.')).toBeInTheDocument();
   });
 
   it('shows each unit type count', () => {

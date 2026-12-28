@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { getOwnershipLabel, StarSystem } from './StarSystem';
 import { GalaxySystem } from '../hooks/useGalaxyData';
 import { Fleet } from '@soroban-empires/sdk';
@@ -50,6 +50,21 @@ describe('getOwnershipLabel', () => {
 });
 
 describe('StarSystem', () => {
+  it('drops an open abandon confirmation when another system is selected', () => {
+    const onAbandon = vi.fn();
+    const props = { walletAddress: 'GME', onClose: vi.fn(), onAbandon };
+    const mine = (systemId: number) => makeSystem({ systemId, owner: 'GME' });
+    const { rerender } = render(<StarSystem {...props} system={mine(5)} />);
+    const buttonCount = screen.getAllByRole('button').length;
+    fireEvent.click(screen.getByRole('button', { name: /abandon/i }));
+    expect(screen.getAllByRole('button').length).toBeGreaterThan(buttonCount);
+
+    rerender(<StarSystem {...props} system={mine(6)} />);
+
+    expect(screen.getAllByRole('button')).toHaveLength(buttonCount);
+    expect(onAbandon).not.toHaveBeenCalled();
+  });
+
   it('renders nothing when no system is selected', () => {
     const { container } = render(
       <StarSystem system={null} walletAddress="GME" onClose={() => {}} />,

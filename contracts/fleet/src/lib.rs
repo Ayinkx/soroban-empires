@@ -1,7 +1,7 @@
 #![no_std]
 
 use soroban_sdk::{
-    contract, contractclient, contractimpl, contracttype, symbol_short, Address, Env,
+    contract, contractclient, contractimpl, contracttype, symbol_short, Address, Env, Symbol,
 };
 
 // ── Storage Keys ──────────────────────────────────────────────────────────[...]
@@ -411,11 +411,15 @@ impl FleetContract {
     pub fn reset_player_fleet(env: Env, caller: Address, player: Address) {
         caller.require_auth();
         verify_caller_is_admin(&env, &caller);
+        require_not_paused(&env);
 
         save_fleet(&env, &player, &empty_fleet());
         env.storage()
             .persistent()
-            .remove(&DataKey::Deployed(player));
+            .remove(&DataKey::Deployed(player.clone()));
+
+        env.events()
+            .publish((Symbol::new(&env, "fleet_reset"), caller), player);
     }
 
     // ── Pause ─────────────────────────────────────────────────────────────────
@@ -452,12 +456,12 @@ impl FleetContract {
 
 /// Returns the fleet's total attack power (sum of each unit's attack stat).
 pub fn calculate_fleet_attack(fleet: &Fleet) -> u32 {
-    fleet.scouts * 2 + fleet.fighters * 5 + fleet.cruisers * 12 + fleet.dreadnoughts * 30
+    weighted_unit_sum(fleet, [2, 5, 12, 30])
 }
 
 /// Returns the fleet's total defense power (sum of each unit's defense stat).
 pub fn calculate_fleet_defense(fleet: &Fleet) -> u32 {
-    fleet.scouts + fleet.fighters * 3 + fleet.cruisers * 8 + fleet.dreadnoughts * 20
+    weighted_unit_sum(fleet, [1, 3, 8, 20])
 }
 
 /// Returns the fleet's periodic energy upkeep cost.
@@ -466,7 +470,24 @@ pub fn calculate_fleet_defense(fleet: &Fleet) -> u32 {
 /// - Cruiser: 5 Energy
 /// - Dreadnought: 12 Energy
 pub fn calculate_fleet_upkeep(fleet: &Fleet) -> u32 {
-    fleet.scouts + fleet.fighters * 2 + fleet.cruisers * 5 + fleet.dreadnoughts * 12
+    weighted_unit_sum(fleet, [1, 2, 5, 12])
+}
+
+/// Sums each unit count times its weight, in scout-to-dreadnought order. Stops
+/// at `u32::MAX`, so a huge fleet is still usable instead of failing every call.
+fn weighted_unit_sum(fleet: &Fleet, weights: [u32; 4]) -> u32 {
+    let counts = [
+        fleet.scouts,
+        fleet.fighters,
+        fleet.cruisers,
+        fleet.dreadnoughts,
+    ];
+    counts
+        .iter()
+        .zip(weights)
+        .fold(0u32, |sum, (count, weight)| {
+            sum.saturating_add(count.saturating_mul(weight))
+        })
 }
 
 fn verify_caller_is_admin(env: &Env, caller: &Address) {
@@ -609,13 +630,16 @@ fn save_fleet(env: &Env, player: &Address, fleet: &Fleet) {
         .set(&DataKey::Fleet(player.clone()), fleet);
 }
 
+/// Adds `count` units, panicking with `"fleet unit count overflow"` past `u32::MAX`.
+/// Capping instead would charge the player for units they never receive.
 fn add_units_to_fleet(fleet: &mut Fleet, unit: &UnitType, count: u32) {
-    match unit {
-        UnitType::Scout => fleet.scouts += count,
-        UnitType::Fighter => fleet.fighters += count,
-        UnitType::Cruiser => fleet.cruisers += count,
-        UnitType::Dreadnought => fleet.dreadnoughts += count,
-    }
+    let total = match unit {
+        UnitType::Scout => &mut fleet.scouts,
+        UnitType::Fighter => &mut fleet.fighters,
+        UnitType::Cruiser => &mut fleet.cruisers,
+        UnitType::Dreadnought => &mut fleet.dreadnoughts,
+    };
+    *total = total.checked_add(count).expect("fleet unit count overflow");
 }
 
 /// Burns the iron then energy cost from the player via the resources contract.
@@ -1887,5 +1911,104 @@ mod tests {
         assert_eq!(fleet_after.scouts, 2);
         assert_eq!(fleet_after.fighters, 1);
         assert_eq!(fleet_after, fleet_before);
+    }
+
+    // ── Unit count limits ─────────────────────────────────────────────────────
+
+    #[test]
+    fn build_unit_can_fill_a_fleet_to_exactly_the_maximum() {
+        let env = Env::default();
+        let fx = setup_fleet(&env);
+        let player = Address::generate(&env);
+        fx.client
+            .build_unit(&player, &UnitType::Scout, &(u32::MAX - 1));
+
+        fx.client.build_unit(&player, &UnitType::Scout, &1);
+
+        assert_eq!(fx.client.get_fleet(&player).scouts, u32::MAX);
+    }
+
+    #[test]
+    #[should_panic(expected = "fleet unit count overflow")]
+    fn build_unit_panics_when_the_unit_count_would_overflow() {
+        let env = Env::default();
+        let fx = setup_fleet(&env);
+        let player = Address::generate(&env);
+        fx.client.build_unit(&player, &UnitType::Scout, &u32::MAX);
+
+        fx.client.build_unit(&player, &UnitType::Scout, &1);
+    }
+
+    #[test]
+    fn fleet_totals_stop_at_the_maximum_for_a_huge_fleet() {
+        let fleet = Fleet {
+            scouts: u32::MAX,
+            fighters: u32::MAX,
+            cruisers: u32::MAX,
+            dreadnoughts: u32::MAX,
+            location: 0,
+            last_moved: 0,
+        };
+
+        assert_eq!(calculate_fleet_attack(&fleet), u32::MAX);
+        assert_eq!(calculate_fleet_defense(&fleet), u32::MAX);
+        assert_eq!(calculate_fleet_upkeep(&fleet), u32::MAX);
+    }
+
+    // ── reset_player_fleet ────────────────────────────────────────────────────
+
+    #[test]
+    fn reset_player_fleet_clears_the_fleet_and_lets_the_player_deploy_again() {
+        let env = Env::default();
+        let fx = setup_fleet(&env);
+        let player = Address::generate(&env);
+        fx.galaxy.seed_system(&0, &player);
+        fx.client.build_unit(&player, &UnitType::Scout, &3);
+        fx.client.deploy_fleet(&player, &0);
+
+        fx.client.reset_player_fleet(&fx.admin, &player);
+
+        assert_eq!(fx.client.get_fleet(&player).scouts, 0);
+        fx.client.build_unit(&player, &UnitType::Scout, &1);
+        fx.client.deploy_fleet(&player, &0);
+    }
+
+    #[test]
+    fn reset_player_fleet_emits_a_fleet_reset_event() {
+        let env = Env::default();
+        let fx = setup_fleet(&env);
+        let player = Address::generate(&env);
+
+        fx.client.reset_player_fleet(&fx.admin, &player);
+
+        let (contract, topics, data) = env.events().all().last().unwrap();
+        assert_eq!(contract, fx.client.address);
+        assert_eq!(
+            topics,
+            (Symbol::new(&env, "fleet_reset"), fx.admin.clone()).into_val(&env)
+        );
+        let reset_player: Address = data.into_val(&env);
+        assert_eq!(reset_player, player);
+    }
+
+    #[test]
+    #[should_panic(expected = "contract is paused")]
+    fn reset_player_fleet_panics_when_contract_is_paused() {
+        let env = Env::default();
+        let fx = setup_fleet(&env);
+        let player = Address::generate(&env);
+        fx.client.pause(&fx.admin);
+
+        fx.client.reset_player_fleet(&fx.admin, &player);
+    }
+
+    #[test]
+    #[should_panic(expected = "caller is not the admin")]
+    fn reset_player_fleet_panics_for_non_admin_caller() {
+        let env = Env::default();
+        let fx = setup_fleet(&env);
+        let stranger = Address::generate(&env);
+
+        fx.client.reset_player_fleet(&stranger, &stranger);
     }
 }

@@ -46,6 +46,20 @@ describe('BattleReplayViewer', () => {
     expect(screen.getByText(/failed to fetch replay/i)).toBeInTheDocument();
   });
 
+  it('starts at round 1 when a shorter replay replaces the one on screen', () => {
+    const props = { isLoading: false, error: null, onClose: vi.fn() };
+    const { rerender } = render(<BattleReplayViewer {...props} replay={makeReplay(3)} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Next round' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next round' }));
+    expect(screen.getByText('Round 3 of 3')).toBeInTheDocument();
+    const shorter = makeReplay(2);
+    shorter.battle.battleId = 6;
+
+    rerender(<BattleReplayViewer {...props} replay={shorter} />);
+
+    expect(screen.getByText('Round 1 of 2')).toBeInTheDocument();
+  });
+
   it('shows a not-indexed message when rounds array is empty', () => {
     render(
       <BattleReplayViewer

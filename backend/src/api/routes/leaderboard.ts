@@ -1,6 +1,7 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { Pool } from 'pg';
 import { fetchLeaderboard, fetchAllianceLeaderboard } from '../../db/queries';
+import { parseLimit } from '../validators';
 
 export function createLeaderboardRouter(db: Pool): Router {
   const router = Router();
@@ -13,10 +14,11 @@ export function createLeaderboardRouter(db: Pool): Router {
 
 /** Returns the top players ordered by systems owned */
 function handleLeaderboard(db: Pool) {
-  return async (_req: Request, res: Response, next: NextFunction) => {
+  return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const players = await fetchLeaderboard(db);
-      res.json({ players });
+      const limit = parseLimit(req.query);
+      const players = await fetchLeaderboard(db, limit);
+      res.json({ players, limit });
     } catch (err) {
       next(err);
     }
@@ -25,10 +27,11 @@ function handleLeaderboard(db: Pool) {
 
 /** Returns alliances ranked by combined systems owned */
 function handleAllianceLeaderboard(db: Pool) {
-  return async (_req: Request, res: Response, next: NextFunction) => {
+  return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const alliances = await fetchAllianceLeaderboard(db);
-      res.json({ alliances });
+      const limit = parseLimit(req.query);
+      const alliances = await fetchAllianceLeaderboard(db, limit);
+      res.json({ alliances, limit });
     } catch (err) {
       next(err);
     }

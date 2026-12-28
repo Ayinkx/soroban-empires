@@ -43,6 +43,7 @@ import {
   ResourcesClient,
   BattleClient,
   TradeClient,
+  AllianceClient,
 } from '@soroban-empires/sdk';
 
 // 1. Create a client pointing at Stellar testnet.
@@ -61,6 +62,7 @@ const fleet = new FleetClient(client);
 const resources = new ResourcesClient(client);
 const battle = new BattleClient(client);
 const trade = new TradeClient(client);
+const alliance = new AllianceClient(client);
 ```
 
 ---
@@ -98,6 +100,9 @@ abstraction](#the-transactionsigner-abstraction) below.
 // Claim an unclaimed star system.
 await galaxy.claimSystem(playerAddress, systemId, sign);
 
+// Give a system up. Nobody owns it afterwards.
+await galaxy.abandonSystem(playerAddress, systemId, sign);
+
 // Build fleet units.
 await fleet.buildUnit(playerAddress, 'Fighter', 5, sign);
 
@@ -107,7 +112,8 @@ await fleet.moveFleet(playerAddress, targetSystemId, sign);
 // Resolve a battle.
 const battleId = await battle.resolveBattle(attackerAddress, defenderAddress, systemId, sign);
 
-// Create, browse, accept, or cancel escrowed resource offers.
+// Offer 100 Iron for 25 Plasma. The contract holds the Iron until the offer
+// is accepted or cancelled.
 const offerId = await trade.createOffer(
   playerAddress,
   'Iron',
@@ -118,6 +124,13 @@ const offerId = await trade.createOffer(
   sign,
 );
 const openOffers = await trade.listOffers();
+await trade.acceptOffer(offerId, otherPlayerAddress, signAsOtherPlayer);
+await trade.cancelOffer(offerId, playerAddress, sign); // returns the held resources
+
+// Lead, join or leave an alliance.
+const allianceId = await alliance.createAlliance(playerAddress, 'Red Fleet', sign);
+await alliance.joinAlliance(otherPlayerAddress, allianceId, signAsOtherPlayer);
+await alliance.leaveAlliance(playerAddress, sign);
 ```
 
 ---

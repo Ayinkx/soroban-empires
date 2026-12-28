@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { installFreighterStub } from './support/freighter-stub';
 
 /** A well-formed Stellar address for the simulated Freighter account. */
-const PLAYER_ADDRESS = 'G' + 'A'.repeat(55);
+const PLAYER_ADDRESS = 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
 
 /** Pages scanned for WCAG 2.0 / 2.1 Level A and AA violations. */
 const PAGES = ['/'];

@@ -63,6 +63,9 @@ export function buildBattleShareUrl(
   return `${location.origin}${location.pathname}?battle=${battleId}`;
 }
 
+/** How long the button says "Copied!" after a click. */
+const COPIED_LABEL_MS = 2000;
+
 export interface BattleLogProps {
   battles: PlayerBattle[];
   isLoading: boolean;
@@ -83,10 +86,15 @@ export function BattleLog({ battles, isLoading, error, playerAddress, onReplay }
   const prevBattleCountRef = React.useRef(battles.length);
   const [copiedBattleId, setCopiedBattleId] = React.useState<number | null>(null);
 
+  const copiedTimerRef = React.useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(copiedTimerRef.current), []);
+
   const copyShareLink = async (battleId: number) => {
     try {
       await navigator.clipboard.writeText(buildBattleShareUrl(battleId));
       setCopiedBattleId(battleId);
+      window.clearTimeout(copiedTimerRef.current);
+      copiedTimerRef.current = window.setTimeout(() => setCopiedBattleId(null), COPIED_LABEL_MS);
     } catch {
       setCopiedBattleId(null);
     }
@@ -136,7 +144,11 @@ export function BattleLog({ battles, isLoading, error, playerAddress, onReplay }
               <button
                 style={styles.replayBtn}
                 onClick={() => copyShareLink(battle.battleId)}
-                aria-label={`Copy link to battle ${battle.battleId}`}
+                aria-label={
+                  copiedBattleId === battle.battleId
+                    ? `Copied link to battle ${battle.battleId}`
+                    : `Copy link to battle ${battle.battleId}`
+                }
               >
                 {copiedBattleId === battle.battleId ? 'Copied!' : 'Copy link'}
               </button>

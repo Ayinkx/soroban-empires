@@ -179,4 +179,19 @@ describe('App — leaderboard tab', () => {
     fireEvent.click(screen.getByRole('button', { name: /leaderboard/i }));
     expect(screen.queryByLabelText('Leaderboard')).not.toBeInTheDocument();
   });
+
+  it('offers a skip link to the main landmark as the first link', () => {
+    render(<App />);
+
+    const [firstLink] = screen.getAllByRole('link');
+    expect(firstLink).toHaveTextContent('Skip to content');
+    expect(firstLink).toHaveAttribute('href', `#${screen.getByRole('main').id}`);
+  });
+
+  it('has no button nested inside a link', () => {
+    const { container } = render(<App />);
+
+    expect(screen.getByRole('link', { name: /view on github/i })).toBeInTheDocument();
+    expect(container.querySelector('a button')).toBeNull();
+  });
 });

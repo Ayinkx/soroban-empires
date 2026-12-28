@@ -103,6 +103,7 @@ export function useBattleReplay(
   const load = useCallback(async () => {
     if (battleId === null) {
       setReplay(null);
+      setError(null);
       setIsLoading(false);
       return;
     }

@@ -235,6 +235,13 @@ invoke_contract "$RESOURCES" set_galaxy_map \
   --caller "$RESOURCE_ISSUER" --galaxy_map "$GALAXY_MAP" >/dev/null
 echo "✅ galaxy-map registered"
 
+# galaxy-map only upgrades a system when the resources contract asks, because
+# that is where the Plasma cost is paid.
+echo "🔗 Registering resources with galaxy-map..."
+invoke_contract "$GALAXY_MAP" set_resources_contract \
+  --caller "$RESOURCE_ISSUER" --resources_contract "$RESOURCES" >/dev/null
+echo "✅ resources registered"
+
 # Register the battle contract with fleet and galaxy-map so battles can settle.
 echo "🔗 Registering battle contract..."
 invoke_contract "$FLEET" set_battle_contract \

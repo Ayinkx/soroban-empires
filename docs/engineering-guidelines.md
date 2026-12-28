@@ -60,7 +60,7 @@ describe('claimSystem', () => {
 });
 ```
 
-Run tests with:
+Run tests with (from the repo root for all packages, or inside one package):
 
 ```bash
 pnpm test

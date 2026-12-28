@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
+vi.mock('./galaxySync', () => ({ syncGalaxy: vi.fn() }));
+
 vi.mock('@stellar/stellar-sdk', () => ({
   rpc: {
     Server: vi.fn().mockImplementation(function (this: unknown) {
@@ -21,14 +23,19 @@ vi.mock('../db/queries', () => ({
 import { createPersistingPollCycle, startIndexer } from './indexer';
 import { rpc } from '@stellar/stellar-sdk';
 import { runIndexerPollCycle, startEventListener } from './eventListener';
+import { syncGalaxy } from './galaxySync';
 import { fetchIndexerCursor, saveIndexerCursor } from '../db/queries';
 
-const db = {} as any;
+/** The connection that a poll cycle's transaction runs on. */
+const tx = { query: vi.fn().mockResolvedValue({ rows: [] }), release: vi.fn() };
+const db = { connect: vi.fn().mockResolvedValue(tx) } as any;
 const contractIds = ['C1', 'C2'];
 
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(startEventListener).mockReturnValue({ stop: vi.fn() });
+  vi.mocked(runIndexerPollCycle).mockReset();
+  vi.mocked(syncGalaxy).mockReset();
 });
 
 // ── createPersistingPollCycle ────────────────────────────────────────────────
@@ -76,6 +83,56 @@ describe('startIndexer', () => {
     expect(handle).toEqual({ stop: expect.any(Function) });
   });
 
+  describe('galaxy sync', () => {
+    /** Starts the indexer and returns its poll cycle, which reads `events` each time. */
+    async function startWithEvents(events: { contractId: string }[], onError = vi.fn()) {
+      vi.mocked(fetchIndexerCursor).mockResolvedValue(200);
+      vi.mocked(runIndexerPollCycle).mockImplementation(async (...args) => {
+        args[6]?.(events as never);
+        return 201;
+      });
+      await startIndexer({
+        db,
+        rpcUrl: 'https://rpc',
+        contractIds,
+        galaxyMapId: 'C1',
+        pollIntervalMs: 1000,
+        onError,
+      });
+      return vi.mocked(startEventListener).mock.calls[0][0].runPollCycle;
+    }
+
+    it('runs once at the start, then only after galaxy-map events', async () => {
+      const events: { contractId: string }[] = [];
+      const poll = await startWithEvents(events);
+
+      await poll(200);
+      expect(syncGalaxy).toHaveBeenCalledTimes(1);
+      expect(syncGalaxy).toHaveBeenCalledWith(expect.anything(), db, 'C1');
+
+      events.push({ contractId: 'C2' });
+      await poll(201);
+      expect(syncGalaxy).toHaveBeenCalledTimes(1);
+
+      events.push({ contractId: 'C1' });
+      await poll(201);
+      expect(syncGalaxy).toHaveBeenCalledTimes(2);
+    });
+
+    it('reports a failure, keeps the cursor, and tries again next cycle', async () => {
+      const onError = vi.fn();
+      const poll = await startWithEvents([], onError);
+      vi.mocked(syncGalaxy).mockRejectedValueOnce(new Error('rpc down'));
+
+      await expect(poll(200)).resolves.toBe(201);
+      expect(onError).toHaveBeenCalledWith(new Error('rpc down'));
+      expect(saveIndexerCursor).toHaveBeenCalledWith(tx, 201);
+
+      await poll(201);
+      expect(syncGalaxy).toHaveBeenCalledTimes(2);
+    });
+  });
+
   it('persists the ledger after each poll cycle it runs', async () => {
     vi.mocked(fetchIndexerCursor).mockResolvedValue(1);
     vi.mocked(runIndexerPollCycle).mockResolvedValue(50);
@@ -83,17 +140,18 @@ describe('startIndexer', () => {
     await startIndexer({ db, rpcUrl: 'https://rpc', contractIds, pollIntervalMs: 1000 });
 
     const options = vi.mocked(startEventListener).mock.calls[0][0];
-    await options.runPollCycle(1);
+    await options.runPollCycle(200);
 
     expect(runIndexerPollCycle).toHaveBeenCalledWith(
       expect.anything(),
-      db,
+      tx,
       contractIds,
-      1,
+      200,
       undefined,
       expect.anything(),
+      expect.any(Function),
     );
-    expect(saveIndexerCursor).toHaveBeenCalledWith(db, 50);
+    expect(saveIndexerCursor).toHaveBeenCalledWith(tx, 50);
   });
 
   it('passes allowHttp through to the RPC client, off by default', async () => {

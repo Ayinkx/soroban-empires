@@ -31,7 +31,7 @@ system_id (u32)
 
 **Handler:** `processSystemClaimed` in `backend/src/indexer/processor.ts`
 
-**Database impact:** Inserts/updates `star_systems` table, increments `players.systems_owned`.
+**Database impact:** Updates `star_systems.owner`, increments `players.systems_owned`.
 
 **Example:**
 
@@ -214,25 +214,20 @@ system_id (u32)
 
 **Where UnitType:**
 
-```
-0 = Scout
-1 = Fighter
-2 = Cruiser
-3 = Dreadnought
-```
+`Scout`, `Fighter`, `Cruiser` or `Dreadnought`
 
 **When:** A player builds units.
 
-**Handler:** Currently not handled in `processor.ts`
+**Handler:** `processBuilt` in `backend/src/indexer/processor.ts`
 
-**Database impact:** Could be recorded in a hypothetical `unit_builds` table (not yet implemented).
+**Database impact:** Adds the units to the player's row in `fleet_snapshots`.
 
 **Example:**
 
 ```json
 {
   "topic": ["built", "GA..."],
-  "value": [1, 5]
+  "value": [["Fighter"], 5]
 }
 ```
 
@@ -338,6 +333,24 @@ system_id (u32)
 }
 ```
 
+### Event: `fleet_reset`
+
+**Emitted by:** `reset_player_fleet(caller: Address, player: Address)` (admin only)
+
+**Topics:** `"fleet_reset"`, the admin's address. **Value:** the address of the player whose fleet was reset.
+
+**Database impact:** Sets every unit count of that player to 0 in `fleet_snapshots`.
+
+---
+
+## Trade Events (Resources Contract)
+
+| Event             | Topics                             | Value                  | Database impact               |
+| ----------------- | ---------------------------------- | ---------------------- | ----------------------------- |
+| `trade_offered`   | `"trade_offered"`, maker address   | The whole `TradeOffer` | Inserts an open offer         |
+| `trade_accepted`  | `"trade_accepted"`, taker address  | `(offer_id, maker)`    | Sets the offer to `accepted`  |
+| `trade_cancelled` | `"trade_cancelled"`, maker address | `offer_id`             | Sets the offer to `cancelled` |
+
 ---
 
 ## Battle Contract
@@ -394,19 +407,25 @@ system_id (u32)
 
 ## Unhandled Events
 
-The following events are emitted by contracts but not currently handled by the indexer:
+The contracts emit these events, but the indexer ignores them:
 
-| Event      | Contract | Reason                                                  | Status          |
-| ---------- | -------- | ------------------------------------------------------- | --------------- |
-| `built`    | Fleet    | Tracking individual unit builds is optional for the MVP | Not yet handled |
-| `deployed` | Fleet    | Tracking deployments is optional                        | Not yet handled |
-| `moved`    | Fleet    | Tracking fleet movements is optional                    | Not yet handled |
+| Event           | Contract | Meaning                           |
+| --------------- | -------- | --------------------------------- |
+| `deployed`      | Fleet    | A fleet was placed on the map     |
+| `moved`         | Fleet    | A fleet changed system            |
+| `upkeep`        | Fleet    | Energy was paid for a fleet       |
+| `pact_proposed` | Battle   | A non-aggression pact was offered |
+| `pact_accepted` | Battle   | A non-aggression pact began       |
+
+`season_reset` (galaxy-map, value: number of systems) has no handler either. Like every galaxy-map event, it makes the indexer read all star systems from the contract again, which clears their owners.
 
 **To implement:** Add handlers in `backend/src/indexer/processor.ts` and corresponding database tables.
 
 ---
 
 ## Decoding Events in JavaScript
+
+Contract enums without data, such as `ResourceType::Iron`, decode to a one-item array: `scValToNative` returns `['Iron']`, not `'Iron'`. The processor's `unwrapEnum` helper reads the name.
 
 ### Example: Parsing a `mined` event
 
@@ -455,22 +474,19 @@ console.log(
 ## Event Ordering Guarantees
 
 - **Within a single ledger:** Events are emitted in the order contracts were called.
-- **Across ledgers:** No ordering guarantee. Event A from ledger 1000 may be processed before Event B from ledger 999.
-- **Implications:** The indexer must be idempotent; re-processing the same event twice should not corrupt state.
+- **Across ledgers:** The indexer reads and processes events in ledger order, one at a time.
 
 ---
 
 ## Backfill and Reprocessing
 
-If the indexer crashes or is redeployed, it re-processes events from the last saved ledger. This may replay some events:
-
-1. The indexer reads `IndexerCursor.ledger_sequence`.
+1. The indexer reads `indexer_state.last_ledger`.
 2. It fetches events starting from that ledger.
-3. It re-processes them and updates the cursor.
+3. It processes them and saves the next ledger, all in one database transaction.
 
-**Important:** All event handlers must be idempotent. Processing the same event twice should not duplicate database rows or corrupt counts.
+If the indexer crashes or the database fails, the whole cycle is undone and read again, so no event is counted twice.
 
-**Current mitigation:** Use `ON CONFLICT ... DO UPDATE` in database inserts, or upsert by (player, system_id, timestamp).
+**Rebuilding by hand:** some handlers add to a count (`built`, `claimed`). Before setting `last_ledger` back to replay old events, empty the tables they write to.
 
 ---
 
@@ -510,16 +526,20 @@ If you add a new event to a contract:
 
 ### Tables Updated by Events
 
-| Event                       | Table             | Operation              |
-| --------------------------- | ----------------- | ---------------------- |
-| `claimed`, `transfer`       | `star_systems`    | INSERT/UPDATE          |
-| `claimed`, `transfer`       | `players`         | UPDATE (systems_owned) |
-| `minted`, `burned`, `mined` | `resource_events` | INSERT                 |
-| `battle_resolved`           | `battles`         | INSERT                 |
-| `battle_resolved`           | `players`         | UPDATE (wins/losses)   |
-| `losses`                    | `fleet_snapshots` | UPDATE                 |
+| Event                               | Table             | Operation               |
+| ----------------------------------- | ----------------- | ----------------------- |
+| `claimed`, `transfer`               | `star_systems`    | INSERT/UPDATE           |
+| `claimed`, `transfer`               | `players`         | UPDATE (systems_owned)  |
+| `minted`, `burned`, `mined`         | `resource_events` | INSERT                  |
+| `battle_resolved`                   | `battles`         | INSERT                  |
+| `battle_resolved`                   | `players`         | UPDATE (wins/losses)    |
+| `losses`                            | `fleet_snapshots` | UPDATE                  |
+| `built`                             | `fleet_snapshots` | INSERT/UPDATE           |
+| `fleet_reset`                       | `fleet_snapshots` | UPDATE (all units to 0) |
+| `trade_offered`                     | `trade_offers`    | INSERT                  |
+| `trade_accepted`, `trade_cancelled` | `trade_offers`    | UPDATE (status)         |
 
-For exact column names and types, see `backend/src/db/schema.sql`.
+For exact column names and types, see the migrations in `backend/migrations/`.
 
 ---
 
@@ -528,8 +548,7 @@ For exact column names and types, see `backend/src/db/schema.sql`.
 To generate test events locally:
 
 ```bash
-cd contracts/galaxy-map
-cargo test --test integration_tests
+cargo test -p integration-tests
 ```
 
 This runs the contract's test suite and emits events into the Soroban test environment. You can inspect them via `env.events().all()`.

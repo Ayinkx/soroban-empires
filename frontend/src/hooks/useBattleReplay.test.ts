@@ -99,6 +99,19 @@ describe('useBattleReplay', () => {
     expect(result.current.replay?.rounds).toHaveLength(0);
   });
 
+  it('forgets the error of a failed load once no battle is selected', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: false, status: 404 } as Response);
+    const { result, rerender } = renderHook(
+      ({ id }: { id: number | null }) => useBattleReplay(BACKEND, id),
+      { initialProps: { id: 999 as number | null } },
+    );
+    await waitFor(() => expect(result.current.error).toContain('404'));
+
+    rerender({ id: null });
+
+    await waitFor(() => expect(result.current.error).toBeNull());
+  });
+
   it('sets an error when the fetch fails', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: false,

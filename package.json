@@ -22,7 +22,8 @@
   },
   "pnpm": {
     "overrides": {
-      "node-pg-migrate>glob": "11.1.0"
+      "axios": "^1.22.0",
+      "node-pg-migrate>glob": "^14.0.6"
     }
   }
 }

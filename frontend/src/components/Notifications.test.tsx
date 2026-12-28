@@ -45,6 +45,12 @@ describe('Notifications', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('something broke');
   });
 
+  it('announces a toast through one live region only', () => {
+    renderWithProvider(<Emitter initial="something broke" />);
+
+    expect(screen.getByRole('alert').closest('[aria-live]')).toBeNull();
+  });
+
   it('removes the toast when the message is cleared', () => {
     renderWithProvider(<Emitter initial="something broke" />);
 

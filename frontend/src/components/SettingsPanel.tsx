@@ -111,6 +111,8 @@ export function SettingsPanel({ network }: SettingsPanelProps) {
   const [isOpen, setIsOpen] = React.useState(false);
   const { preferences, setPreferences } = usePreferences();
   const panelRef = React.useRef<HTMLDivElement>(null);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const panelId = React.useId();
 
   React.useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -119,25 +121,40 @@ export function SettingsPanel({ network }: SettingsPanelProps) {
       }
     }
 
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
+    }
+
     if (isOpen) {
       document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleEscape);
+      return () => {
+        document.removeEventListener('mousedown', handleClickOutside);
+        document.removeEventListener('keydown', handleEscape);
+      };
     }
   }, [isOpen]);
 
   return (
     <div ref={panelRef} style={{ position: 'relative' }}>
       <button
+        ref={triggerRef}
+        type="button"
         style={styles.badge}
         onClick={() => setIsOpen(!isOpen)}
-        aria-label="Open settings panel"
+        aria-label="Settings"
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? panelId : undefined}
         title="Settings"
       >
         ⚙️ Settings
       </button>
 
       {isOpen && (
-        <div style={styles.panel}>
+        <div id={panelId} style={styles.panel}>
           <div style={styles.panelTitle}>Preferences</div>
 
           <div style={styles.section}>

@@ -78,6 +78,21 @@ body {
   outline-offset: 3px;
 }
 
+/* Off-screen until a keyboard user reaches it with the first Tab. */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 1000;
+  padding: 0.6rem 1rem;
+  background: var(--bg-card);
+  color: var(--text);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
 .loading-indicator {
   display: inline-flex;
   align-items: center;

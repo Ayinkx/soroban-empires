@@ -12,6 +12,10 @@ import {
   fetchBattleById,
   fetchBattlesByPlayer,
   saveBattle,
+  fetchOpenTradeOffers,
+  saveTradeOffer,
+  closeTradeOffer,
+  clearFleetSnapshot,
   fetchIndexerCursor,
   saveIndexerCursor,
   createAlliance,
@@ -277,7 +281,7 @@ describe('fetchBattlesByPlayer', () => {
 });
 
 describe('saveBattle', () => {
-  it('inserts the battle and ignores duplicates by battle id', async () => {
+  it('saves the battle and both records in one statement, ignoring duplicates', async () => {
     const db = fakeDb();
 
     await saveBattle(db, 42, 'ATK', 'DEF', 3, 'ATK', 5, 100);
@@ -286,6 +290,8 @@ describe('saveBattle', () => {
     const [sql, params] = db.query.mock.calls[0];
     expect(sql).toContain('INSERT INTO battles');
     expect(sql).toContain('ON CONFLICT (battle_id) DO NOTHING');
+    expect(sql).toContain('battles_won = players.battles_won + EXCLUDED.battles_won');
+    expect(sql).toContain('battles_lost = players.battles_lost + EXCLUDED.battles_lost');
     expect(params).toEqual([42, 'ATK', 'DEF', 3, 'ATK', 5, 100]);
   });
 });
@@ -385,5 +391,53 @@ describe('fetchAllianceByPlayer', () => {
       ],
     });
     expect(db.query).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('trade offers', () => {
+  const offer = {
+    offer_id: '7',
+    maker: 'GMAKER',
+    offer_resource: 'Iron',
+    offer_amount: '170141183460469231731687303715884105727',
+    want_resource: 'Energy',
+    want_amount: '25',
+    created_at: 100,
+    expires_at: 200,
+  };
+
+  it('stores an offer as JSON without losing the precision of an i128 amount', async () => {
+    const db = fakeDb();
+
+    await saveTradeOffer(db, offer, 50);
+
+    const [, params] = db.query.mock.calls[0];
+    expect(params).toEqual(['7', JSON.stringify(offer), 50]);
+  });
+
+  it('returns the stored offers in the shape the SDK reads', async () => {
+    const db = fakeDb([{ offer }]);
+
+    await expect(fetchOpenTradeOffers(db, 5, 10)).resolves.toEqual([{ ...offer, status: 'open' }]);
+    expect(db.query.mock.calls[0][1]).toEqual([5, 10]);
+  });
+
+  it('closes an offer by its id', async () => {
+    const db = fakeDb();
+
+    await closeTradeOffer(db, '7', 'cancelled');
+
+    expect(db.query.mock.calls[0][1]).toEqual(['7', 'cancelled']);
+  });
+});
+
+describe('clearFleetSnapshot', () => {
+  it('zeroes the fleet of one player', async () => {
+    const db = fakeDb();
+
+    await clearFleetSnapshot(db, 'GPLAYER');
+
+    expect(db.query.mock.calls[0][0]).toContain('UPDATE fleet_snapshots');
+    expect(db.query.mock.calls[0][1]).toEqual(['GPLAYER']);
   });
 });

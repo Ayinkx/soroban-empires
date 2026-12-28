@@ -3,12 +3,13 @@
     "brand": "✦ SOROBAN EMPIRES",
     "leaderboard": "Leaderboard",
     "github": "GitHub",
-    "docs": "Docs"
+    "docs": "Docs",
+    "skipToContent": "Skip to content"
   },
   "hero": {
     "badge": "⚡ Built on Stellar · Powered by Soroban",
     "title": "Conquer the Galaxy.\nOwn Everything.",
-    "subtitle": "A fully on-chain strategy game on the Stellar network. Claim star systems, mine real Stellar assets, build fleets, and battle for galactic dominance — no servers, no trust required.",
+    "subtitle": "A fully on-chain strategy game on the Stellar network. Claim star systems, mine real Stellar assets, build fleets, and battle for galactic dominance — every move is a transaction you sign.",
     "connect": "Connect Freighter",
     "connected": "✓ Connected — {{address}}",
     "connectedAria": "Connected wallet: {{address}}",
@@ -38,8 +39,8 @@
       "desc": "Iron, Energy, Plasma — real Stellar assets tradeable on the Stellar DEX."
     },
     "trustless": {
-      "title": "Truly Trustless",
-      "desc": "No admin keys. No hidden logic. No server controls game state. Just contracts."
+      "title": "Open and Verifiable",
+      "desc": "Every move is a contract call you can check on-chain. No server holds your fleet or your resources."
     }
   },
   "sections": {

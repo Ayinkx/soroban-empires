@@ -118,6 +118,21 @@ describe('claimSystem', () => {
   });
 });
 
+describe('abandonSystem', () => {
+  it('submits an abandon_system call for the given player and system', async () => {
+    const submitTransaction = vi.fn().mockResolvedValue({ status: 'SUCCESS' });
+    const galaxy = new GalaxyClient(makeClient({ submitTransaction }));
+
+    await galaxy.abandonSystem(PLAYER, 3, vi.fn());
+
+    const { operation, sourceAddress } = submitTransaction.mock.calls[0][0];
+    const call = operation.body.invokeHostFunctionOp.hostFunction.invokeContract;
+    expect(sourceAddress).toBe(PLAYER);
+    expect(call.functionName.toString()).toBe('abandon_system');
+    expect(call.args).toHaveLength(2);
+  });
+});
+
 describe('getPlayerSystemsPage', () => {
   it('calls get_player_systems_page with the address, offset and page size', async () => {
     const simulateReadCall = vi.fn().mockResolvedValue([5, 9]);
@@ -131,5 +146,31 @@ describe('getPlayerSystemsPage', () => {
       expect.anything(),
       expect.anything(),
     ]);
+  });
+});
+
+describe('resource type decoding', () => {
+  const raw = {
+    owner: null,
+    coord_x: 0,
+    coord_y: 0,
+    resource_yield: 10,
+    defense_rating: 5,
+    last_claimed: 0n,
+    upgrade_level: 0,
+  };
+
+  it('returns the name of a resource that the contract sends as an enum variant', async () => {
+    const simulateReadCall = vi.fn().mockResolvedValue({ ...raw, resource_type: ['Iron'] });
+    const galaxy = new GalaxyClient(makeClient({ simulateReadCall }));
+
+    expect((await galaxy.getSystem(0)).resourceType).toBe('Iron');
+  });
+
+  it('throws on a resource it does not know', async () => {
+    const simulateReadCall = vi.fn().mockResolvedValue({ ...raw, resource_type: ['Gold'] });
+    const galaxy = new GalaxyClient(makeClient({ simulateReadCall }));
+
+    await expect(galaxy.getSystem(0)).rejects.toThrow('Unknown resource type returned: Gold');
   });
 });

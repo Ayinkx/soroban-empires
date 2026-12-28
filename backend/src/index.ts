@@ -1,7 +1,7 @@
+import './env';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import { Pool } from 'pg';
 import { createGalaxyRouter } from './api/routes/galaxy';
 import { createPlayerRouter } from './api/routes/player';
 import { createBattleRouter } from './api/routes/battle';
@@ -9,11 +9,13 @@ import { createFleetRouter } from './api/routes/fleet';
 import { createLeaderboardRouter } from './api/routes/leaderboard';
 import { createTradeRouter } from './api/routes/trade';
 import { createEventsRouter } from './api/routes/events';
+import { createHealthRouter } from './api/routes/health';
 import { createMetricsHandler, recordHttpRequest, recordHttpDuration } from './api/routes/metrics';
 import { standardLimiter, strictLimiter } from './api/middleware/rateLimit';
 import { errorHandler } from './api/middleware/errorHandler';
+import { createPool } from './db/pool';
 import { startIndexer } from './indexer/indexer';
-import { log, requestLogger } from './logger';
+import { errorText, log, requestLogger } from './logger';
 
 // ── Environment Validation ────────────────────────────────────────────────────
 
@@ -41,7 +43,7 @@ const PORT = process.env.PORT || 3000;
 
 // ── Database ──────────────────────────────────────────────────────────────────
 
-const db = new Pool({ connectionString: process.env.DATABASE_URL });
+const db = createPool(process.env.DATABASE_URL!);
 
 // ── Middleware ────────────────────────────────────────────────────────────────
 
@@ -72,9 +74,7 @@ app.use(standardLimiter);
 
 // ── Routes ────────────────────────────────────────────────────────────────────
 
-app.get('/health/liveness', (req, res) => handleLivenessCheck(req, res));
-app.get('/health/readiness', (req, res) => void handleReadinessCheck(req, res, db));
-app.get('/health', (req, res) => void handleHealthCheck(req, res, db));
+app.use('/health', createHealthRouter(db, process.env.SOROBAN_RPC_URL));
 app.get('/metrics', createMetricsHandler(db));
 app.use('/galaxy', createGalaxyRouter(db));
 app.use('/player', createPlayerRouter(db));
@@ -147,89 +147,8 @@ function startIndexerIfConfigured() {
     db,
     rpcUrl,
     contractIds,
+    galaxyMapId: process.env.CONTRACT_GALAXY_MAP,
     pollIntervalMs: Number(process.env.INDEXER_POLL_INTERVAL_MS ?? 5000),
-    onError: (err) => log('error', 'Indexer poll cycle failed', { error: String(err) }),
-  }).catch((err) => log('error', 'Failed to start indexer', { error: String(err) }));
-}
-
-// ── Handlers ──────────────────────────────────────────────────────────────────
-
-/**
- * Liveness check: returns 200 if the process is up and can handle requests.
- * Does not check external dependencies. Used by orchestrators to determine
- * if the process should be restarted.
- */
-function handleLivenessCheck(_req: express.Request, res: express.Response) {
-  res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
-}
-
-/**
- * Readiness check: returns 200 only if the service can actually serve correct
- * data (database reachable, RPC not stalled). Returns 503 if any dependency
- * is unavailable. Used by orchestrators to route traffic only to ready instances.
- */
-async function handleReadinessCheck(_req: express.Request, res: express.Response, pool: Pool) {
-  const checks: Record<string, string> = { database: 'ok', rpc: 'ok' };
-
-  try {
-    await pool.query('SELECT 1');
-  } catch {
-    checks.database = 'unreachable';
-  }
-
-  const rpcUrl = process.env.SOROBAN_RPC_URL;
-  if (!rpcUrl) {
-    checks.rpc = 'not_configured';
-  } else {
-    try {
-      const rpc = await fetch(rpcUrl, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getLatestLedger', params: {} }),
-        signal: AbortSignal.timeout(3000),
-      });
-      if (!rpc.ok) checks.rpc = 'unreachable';
-    } catch {
-      checks.rpc = 'unreachable';
-    }
-  }
-
-  const ready = Object.values(checks).every((value) => value === 'ok');
-  res.status(ready ? 200 : 503).json({
-    status: ready ? 'ready' : 'not_ready',
-    checks,
-    timestamp: new Date().toISOString(),
-  });
-}
-
-/**
- * Combined health check (legacy): checks both liveness and readiness.
- * Returns 200 if all checks pass, 503 if any dependency is unavailable.
- */
-async function handleHealthCheck(_req: express.Request, res: express.Response, pool: Pool) {
-  const checks: Record<string, string> = { database: 'ok', rpc: 'ok' };
-  try {
-    await pool.query('SELECT 1');
-  } catch {
-    checks.database = 'unreachable';
-  }
-  const rpcUrl = process.env.SOROBAN_RPC_URL;
-  if (!rpcUrl) checks.rpc = 'not_configured';
-  else {
-    try {
-      const rpc = await fetch(rpcUrl, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getLatestLedger', params: {} }),
-        signal: AbortSignal.timeout(3000),
-      });
-      if (!rpc.ok) checks.rpc = 'unreachable';
-    } catch {
-      checks.rpc = 'unreachable';
-    }
-  }
-  const healthy = Object.values(checks).every((value) => value === 'ok');
-  res
-    .status(healthy ? 200 : 503)
-    .json({ status: healthy ? 'ok' : 'degraded', checks, timestamp: new Date().toISOString() });
+    onError: (err) => log('error', 'Indexer poll cycle failed', { error: errorText(err) }),
+  }).catch((err) => log('error', 'Failed to start indexer', { error: errorText(err) }));
 }

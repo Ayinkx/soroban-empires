@@ -102,7 +102,7 @@ export interface OnboardingStep {
 export const ONBOARDING_STEPS: OnboardingStep[] = [
   {
     title: 'Connect your wallet',
-    body: 'Start by connecting Freighter. Your wallet is your account — no email, no server, no admin keys.',
+    body: 'Start by connecting Freighter. Your wallet is your account — no email and no password.',
   },
   {
     title: 'Set up your trustlines',

@@ -118,11 +118,14 @@ export function StarSystem({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [showAbandonConfirmation, setShowAbandonConfirmation] = useState(false);
 
+  const systemId = system?.systemId ?? null;
   useEffect(() => {
-    if (system) {
+    // A confirmation opened for one system must never apply to the next one.
+    setShowAbandonConfirmation(false);
+    if (systemId !== null) {
       closeButtonRef.current?.focus();
     }
-  }, [system?.systemId]);
+  }, [systemId]);
 
   if (!system) {
     return null;

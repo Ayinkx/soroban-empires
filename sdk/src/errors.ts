@@ -1,3 +1,5 @@
+import { StrKey } from '@stellar/stellar-sdk';
+
 /**
  * Typed error hierarchy for the Soroban Empires SDK.
  *
@@ -95,7 +97,7 @@ export function isTransientNetworkError(err: unknown): boolean {
 }
 
 /**
- * Validates a Stellar address format (G... or C..., 56 characters).
+ * Validates a Stellar address (G... or C..., 56 characters), including its checksum.
  *
  * @param address - The address string to validate.
  * @throws {ValidationError} If the address format is invalid.
@@ -115,6 +117,10 @@ export function validateStellarAddress(address: string): void {
   // Basic character set check (base32)
   if (!/^[A-Z2-7]+$/.test(address)) {
     throw new ValidationError('Address contains invalid characters (must be base32)');
+  }
+  // The last characters are a checksum, which catches most typing mistakes.
+  if (!StrKey.isValidEd25519PublicKey(address) && !StrKey.isValidContract(address)) {
+    throw new ValidationError('Address checksum is invalid; check it for typing mistakes');
   }
 }
 

@@ -23,11 +23,37 @@ afterEach(() => {
 });
 
 describe('errorHandler', () => {
-  it('responds with 500 and the error message when no statusCode is set', async () => {
-    const res = await request(buildApp(new Error('something broke'))).get('/boom');
+  it('hides the message of an unexpected error from the client but logs it', async () => {
+    const err = new Error('relation "players" does not exist');
+
+    const res = await request(buildApp(err)).get('/boom');
 
     expect(res.status).toBe(500);
-    expect(res.body).toEqual({ error: 'something broke' });
+    expect(res.body).toEqual({ error: 'Internal server error' });
+    expect(log).toHaveBeenCalledWith('error', 'relation "players" does not exist', {
+      statusCode: 500,
+      stack: err.stack,
+    });
+  });
+
+  it.each([200, 302, 42, 600, NaN])('treats a statusCode of %s as a 500', async (statusCode) => {
+    const res = await request(buildApp(Object.assign(new Error('odd'), { statusCode }))).get(
+      '/boom',
+    );
+
+    expect(res.status).toBe(500);
+  });
+
+  it('answers malformed JSON with a 400', async () => {
+    const app = express();
+    app.use(express.json());
+    app.post('/echo', (req, res) => res.json(req.body));
+    app.use(errorHandler);
+
+    const res = await request(app).post('/echo').set('Content-Type', 'application/json').send('{');
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toEqual(expect.any(String));
   });
 
   it('uses the statusCode carried by the error', async () => {
@@ -49,10 +75,7 @@ describe('errorHandler', () => {
   it('logs the status code and message to the console', async () => {
     await request(buildApp(Object.assign(new Error('Not here'), { statusCode: 404 }))).get('/boom');
 
-    expect(log).toHaveBeenCalledWith('error', 'Not here', {
-      statusCode: 404,
-      requestId: undefined,
-    });
+    expect(log).toHaveBeenCalledWith('error', 'Not here', { statusCode: 404 });
   });
 
   it('omits the stack trace outside development', async () => {

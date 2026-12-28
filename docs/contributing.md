@@ -132,7 +132,7 @@ Full details: [`engineering-guidelines.md`](engineering-guidelines.md)
 # Rust contracts
 cargo test
 
-# TypeScript (SDK / backend / frontend)
+# TypeScript (SDK, backend and frontend), from the repo root
 pnpm test
 ```
 

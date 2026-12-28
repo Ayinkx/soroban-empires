@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { BattleLog, buildBattleShareUrl } from './BattleLog';
 import { PlayerBattle } from '../hooks/useBattleHistory';
 
@@ -192,6 +192,29 @@ describe('BattleLog', () => {
       expect(writeText).toHaveBeenCalledWith(expect.stringContaining('battle=42')),
     );
     expect(await screen.findByText(/copied!/i)).toBeInTheDocument();
+  });
+
+  it('shows "Copy link" again a moment after copying', async () => {
+    vi.useFakeTimers();
+    try {
+      render(
+        <BattleLog
+          battles={[battle({ battleId: 42 })]}
+          isLoading={false}
+          error={null}
+          playerAddress={MY_ADDRESS}
+        />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Copy link to battle 42' }));
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      expect(screen.getByRole('button', { name: 'Copied link to battle 42' })).toBeInTheDocument();
+
+      await act(() => vi.advanceTimersByTimeAsync(2000));
+
+      expect(screen.getByRole('button', { name: 'Copy link to battle 42' })).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('plays victory sound when player wins a battle', async () => {

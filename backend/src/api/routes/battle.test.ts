@@ -61,22 +61,28 @@ describe('GET /battles', () => {
     expect(fetchRecentBattles).toHaveBeenCalledWith(db, 5, 10);
   });
 
-  it('caps limit at 100', async () => {
+  it('accepts the largest allowed limit', async () => {
     vi.mocked(fetchRecentBattles).mockResolvedValue([]);
 
-    const res = await request(buildApp()).get('/battles?limit=500');
+    const res = await request(buildApp()).get('/battles?limit=100');
 
-    expect(res.body.limit).toBe(100);
+    expect(res.status).toBe(200);
     expect(fetchRecentBattles).toHaveBeenCalledWith(db, 100, 0);
   });
 
-  it('falls back to defaults for non-numeric pagination params', async () => {
-    vi.mocked(fetchRecentBattles).mockResolvedValue([]);
+  it.each([
+    'limit=101',
+    'limit=0',
+    'limit=-1',
+    'limit=abc',
+    'limit=1.5',
+    'offset=-5',
+    'offset=xyz',
+  ])('rejects %s with a 400 instead of querying', async (query) => {
+    const res = await request(buildApp()).get(`/battles?${query}`);
 
-    const res = await request(buildApp()).get('/battles?limit=abc&offset=xyz');
-
-    expect(res.body).toEqual({ battles: [], limit: 20, offset: 0 });
-    expect(fetchRecentBattles).toHaveBeenCalledWith(db, 20, 0);
+    expect(res.status).toBe(400);
+    expect(fetchRecentBattles).not.toHaveBeenCalled();
   });
 
   it('forwards database errors to the error handler', async () => {

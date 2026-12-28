@@ -49,7 +49,7 @@ export interface ContractIds {
   fleet: string;
   /** Deployed contract ID for the `battle` contract. */
   battle: string;
-  /** Deployed contract ID for the `alliance` contract, when configured. */
+  /** Contract ID to use for alliances instead of `galaxyMap`, which provides them by default. */
   alliance?: string;
 }
 
@@ -187,7 +187,7 @@ export class SorobanEmpiresClient {
 
     return {
       network,
-      rpcUrl: (this.server as unknown as { serverURL?: URL }).serverURL?.toString() ?? 'unknown',
+      rpcUrl: this.server.serverURL.toString(),
       networkPassphrase: this.networkPassphrase,
     };
   }

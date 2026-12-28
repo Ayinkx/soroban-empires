@@ -47,6 +47,9 @@ vi.mock('./api/routes/fleet', async () => {
   };
 });
 
+// A developer's own .env must not change what these tests see.
+vi.mock('./env', () => ({}));
+
 vi.mock('./indexer/indexer', () => ({
   startIndexer: vi.fn(() => Promise.resolve()),
 }));
@@ -57,7 +60,10 @@ vi.mock('./db/queries', () => ({
 
 vi.mock('pg', () => ({
   Pool: vi.fn(function () {
-    return { query: vi.fn(() => Promise.resolve({ rows: [{ '?column?': 1 }] })) };
+    return {
+      query: vi.fn(() => Promise.resolve({ rows: [{ '?column?': 1 }] })),
+      on: vi.fn(),
+    };
   }),
 }));
 
@@ -213,7 +219,7 @@ describe('index.ts app wiring', () => {
     const res = await request(app).get('/leaderboard');
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ players: [{ address: 'GA', systems_owned: 2 }] });
+    expect(res.body).toEqual({ players: [{ address: 'GA', systems_owned: 2 }], limit: 20 });
     expect(res.headers).toHaveProperty('ratelimit-limit', '10');
   });
 
@@ -227,7 +233,8 @@ describe('index.ts app wiring', () => {
     const res = await request(app).get('/leaderboard');
 
     expect(res.status).toBe(503);
-    expect(res.body).toEqual({ error: 'leaderboard unavailable' });
+    // The reason is logged, not sent: it could describe the database.
+    expect(res.body).toEqual({ error: 'Internal server error' });
   });
 
   // ── Security headers (#235) ─────────────────────────────────────────────────
