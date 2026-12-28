@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { nativeToScVal, rpc, xdr, StrKey } from '@stellar/stellar-sdk';
+import { Networks, nativeToScVal, rpc, xdr, StrKey } from '@stellar/stellar-sdk';
 import {
   SorobanEmpiresClient,
   MIN_STELLAR_SDK_VERSION,
@@ -137,5 +137,34 @@ describe('simulateReadCall', () => {
     );
     // Only one call — no retry.
     expect(simulateTransaction).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('getNetworkInfo', () => {
+  const contractIds = { galaxyMap: CONTRACT_ID } as never;
+
+  it('describes the preset testnet client', () => {
+    expect(SorobanEmpiresClient.testnet(contractIds).getNetworkInfo()).toEqual({
+      network: 'testnet',
+      rpcUrl: 'https://soroban-testnet.stellar.org/',
+      networkPassphrase: Networks.TESTNET,
+    });
+  });
+
+  it.each([
+    ['mainnet', Networks.PUBLIC],
+    ['unknown', 'Some Private Network'],
+  ])('reports %s for the passphrase "%s"', (network, networkPassphrase) => {
+    const client = new SorobanEmpiresClient({
+      rpcUrl: 'https://rpc.example',
+      networkPassphrase,
+      contractIds,
+    });
+
+    expect(client.getNetworkInfo()).toEqual({
+      network,
+      rpcUrl: 'https://rpc.example/',
+      networkPassphrase,
+    });
   });
 });

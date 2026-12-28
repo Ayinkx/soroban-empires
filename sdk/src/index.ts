@@ -25,6 +25,7 @@ export { GalaxyClient } from './galaxy.js';
 export type { StarSystem } from './galaxy.js';
 
 export { AllianceClient } from './alliance.js';
+export type { Alliance } from './alliance.js';
 
 export { ResourcesClient, RESOURCE_ASSET_CODES, buildTrustlineKey } from './resources.js';
 export type { ResourceType, ResourceBalance } from './resources.js';
@@ -43,4 +44,5 @@ export { BattleClient, didAttackerWin, getBattleLoser, wasBattleDecisive } from 
 export type { BattleResult, BattleRecord } from './battle.js';
 
 export { TradeClient } from './trade.js';
-export type { TradeOffer, ResourceType as TradeResourceType } from './trade.js';
+export type { TradeOffer } from './trade.js';
+export type { ResourceType as TradeResourceType } from './resourceType.js';

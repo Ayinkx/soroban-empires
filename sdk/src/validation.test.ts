@@ -15,8 +15,14 @@ describe('validateStellarAddress (#237)', () => {
 
   it('accepts a valid contract address starting with C', () => {
     expect(() =>
-      validateStellarAddress('CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF'),
+      validateStellarAddress('CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4'),
     ).not.toThrow();
+  });
+
+  it('rejects an address with one mistyped character', () => {
+    expect(() =>
+      validateStellarAddress('GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAWHF'),
+    ).toThrow('checksum is invalid');
   });
 
   it('rejects an empty string', () => {

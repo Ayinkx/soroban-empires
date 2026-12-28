@@ -175,7 +175,7 @@ async function main(): Promise<void> {
 
   for (let id = 0; id < totalSystems; id++) {
     const sys = await galaxy.getSystem(id);
-    const rType = Array.isArray(sys.resourceType) ? sys.resourceType[0] : sys.resourceType;
+    const rType = sys.resourceType;
     if (sys.owner === attacker.publicKey()) {
       if (rType === 'Iron' && attackerIronSys === null) attackerIronSys = id;
       if (rType === 'Energy' && attackerEnergySys === null) attackerEnergySys = id;
