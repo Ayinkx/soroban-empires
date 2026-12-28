@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BattleReplay, ReplayFleetSnapshot } from '../hooks/useBattleReplay';
 import { truncateAddress } from '../lib/format';
 import { LoadingIndicator } from './LoadingIndicator';
@@ -147,6 +147,9 @@ export interface BattleReplayViewerProps {
  */
 export function BattleReplayViewer({ replay, isLoading, error, onClose }: BattleReplayViewerProps) {
   const [roundIndex, setRoundIndex] = useState(0);
+  const battleId = replay?.battle.battleId;
+
+  useEffect(() => setRoundIndex(0), [battleId]);
 
   if (isLoading) {
     return (
@@ -175,11 +178,13 @@ export function BattleReplayViewer({ replay, isLoading, error, onClose }: Battle
   }
 
   const { battle, rounds } = replay;
-  const currentRound = rounds[roundIndex] ?? null;
   const totalRounds = rounds.length;
+  // A new replay is drawn once before the index resets, so keep it in range.
+  const currentIndex = Math.min(roundIndex, totalRounds - 1);
+  const currentRound = rounds[currentIndex];
 
-  const canPrev = roundIndex > 0;
-  const canNext = roundIndex < totalRounds - 1;
+  const canPrev = currentIndex > 0;
+  const canNext = currentIndex < totalRounds - 1;
 
   return (
     <div style={styles.overlay} role="dialog" aria-label="Battle replay">
@@ -206,17 +211,17 @@ export function BattleReplayViewer({ replay, isLoading, error, onClose }: Battle
         ) : (
           <>
             <p style={styles.roundLabel} aria-live="polite">
-              Round {currentRound!.roundNumber} of {totalRounds}
+              Round {currentRound.roundNumber} of {totalRounds}
             </p>
 
             <div style={styles.fleets}>
               <div style={styles.side}>
                 <div style={styles.sideLabel}>Attacker</div>
-                <FleetUnits snapshot={currentRound!.attacker} />
+                <FleetUnits snapshot={currentRound.attacker} />
               </div>
               <div style={styles.side}>
                 <div style={styles.sideLabel}>Defender</div>
-                <FleetUnits snapshot={currentRound!.defender} />
+                <FleetUnits snapshot={currentRound.defender} />
               </div>
             </div>
 

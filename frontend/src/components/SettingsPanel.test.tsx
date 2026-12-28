@@ -37,6 +37,20 @@ describe('SettingsPanel', () => {
     expect(screen.getByRole('button', { name: /settings/i })).toBeInTheDocument();
   });
 
+  it('announces its state and closes on Escape, returning focus to the button', () => {
+    render(<SettingsPanel network="Testnet" />);
+    const button = screen.getByRole('button', { name: 'Settings' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(document.getElementById(button.getAttribute('aria-controls')!)).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button).toHaveFocus();
+  });
+
   it('shows panel when settings button is clicked', async () => {
     render(<SettingsPanel network="Testnet" />);
     const settingsBtn = screen.getByRole('button', { name: /settings/i });

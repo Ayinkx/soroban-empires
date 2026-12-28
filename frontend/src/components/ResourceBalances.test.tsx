@@ -17,8 +17,9 @@ describe('ResourceBalances', () => {
     expect(screen.getAllByText('0')).toHaveLength(3);
   });
 
-  it('renders nothing while balances are unavailable', () => {
-    const { container } = render(<ResourceBalances balances={null} />);
-    expect(container).toBeEmptyDOMElement();
+  it('says so when balances are unavailable', () => {
+    render(<ResourceBalances balances={null} />);
+
+    expect(screen.getByText('Your resources could not be loaded.')).toBeInTheDocument();
   });
 });

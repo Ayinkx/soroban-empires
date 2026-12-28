@@ -97,29 +97,56 @@ const styles: Record<string, React.CSSProperties> = {
 export interface TradeViewProps {
   walletAddress: string;
   backendUrl: string;
+  /** Asks the wallet to sign; `action` is the description shown to the player. */
+  signTransaction: (xdr: string, networkPassphrase: string, action: string) => Promise<string>;
+  /** Called after a trade changed the player's resource balances. */
+  onBalancesChanged: () => void;
 }
 
 const RESOURCE_OPTIONS: TradeResourceType[] = ['Iron', 'Energy', 'Plasma'];
 
+const HOUR_SECONDS = 3600;
+const EXPIRY_OPTIONS = [
+  { label: '1 hour', seconds: HOUR_SECONDS },
+  { label: '1 day', seconds: 24 * HOUR_SECONDS },
+  { label: '7 days', seconds: 7 * 24 * HOUR_SECONDS },
+];
+
+const nowInSeconds = () => Math.floor(Date.now() / 1000);
+
+/** Returns a positive whole amount, or null when the text is not one. */
+function parseAmount(text: string): bigint | null {
+  if (!/^\d+$/.test(text)) return null;
+  const amount = BigInt(text);
+  return amount > 0n ? amount : null;
+}
+
 // ── Component ─────────────────────────────────────────────────────────────────
 
 /**
- * Full trading UI: lists open offers from `GET /trades`, lets a player create
- * a new offer, and lets a player accept any open offer they did not make.
- * Closes issues #204.
+ * Trading screen for the escrow in the resources contract. Creating, accepting
+ * and cancelling an offer are contract calls the player signs; the backend only
+ * lists offers.
  */
-export function TradeView({ walletAddress, backendUrl }: TradeViewProps) {
+export function TradeView({
+  walletAddress,
+  backendUrl,
+  signTransaction,
+  onBalancesChanged,
+}: TradeViewProps) {
   const [offers, setOffers] = useState<TradeOffer[]>([]);
+  const [myOffers, setMyOffers] = useState<TradeOffer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
-  const [acceptingId, setAcceptingId] = useState<number | null>(null);
-  const [acceptError, setAcceptError] = useState<string | null>(null);
+  const [pendingId, setPendingId] = useState<number | null>(null);
+  const [offerError, setOfferError] = useState<string | null>(null);
 
   // Create-offer form state
   const [offerResource, setOfferResource] = useState<TradeResourceType>('Iron');
   const [offerAmount, setOfferAmount] = useState('');
   const [wantResource, setWantResource] = useState<TradeResourceType>('Energy');
   const [wantAmount, setWantAmount] = useState('');
+  const [expirySeconds, setExpirySeconds] = useState(EXPIRY_OPTIONS[1].seconds);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
 
@@ -128,69 +155,114 @@ export function TradeView({ walletAddress, backendUrl }: TradeViewProps) {
     [backendUrl],
   );
 
+  const signAs = useCallback(
+    (action: string) => (xdr: string) =>
+      signTransaction(xdr, getSorobanEmpiresClient().networkPassphrase, action),
+    [signTransaction],
+  );
+
   const loadOffers = useCallback(async () => {
     setIsLoading(true);
     setListError(null);
     try {
-      const loaded = await makeClient().listOffers();
-      setOffers(loaded);
+      const client = makeClient();
+      const [open, mine] = await Promise.all([
+        client.listOffers(),
+        client.listOffersByMaker(walletAddress),
+      ]);
+      setOffers(open.filter((offer) => offer.maker !== walletAddress));
+      setMyOffers(mine);
     } catch (err) {
       setListError(err instanceof Error ? err.message : String(err));
     } finally {
       setIsLoading(false);
     }
-  }, [makeClient]);
+  }, [makeClient, walletAddress]);
 
   useEffect(() => {
     loadOffers();
   }, [loadOffers]);
 
-  const handleAccept = useCallback(
-    async (offerId: number) => {
-      setAcceptingId(offerId);
-      setAcceptError(null);
+  /**
+   * Runs a signed change to one offer. The indexer needs a moment to see the
+   * change, so the offer is removed here instead of being fetched again.
+   */
+  const changeOffer = useCallback(
+    async (offerId: number, change: () => Promise<void>) => {
+      setPendingId(offerId);
+      setOfferError(null);
       try {
-        await makeClient().acceptOffer(offerId, walletAddress);
-        await loadOffers();
+        await change();
+        const isOther = (offer: TradeOffer) => offer.offerId !== offerId;
+        setOffers((current) => current.filter(isOther));
+        setMyOffers((current) => current.filter(isOther));
+        onBalancesChanged();
       } catch (err) {
-        setAcceptError(err instanceof Error ? err.message : String(err));
+        setOfferError(err instanceof Error ? err.message : String(err));
       } finally {
-        setAcceptingId(null);
+        setPendingId(null);
       }
     },
-    [makeClient, walletAddress, loadOffers],
+    [onBalancesChanged],
   );
 
-  const handleCreate = useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault();
-      setCreateError(null);
-      const parsedOffer = BigInt(offerAmount || '0');
-      const parsedWant = BigInt(wantAmount || '0');
-      if (parsedOffer <= 0n || parsedWant <= 0n) {
-        setCreateError('Amounts must be greater than zero.');
-        return;
-      }
-      setCreating(true);
-      try {
-        await makeClient().createOffer(
-          walletAddress,
-          offerResource,
-          parsedOffer,
-          wantResource,
-          parsedWant,
-        );
-        setOfferAmount('');
-        setWantAmount('');
-        await loadOffers();
-      } catch (err) {
-        setCreateError(err instanceof Error ? err.message : String(err));
-      } finally {
-        setCreating(false);
-      }
-    },
-    [makeClient, walletAddress, offerResource, offerAmount, wantResource, wantAmount, loadOffers],
-  );
+  const handleAccept = (offerId: number) =>
+    changeOffer(offerId, () =>
+      makeClient().acceptOffer(offerId, walletAddress, signAs(`Accept Trade Offer #${offerId}`)),
+    );
+
+  const handleCancel = (offerId: number) =>
+    changeOffer(offerId, () =>
+      makeClient().cancelOffer(offerId, walletAddress, signAs(`Cancel Trade Offer #${offerId}`)),
+    );
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreateError(null);
+    const offered = parseAmount(offerAmount);
+    const wanted = parseAmount(wantAmount);
+    if (offered === null || wanted === null) {
+      setCreateError('Amounts must be whole numbers greater than zero.');
+      return;
+    }
+    if (offerResource === wantResource) {
+      setCreateError('Choose two different resources.');
+      return;
+    }
+    setCreating(true);
+    try {
+      const createdAt = nowInSeconds();
+      const expiresAt = createdAt + expirySeconds;
+      const offerId = await makeClient().createOffer(
+        walletAddress,
+        offerResource,
+        offered,
+        wantResource,
+        wanted,
+        expiresAt,
+        signAs(`Offer ${offered} ${offerResource} for ${wanted} ${wantResource}`),
+      );
+      const created: TradeOffer = {
+        offerId,
+        maker: walletAddress,
+        offerResource,
+        offerAmount: offered,
+        wantResource,
+        wantAmount: wanted,
+        status: 'open',
+        createdAt,
+        expiresAt,
+      };
+      setMyOffers((current) => [created, ...current]);
+      setOfferAmount('');
+      setWantAmount('');
+      onBalancesChanged();
+    } catch (err) {
+      setCreateError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setCreating(false);
+    }
+  };
 
   return (
     <div style={styles.section}>
@@ -202,21 +274,44 @@ export function TradeView({ walletAddress, backendUrl }: TradeViewProps) {
         <ul style={styles.offerList} aria-label="Open trade offers">
           {offers.length === 0 && (
             <li>
-              <p style={styles.textMuted}>No open offers. Create one below.</p>
+              <p style={styles.textMuted}>No open offers from other players.</p>
             </li>
           )}
           {offers.map((offer) => (
             <OfferRow
               key={offer.offerId}
               offer={offer}
-              isMine={offer.maker === walletAddress}
-              isAccepting={acceptingId === offer.offerId}
-              onAccept={handleAccept}
+              action={pendingId === offer.offerId ? 'Accepting…' : 'Accept'}
+              actionLabel={`Accept offer #${offer.offerId}`}
+              disabled={pendingId !== null}
+              onAction={handleAccept}
             />
           ))}
         </ul>
       )}
-      {acceptError && <p style={styles.error}>{acceptError}</p>}
+
+      {myOffers.length > 0 && (
+        <>
+          <h3 style={styles.title}>Your Offers</h3>
+          <ul style={styles.offerList} aria-label="Your trade offers">
+            {myOffers.map((offer) => (
+              <OfferRow
+                key={offer.offerId}
+                offer={offer}
+                action={pendingId === offer.offerId ? 'Cancelling…' : 'Cancel and refund'}
+                actionLabel={`Cancel offer #${offer.offerId} and refund it`}
+                disabled={pendingId !== null}
+                onAction={handleCancel}
+              />
+            ))}
+          </ul>
+        </>
+      )}
+      {offerError && (
+        <p role="alert" style={styles.error}>
+          {offerError}
+        </p>
+      )}
 
       {/* Create offer form */}
       <h3 style={styles.title}>Create a New Offer</h3>
@@ -285,7 +380,32 @@ export function TradeView({ walletAddress, backendUrl }: TradeViewProps) {
             required
           />
         </div>
-        {createError && <p style={styles.error}>{createError}</p>}
+        <div style={styles.formRow}>
+          <label style={styles.label} htmlFor="offer-expiry">
+            Expires after
+          </label>
+          <select
+            id="offer-expiry"
+            style={styles.select}
+            value={expirySeconds}
+            onChange={(e) => setExpirySeconds(Number(e.target.value))}
+          >
+            {EXPIRY_OPTIONS.map(({ label, seconds }) => (
+              <option key={seconds} value={seconds}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <p style={{ ...styles.offerMeta, gridColumn: '1 / -1' }}>
+          The contract holds the amount you offer until someone accepts. Cancel the offer to get it
+          back, even after it expires.
+        </p>
+        {createError && (
+          <p role="alert" style={styles.error}>
+            {createError}
+          </p>
+        )}
         <div style={styles.submitRow}>
           <button type="submit" style={styles.submitBtn} disabled={creating}>
             {creating ? 'Creating…' : 'Post Offer'}
@@ -300,13 +420,14 @@ export function TradeView({ walletAddress, backendUrl }: TradeViewProps) {
 
 interface OfferRowProps {
   offer: TradeOffer;
-  isMine: boolean;
-  isAccepting: boolean;
-  onAccept: (id: number) => void;
+  action: string;
+  actionLabel: string;
+  disabled: boolean;
+  onAction: (offerId: number) => void;
 }
 
-function OfferRow({ offer, isMine, isAccepting, onAccept }: OfferRowProps) {
-  const disabled = isMine || isAccepting;
+function OfferRow({ offer, action, actionLabel, disabled, onAction }: OfferRowProps) {
+  const isExpired = offer.expiresAt <= nowInSeconds();
   return (
     <li style={styles.offerItem}>
       <div>
@@ -320,17 +441,18 @@ function OfferRow({ offer, isMine, isAccepting, onAccept }: OfferRowProps) {
           </strong>
         </div>
         <div style={styles.offerMeta}>
-          By {truncateAddress(offer.maker)} · #{offer.offerId}
+          By {truncateAddress(offer.maker)} · #{offer.offerId} ·{' '}
+          {isExpired ? 'Expired' : `Expires ${new Date(offer.expiresAt * 1000).toLocaleString()}`}
         </div>
       </div>
       <button
         type="button"
         style={{ ...styles.acceptBtn, ...(disabled ? styles.disabledBtn : {}) }}
         disabled={disabled}
-        onClick={() => onAccept(offer.offerId)}
-        aria-label={isMine ? 'Your own offer' : `Accept offer #${offer.offerId}`}
+        onClick={() => onAction(offer.offerId)}
+        aria-label={actionLabel}
       >
-        {isAccepting ? 'Accepting…' : isMine ? 'Your offer' : 'Accept'}
+        {action}
       </button>
     </li>
   );

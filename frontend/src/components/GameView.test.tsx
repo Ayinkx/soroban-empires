@@ -4,6 +4,7 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 // ── SDK mock ──────────────────────────────────────────────────────────────────
 
 const claimSystem = vi.fn();
+const abandonSystem = vi.fn();
 const buildUnit = vi.fn();
 const moveFleet = vi.fn();
 const resolveBattle = vi.fn();
@@ -11,7 +12,7 @@ const getBattle = vi.fn();
 
 vi.mock('@soroban-empires/sdk', () => ({
   GalaxyClient: vi.fn(function () {
-    return { claimSystem };
+    return { claimSystem, abandonSystem };
   }),
   FleetClient: vi.fn(function () {
     return {
@@ -172,12 +173,14 @@ vi.mock('./StarSystem', () => ({
     onClaim,
     onMoveFleet,
     onAttack,
+    onAbandon,
   }: {
     system: { systemId: number; owner: string | null } | null;
     onClose: () => void;
     onClaim: (id: number) => void;
     onMoveFleet: (id: number) => void;
     onAttack: (id: number) => void;
+    onAbandon: (id: number) => void;
   }) =>
     system ? (
       <div data-testid="star-system">
@@ -185,6 +188,7 @@ vi.mock('./StarSystem', () => ({
         <button onClick={onClose}>Close</button>
         <button onClick={() => onClaim(system.systemId)}>Claim</button>
         <button onClick={() => onMoveFleet(system.systemId)}>Move Fleet</button>
+        <button onClick={() => onAbandon(system.systemId)}>Abandon</button>
         {system.owner && system.owner !== 'GPLAYER' && (
           <button onClick={() => onAttack(system.systemId)}>Attack</button>
         )}
@@ -529,6 +533,30 @@ describe('GameView', () => {
       await screen.findByText(/claim transaction submitted for system 42/i),
     ).toBeInTheDocument();
     expect(await screen.findByText(/system 42 claimed/i)).toBeInTheDocument();
+  });
+
+  it('abandons a system, refetches the galaxy and closes the drawer', async () => {
+    galaxyState.systems = [makeSystem({ systemId: 42 })];
+    abandonSystem.mockResolvedValue(undefined);
+
+    renderGameView();
+    fireEvent.click(screen.getByText('Select System 42'));
+    fireEvent.click(screen.getByText('Abandon'));
+
+    expect(await screen.findByText('System 42 abandoned')).toBeInTheDocument();
+    expect(abandonSystem).toHaveBeenCalledWith('GPLAYER', 42, expect.any(Function));
+    await waitFor(() => expect(screen.queryByTestId('star-system')).not.toBeInTheDocument());
+  });
+
+  it('shows why abandoning a system failed', async () => {
+    galaxyState.systems = [makeSystem({ systemId: 42 })];
+    abandonSystem.mockRejectedValue(new Error('abandon rejected'));
+
+    renderGameView();
+    fireEvent.click(screen.getByText('Select System 42'));
+    fireEvent.click(screen.getByText('Abandon'));
+
+    expect(await screen.findByText(/abandon rejected/i)).toBeInTheDocument();
   });
 
   // ── Mobile navigation (#262) ────────────────────────────────────────────────

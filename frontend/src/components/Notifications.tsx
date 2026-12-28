@@ -93,7 +93,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   return (
     <NotificationContext.Provider value={value}>
       {children}
-      <div style={styles.stack} aria-live="assertive">
+      <div style={styles.stack}>
         {notifications.map((n) => (
           <div key={n.id} style={styles.toast} role="alert">
             <p style={styles.message}>{n.message}</p>

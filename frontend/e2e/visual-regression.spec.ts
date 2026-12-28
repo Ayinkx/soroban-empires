@@ -4,7 +4,7 @@ import { installFreighterStub } from './support/freighter-stub';
 const BACKEND_URL = 'http://localhost:3000';
 
 /** A well-formed Stellar address for the simulated Freighter account. */
-const PLAYER_ADDRESS = 'G' + 'A'.repeat(55);
+const PLAYER_ADDRESS = 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
 
 /** Fixed galaxy so every screenshot draws the same map. */
 const GALAXY_ROWS = [

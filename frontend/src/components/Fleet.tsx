@@ -88,7 +88,7 @@ export function Fleet({ fleet, onBuildUnit }: FleetProps) {
   const [count, setCount] = useState(1);
 
   if (!fleet) {
-    return null;
+    return <p style={{ color: 'var(--text-muted)' }}>Your fleet could not be loaded.</p>;
   }
 
   const cost = getUnitCost(unitType);

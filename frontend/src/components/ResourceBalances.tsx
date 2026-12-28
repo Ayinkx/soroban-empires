@@ -46,7 +46,7 @@ export interface ResourceBalancesProps {
 /** Shows the connected player's resource balances, next to where resources get spent. */
 export function ResourceBalances({ balances }: ResourceBalancesProps) {
   if (!balances) {
-    return null;
+    return <p style={{ color: 'var(--text-muted)' }}>Your resources could not be loaded.</p>;
   }
 
   return (
