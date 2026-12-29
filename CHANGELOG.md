@@ -31,6 +31,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
+- Node.js 24 or newer is now required. The checks run on Node 24, because Node 20 no longer gets security fixes
 - **Breaking (contracts):** galaxy-map must be told its resources contract with `set_resources_contract` before systems can be upgraded
 - **Breaking (API):** `/trades` is read-only. Offers are made on-chain, where the contract holds the resources
 - **Breaking (SDK):** `TradeClient` always needs a signer and an expiry (#123, #129), alliance IDs are `u32` numbers (#124), `leaveAlliance` takes no alliance ID (#125), and `createAlliance` returns the new ID (#128)
