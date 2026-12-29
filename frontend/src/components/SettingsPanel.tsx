@@ -47,7 +47,8 @@ const styles: Record<string, React.CSSProperties> = {
   panel: {
     position: 'absolute',
     top: '100%',
-    right: 0,
+    // Settings is the first menu entry, so opening to the right always fits, even on a phone.
+    left: 0,
     marginTop: '0.5rem',
     background: 'var(--bg-card)',
     border: '1px solid var(--border)',

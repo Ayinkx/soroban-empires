@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 
 // ── useStellar mock ───────────────────────────────────────────────────────────
@@ -29,7 +29,7 @@ vi.mock('./components/GameView', () => ({
 // ── OnboardingModal mock — covered by OnboardingModal.test.tsx ────────────────
 
 vi.mock('./components/OnboardingModal', () => ({
-  OnboardingModal: () => null,
+  OnboardingModal: () => <div data-testid="onboarding" />,
 }));
 
 // ── useLeaderboard mock — leaderboard tab tests don't need a real fetch ─────────
@@ -58,6 +58,8 @@ vi.mock('./hooks/useRecentlyActivePlayers', () => ({
 // ── Component under test ──────────────────────────────────────────────────────
 
 import App from './App';
+import { useRecentlyActivePlayers } from './hooks/useRecentlyActivePlayers';
+import { useStellar } from './hooks/useStellar';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -193,5 +195,67 @@ describe('App — leaderboard tab', () => {
 
     expect(screen.getByRole('link', { name: /view on github/i })).toBeInTheDocument();
     expect(container.querySelector('a button')).toBeNull();
+  });
+});
+
+describe('App — game not online yet', () => {
+  // A production build without the backend and contract settings.
+  beforeEach(() => {
+    vi.stubEnv('DEV', false);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('says so and links to the roadmap', () => {
+    render(<App />);
+
+    expect(screen.getByText(/the game isn't online yet/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /roadmap/i })).toHaveAttribute(
+      'href',
+      'https://github.com/Ayinkx/soroban-empires#roadmap',
+    );
+  });
+
+  it('leaves out everything that needs the game', () => {
+    stellarState.walletAddress = 'GPLAYER';
+    stellarState.isConnected = true;
+    stellarState.error = 'wallet problem';
+    render(<App />);
+
+    expect(screen.queryByRole('button', { name: /connect freighter/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /leaderboard/i })).toBeNull();
+    expect(screen.queryByText(/recently active/i)).toBeNull();
+    expect(screen.queryByTestId('onboarding')).toBeNull();
+    expect(screen.queryByTestId('game-view')).toBeNull();
+    expect(screen.queryByText(/wallet problem/i)).toBeNull();
+    // useStellar asks an already connected wallet for access as soon as it runs.
+    expect(useStellar).not.toHaveBeenCalled();
+    expect(useRecentlyActivePlayers).not.toHaveBeenCalled();
+  });
+
+  it('still shows the hero and the features', () => {
+    render(<App />);
+
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /view on github/i })).toBeInTheDocument();
+    expect(screen.getByText('On-chain Galaxy')).toBeInTheDocument();
+  });
+
+  it('shows the notice for a shared battle link too', () => {
+    window.history.replaceState(null, '', '/?battle=1');
+    render(<App />);
+
+    expect(screen.getByText(/the game isn't online yet/i)).toBeInTheDocument();
+  });
+
+  it('does not show the notice while the game is online', () => {
+    vi.stubEnv('DEV', true);
+    render(<App />);
+
+    expect(screen.queryByText(/the game isn't online yet/i)).toBeNull();
+    expect(screen.getByTestId('onboarding')).toBeInTheDocument();
   });
 });

@@ -2,6 +2,8 @@
 
 > A fully on-chain strategy game built on the Stellar network. Conquer star systems, mine resources, build fleets, and battle other players — all on-chain, all verifiable, all yours.
 
+**Website: [soroban-empires.vercel.app](https://soroban-empires.vercel.app)** (landing page only for now; the game itself isn't online yet, see the [roadmap](#roadmap))
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![CI](https://github.com/Ayinkx/soroban-empires/actions/workflows/ci.yml/badge.svg)](https://github.com/Ayinkx/soroban-empires/actions/workflows/ci.yml)
 [![Built on Stellar](https://img.shields.io/badge/Built%20on-Stellar-7B2D8B)](https://stellar.org)
@@ -258,6 +260,8 @@ pnpm dev
 ```
 
 Open [http://localhost:5173](http://localhost:5173), connect Freighter, and start claiming star systems.
+
+A production build (`pnpm build`) shows the game only when every setting in [`frontend/.env.example`](frontend/.env.example) has a value. Otherwise it shows the landing page with a notice that the game isn't online yet.
 
 ---
 

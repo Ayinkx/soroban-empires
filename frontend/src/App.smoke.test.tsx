@@ -127,6 +127,7 @@ vi.mock('@soroban-empires/sdk', () => ({
 }));
 
 vi.mock('./lib/sorobanEmpiresClient', () => ({
+  isGameOnline: () => true,
   getSorobanEmpiresClient: vi
     .fn()
     .mockReturnValue({ networkPassphrase: 'Test SDF Network ; September 2015' }),

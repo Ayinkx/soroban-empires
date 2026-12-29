@@ -26,6 +26,26 @@ export function buildSorobanEmpiresClientConfig(
   };
 }
 
+/** Every setting the game needs before a visitor can play. */
+const GAME_SETTINGS = [
+  'VITE_BACKEND_URL',
+  'VITE_SOROBAN_RPC_URL',
+  'VITE_NETWORK_PASSPHRASE',
+  'VITE_CONTRACT_GALAXY_MAP',
+  'VITE_CONTRACT_RESOURCES',
+  'VITE_CONTRACT_FLEET',
+  'VITE_CONTRACT_BATTLE',
+  'VITE_RESOURCE_ISSUER',
+];
+
+/**
+ * Tells whether this build can run the game, or should show only the landing page.
+ * In development it is always true, so a missing setting shows its own error.
+ */
+export function isGameOnline(env: Record<string, unknown>): boolean {
+  return Boolean(env.DEV) || GAME_SETTINGS.every((key) => Boolean(env[key]));
+}
+
 let cachedClient: SorobanEmpiresClient | null = null;
 
 /** Returns a shared SorobanEmpiresClient instance, built from Vite's env vars on first use. */

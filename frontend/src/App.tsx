@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStellar } from './hooks/useStellar';
 import { useLeaderboard } from './hooks/useLeaderboard';
@@ -11,7 +11,7 @@ import { RecentlyActivePlayers } from './components/RecentlyActivePlayers';
 import { NotificationProvider, useNotification } from './components/Notifications';
 import { OnboardingModal } from './components/OnboardingModal';
 import { truncateAddress } from './lib/format';
-import { getConfiguredNetworkLabel } from './lib/sorobanEmpiresClient';
+import { getConfiguredNetworkLabel, isGameOnline } from './lib/sorobanEmpiresClient';
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:3000';
 const NETWORK_LABEL = getConfiguredNetworkLabel();
@@ -30,7 +30,9 @@ const styles: Record<string, React.CSSProperties> = {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: '1.25rem 2.5rem',
+    flexWrap: 'wrap',
+    gap: '0.75rem',
+    padding: '1.25rem clamp(1rem, 4vw, 2.5rem)',
     borderBottom: '1px solid var(--border)',
     backdropFilter: 'blur(10px)',
     position: 'sticky',
@@ -49,7 +51,8 @@ const styles: Record<string, React.CSSProperties> = {
   navLinks: {
     display: 'flex',
     alignItems: 'center',
-    gap: '2rem',
+    flexWrap: 'wrap',
+    gap: '0.5rem clamp(0.75rem, 3vw, 2rem)',
     listStyle: 'none',
   },
 
@@ -128,6 +131,8 @@ const styles: Record<string, React.CSSProperties> = {
 
   btnSecondary: {
     display: 'inline-block',
+    // Keeps its own height next to a taller neighbour.
+    alignSelf: 'center',
     textDecoration: 'none',
     // The default font and line height of the button next to it.
     fontFamily: 'Arial',
@@ -241,6 +246,26 @@ const styles: Record<string, React.CSSProperties> = {
     fontFamily: 'inherit',
   },
 
+  offlineNotice: {
+    background: 'var(--bg-card)',
+    border: '1px solid var(--border)',
+    borderRadius: '12px',
+    padding: '1rem 1.5rem',
+    maxWidth: '520px',
+    color: 'var(--text-muted)',
+    fontSize: '0.95rem',
+    lineHeight: 1.6,
+  },
+
+  offlineTitle: {
+    color: 'var(--text)',
+    fontWeight: 700,
+  },
+
+  offlineLink: {
+    color: 'var(--accent)',
+  },
+
   leaderboardSection: {
     maxWidth: '900px',
     width: '100%',
@@ -259,6 +284,10 @@ const styles: Record<string, React.CSSProperties> = {
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export default function App() {
+  if (!isGameOnline(import.meta.env)) {
+    return <OfflineLanding />;
+  }
+
   // A shared battle link opens that battle on its own page, with no wallet.
   const sharedBattleId = readSharedBattleId(window.location.search);
   if (sharedBattleId !== null) {
@@ -286,21 +315,12 @@ function AppContent() {
   const [copied, setCopied] = useState(false);
 
   return (
-    <div style={styles.page}>
-      <a className="skip-link" href="#main-content">
-        {t('nav.skipToContent')}
-      </a>
-
+    <>
       {/* First-time-visitor guide (#138) — shows once, tracked in localStorage */}
       <OnboardingModal />
 
-      {/* Nav */}
-      <nav style={styles.nav}>
-        <span style={styles.navLogo}>{t('nav.brand')}</span>
-        <ul style={styles.navLinks}>
-          <li>
-            <SettingsPanel network={NETWORK_LABEL} />
-          </li>
+      <PageLayout
+        navItem={
           <li>
             <button
               type="button"
@@ -311,6 +331,108 @@ function AppContent() {
               {t('nav.leaderboard')}
             </button>
           </li>
+        }
+        callToAction={
+          walletConnected && walletAddress ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <button
+                type="button"
+                style={styles.walletConnected}
+                aria-label={t('hero.connectedAria', { address: walletAddress })}
+              >
+                {t('hero.connected', { address: truncateAddress(walletAddress) })}
+              </button>
+              {/* #125: Copy-to-clipboard button for wallet address */}
+              <button
+                type="button"
+                style={styles.copyBtn}
+                onClick={() => {
+                  navigator.clipboard.writeText(walletAddress);
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 2000);
+                }}
+                aria-label={t('hero.copyAria')}
+              >
+                {copied ? t('hero.copied') : t('hero.copy')}
+              </button>
+            </div>
+          ) : (
+            <button style={styles.btnPrimary} onClick={connectWallet}>
+              {t('hero.connect')}
+            </button>
+          )
+        }
+      >
+        {/* Recently active players (#311) — shows a new visitor the galaxy is alive */}
+        <RecentlyActivePlayersSection />
+
+        {/* Leaderboard — fetched only while open, to stay under the route's rate limit */}
+        {showLeaderboard && <LeaderboardSection />}
+
+        {/* Game view — only rendered once a wallet is connected */}
+        {walletConnected && walletAddress && (
+          <GameView
+            walletAddress={walletAddress}
+            signTransaction={signTransaction}
+            backendUrl={BACKEND_URL}
+          />
+        )}
+      </PageLayout>
+    </>
+  );
+}
+
+/** The landing page for a build without the game: no wallet, and no requests to a server. */
+function OfflineLanding() {
+  const { t } = useTranslation();
+
+  return (
+    <PageLayout
+      callToAction={
+        <div style={styles.offlineNotice}>
+          <p style={styles.offlineTitle}>{t('hero.offlineTitle')}</p>
+          <p>{t('hero.offlineText')}</p>
+          <a
+            href="https://github.com/Ayinkx/soroban-empires#roadmap"
+            target="_blank"
+            rel="noreferrer"
+            style={styles.offlineLink}
+          >
+            {t('hero.offlineLink')}
+          </a>
+        </div>
+      }
+    />
+  );
+}
+
+interface PageLayoutProps {
+  /** Extra entry in the top menu. */
+  navItem?: ReactNode;
+  /** Shown under the introduction, next to the GitHub button. */
+  callToAction: ReactNode;
+  /** Sections between the introduction and the feature list. */
+  children?: ReactNode;
+}
+
+/** The parts of the page that are the same whether or not the game is online. */
+function PageLayout({ navItem, callToAction, children }: PageLayoutProps) {
+  const { t } = useTranslation();
+
+  return (
+    <div style={styles.page}>
+      <a className="skip-link" href="#main-content">
+        {t('nav.skipToContent')}
+      </a>
+
+      {/* Nav */}
+      <nav style={styles.nav}>
+        <span style={styles.navLogo}>{t('nav.brand')}</span>
+        <ul style={styles.navLinks}>
+          <li>
+            <SettingsPanel network={NETWORK_LABEL} />
+          </li>
+          {navItem}
           <li>
             <a
               href="https://github.com/Ayinkx/soroban-empires"
@@ -348,34 +470,7 @@ function AppContent() {
           <p style={styles.subtitle}>{t('hero.subtitle')}</p>
 
           <div style={styles.ctaGroup}>
-            {walletConnected && walletAddress ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <button
-                  type="button"
-                  style={styles.walletConnected}
-                  aria-label={t('hero.connectedAria', { address: walletAddress })}
-                >
-                  {t('hero.connected', { address: truncateAddress(walletAddress) })}
-                </button>
-                {/* #125: Copy-to-clipboard button for wallet address */}
-                <button
-                  type="button"
-                  style={styles.copyBtn}
-                  onClick={() => {
-                    navigator.clipboard.writeText(walletAddress);
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 2000);
-                  }}
-                  aria-label={t('hero.copyAria')}
-                >
-                  {copied ? t('hero.copied') : t('hero.copy')}
-                </button>
-              </div>
-            ) : (
-              <button style={styles.btnPrimary} onClick={connectWallet}>
-                {t('hero.connect')}
-              </button>
-            )}
+            {callToAction}
             <a
               href="https://github.com/Ayinkx/soroban-empires"
               target="_blank"
@@ -397,20 +492,7 @@ function AppContent() {
           </div>
         </section>
 
-        {/* Recently active players (#311) — shows a new visitor the galaxy is alive */}
-        <RecentlyActivePlayersSection />
-
-        {/* Leaderboard — fetched only while open, to stay under the route's rate limit */}
-        {showLeaderboard && <LeaderboardSection />}
-
-        {/* Game view — only rendered once a wallet is connected */}
-        {walletConnected && walletAddress && (
-          <GameView
-            walletAddress={walletAddress}
-            signTransaction={signTransaction}
-            backendUrl={BACKEND_URL}
-          />
-        )}
+        {children}
 
         {/* Features */}
         <div style={styles.features}>
