@@ -198,7 +198,7 @@ soroban-empires/
 
 - [Rust](https://rustup.rs/) (stable, 1.75+)
 - [Stellar CLI](https://developers.stellar.org/docs/tools/developer-tools/stellar-cli) (`stellar` v26+)
-- [Node.js](https://nodejs.org/) (v20+)
+- [Node.js](https://nodejs.org/) (v24+)
 - [pnpm](https://pnpm.io/) (v9+)
 - [Docker & Docker Compose](https://docs.docker.com/get-docker/)
 - [Freighter wallet](https://freighter.app/) (browser extension)

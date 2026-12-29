@@ -23,7 +23,7 @@ docs/         — Documentation.
 
 - Rust (stable) + `wasm32-unknown-unknown` target
 - Stellar CLI v26+
-- Node.js v20+
+- Node.js v24+
 - pnpm v9+
 - Docker + Docker Compose
 - Freighter browser extension (for frontend testing)
