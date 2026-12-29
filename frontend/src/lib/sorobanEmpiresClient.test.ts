@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   buildSorobanEmpiresClientConfig,
   getNetworkLabel,
+  isGameOnline,
   readResourceIssuer,
 } from './sorobanEmpiresClient';
 
@@ -80,5 +81,35 @@ describe('getNetworkLabel', () => {
   it('labels any other or missing passphrase as an unknown network', () => {
     expect(getNetworkLabel('Standalone Network ; February 2017')).toBe('Unknown network');
     expect(getNetworkLabel(undefined)).toBe('Unknown network');
+  });
+});
+
+describe('isGameOnline', () => {
+  const allSet = {
+    DEV: false,
+    VITE_BACKEND_URL: 'https://api.example.com',
+    VITE_SOROBAN_RPC_URL: 'https://soroban-testnet.stellar.org',
+    VITE_NETWORK_PASSPHRASE: 'Test SDF Network ; September 2015',
+    VITE_CONTRACT_GALAXY_MAP: 'CGALAXY',
+    VITE_CONTRACT_RESOURCES: 'CRESOURCES',
+    VITE_CONTRACT_FLEET: 'CFLEET',
+    VITE_CONTRACT_BATTLE: 'CBATTLE',
+    VITE_RESOURCE_ISSUER: 'GISSUER',
+  };
+
+  it('is online when a production build has every setting', () => {
+    expect(isGameOnline(allSet)).toBe(true);
+  });
+
+  it.each(Object.keys(allSet).filter((key) => key !== 'DEV'))(
+    'is not online when a production build lacks %s',
+    (key) => {
+      expect(isGameOnline({ ...allSet, [key]: undefined })).toBe(false);
+      expect(isGameOnline({ ...allSet, [key]: '' })).toBe(false);
+    },
+  );
+
+  it('is always online in development, so a missing setting shows its own error', () => {
+    expect(isGameOnline({ DEV: true })).toBe(true);
   });
 });

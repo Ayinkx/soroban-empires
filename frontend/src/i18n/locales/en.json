@@ -17,6 +17,9 @@
     "copied": "Copied!",
     "copyAria": "Copy wallet address to clipboard",
     "viewGithub": "View on GitHub →",
+    "offlineTitle": "The game isn't online yet",
+    "offlineText": "The contracts and server for this version haven't been deployed yet.",
+    "offlineLink": "See the roadmap →",
     "gameLoop": [
       "Claim Systems",
       "Mine Resources",

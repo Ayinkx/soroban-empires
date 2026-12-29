@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **Website** — the landing page is live at <https://soroban-empires.vercel.app>. A production build without the game's settings shows a "not online yet" notice instead of errors, and does not contact a wallet or server
+- Preview image for shared links (`frontend/public/preview.png`)
 - **Trading in the game** — the trade screen creates, accepts and cancels offers with a wallet signature, lets the player choose when an offer expires, and lists the player's own offers, including expired ones that can be cancelled for a refund
 - **`GalaxyClient.abandonSystem`** and a working "abandon" button in the frontend (#102)
 - **`set_resources_contract`** on galaxy-map, called by both deployment scripts
@@ -39,6 +41,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- The top menu no longer makes the page scroll sideways on narrow screens
 - **Free upgrades** — any player could call `upgrade_system` on galaxy-map directly and pay no Plasma. Only the resources contract can call it now
 - **Raids and surges never ended** — their effect on a system is now undone when the next event is due
 - **Season reset** left players listed as owners of systems they no longer had
