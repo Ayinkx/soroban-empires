@@ -33,6 +33,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - Node.js 24 or newer is now required. The checks run on Node 24, because Node 20 no longer gets security fixes
 - **Breaking (contracts):** galaxy-map must be told its resources contract with `set_resources_contract` before systems can be upgraded
+- **Breaking (contracts):** `create_alliance` only accepts names of 1 to 64 bytes
+- galaxy-map keeps each player's alliance membership in persistent storage instead of instance storage
 - **Breaking (API):** `/trades` is read-only. Offers are made on-chain, where the contract holds the resources
 - **Breaking (SDK):** `TradeClient` always needs a signer and an expiry (#123, #129), alliance IDs are `u32` numbers (#124), `leaveAlliance` takes no alliance ID (#125), and `createAlliance` returns the new ID (#128)
 - Invalid `limit` and `offset` values get a 400 (#65), and the leaderboards honour `limit` (#68)
@@ -49,6 +51,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Empty galaxy on a new deployment** — nothing ever created the star systems in the database, so `/galaxy` stayed empty. The indexer now reads them from the contract
 - **The indexer could not start on a new database** — it asked for a ledger that Soroban RPC rejects
 - **The indexer rejected resource and unit events**, because Soroban enums decode to arrays
+- The indexer logs and skips a single event that the database refuses, and saves the others
 - **Events counted twice** when a poll cycle failed halfway or was slower than the poll interval
 - The backend ignored its `.env` file
 - Overflow and pause guards in the contracts (#31, #32, #33, #43, #46, #49, #56)
