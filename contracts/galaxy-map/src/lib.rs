@@ -567,7 +567,7 @@ impl GalaxyMapContract {
         let alliance_id = next_id;
 
         env.storage()
-            .instance()
+            .persistent()
             .set(&DataKey::PlayerAlliance(leader.clone()), &alliance_id);
 
         let alliance = Alliance {
@@ -617,7 +617,7 @@ impl GalaxyMapContract {
             .set(&DataKey::Alliance(alliance_id), &alliance);
 
         env.storage()
-            .instance()
+            .persistent()
             .set(&DataKey::PlayerAlliance(player.clone()), &alliance_id);
 
         env.events()
@@ -633,7 +633,7 @@ impl GalaxyMapContract {
 
         let alliance_id: u32 = env
             .storage()
-            .instance()
+            .persistent()
             .get(&DataKey::PlayerAlliance(player.clone()))
             .expect("player is not in an alliance");
 
@@ -652,7 +652,7 @@ impl GalaxyMapContract {
             .set(&DataKey::Alliance(alliance_id), &alliance);
 
         env.storage()
-            .instance()
+            .persistent()
             .remove(&DataKey::PlayerAlliance(player.clone()));
 
         env.events()
@@ -668,7 +668,7 @@ impl GalaxyMapContract {
 
     pub fn get_player_alliance(env: Env, player: Address) -> Option<u32> {
         env.storage()
-            .instance()
+            .persistent()
             .get(&DataKey::PlayerAlliance(player))
     }
 
@@ -1579,6 +1579,46 @@ mod tests {
         let name = String::from_str(&env, &"é".repeat(33));
 
         client.create_alliance(&Address::generate(&env), &name);
+    }
+
+    /// Whether the player's membership is in (persistent, instance) storage.
+    fn stored_membership(env: &Env, contract: &Address, player: &Address) -> (bool, bool) {
+        let key = DataKey::PlayerAlliance(player.clone());
+        env.as_contract(contract, || {
+            (
+                env.storage().persistent().has(&key),
+                env.storage().instance().has(&key),
+            )
+        })
+    }
+
+    #[test]
+    fn alliance_membership_is_kept_in_persistent_storage_only() {
+        let env = Env::default();
+        let (client, _) = setup_galaxy(&env);
+        let leader = Address::generate(&env);
+        let player = Address::generate(&env);
+
+        client.create_alliance(&leader, &String::from_str(&env, "The Guardians"));
+        client.join_alliance(&player, &0);
+
+        for member in [&leader, &player] {
+            let stored = stored_membership(&env, &client.address, member);
+            assert_eq!(stored, (true, false));
+        }
+    }
+
+    #[test]
+    fn leaving_an_alliance_removes_the_stored_membership() {
+        let env = Env::default();
+        let (client, _) = setup_galaxy(&env);
+        let leader = Address::generate(&env);
+        client.create_alliance(&leader, &String::from_str(&env, "The Guardians"));
+
+        client.leave_alliance(&leader);
+
+        let stored = stored_membership(&env, &client.address, &leader);
+        assert_eq!(stored, (false, false));
     }
 
     // ── pause / unpause ───────────────────────────────────────────────────────
