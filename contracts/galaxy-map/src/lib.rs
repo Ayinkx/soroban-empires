@@ -105,6 +105,12 @@ pub const MAX_GRID_SIZE: u32 = 16;
 /// further join attempts panic with a clear message.
 pub const MAX_ALLIANCE_MEMBERS: u32 = 20;
 
+/// Longest alliance name that [`GalaxyMapContract::create_alliance`] accepts, in bytes.
+///
+/// The indexer stores names in a 64-character column. A character takes at
+/// least one byte, so a name within this limit always fits.
+pub const MAX_ALLIANCE_NAME_BYTES: u32 = 64;
+
 // ── Contract ──────────────────────────────────────────────────────────────────
 
 #[contract]
@@ -544,9 +550,14 @@ impl GalaxyMapContract {
 
     /// Create a new alliance. The caller becomes the leader and first member.
     /// Returns the new alliance id.
+    ///
+    /// # Panics
+    /// Panics with `"alliance name must be 1 to 64 bytes long"` for an empty name
+    /// or one longer than [`MAX_ALLIANCE_NAME_BYTES`].
     pub fn create_alliance(env: Env, leader: Address, name: String) -> u32 {
         leader.require_auth();
         require_not_paused(&env);
+        require_valid_alliance_name(&name);
 
         let next_id: u32 = env
             .storage()
@@ -715,6 +726,13 @@ fn is_paused(env: &Env) -> bool {
 fn require_not_paused(env: &Env) {
     if is_paused(env) {
         panic!("contract is paused");
+    }
+}
+
+fn require_valid_alliance_name(name: &String) {
+    // `len` counts bytes, not letters.
+    if name.is_empty() || name.len() > MAX_ALLIANCE_NAME_BYTES {
+        panic!("alliance name must be 1 to 64 bytes long");
     }
 }
 
@@ -1515,6 +1533,52 @@ mod tests {
         );
         let left_id: u32 = data.into_val(&env);
         assert_eq!(left_id, 0);
+    }
+
+    fn name_of_length(env: &Env, bytes: usize) -> String {
+        String::from_str(env, &"a".repeat(bytes))
+    }
+
+    #[test]
+    fn create_alliance_accepts_the_shortest_and_the_longest_name() {
+        let env = Env::default();
+        let (client, _) = setup_galaxy(&env);
+
+        for length in [1, MAX_ALLIANCE_NAME_BYTES as usize] {
+            let name = name_of_length(&env, length);
+            let alliance_id = client.create_alliance(&Address::generate(&env), &name);
+            assert_eq!(client.get_alliance(&alliance_id).name, name);
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "alliance name must be 1 to 64 bytes long")]
+    fn create_alliance_panics_for_an_empty_name() {
+        let env = Env::default();
+        let (client, _) = setup_galaxy(&env);
+
+        client.create_alliance(&Address::generate(&env), &name_of_length(&env, 0));
+    }
+
+    #[test]
+    #[should_panic(expected = "alliance name must be 1 to 64 bytes long")]
+    fn create_alliance_panics_for_a_name_over_the_limit() {
+        let env = Env::default();
+        let (client, _) = setup_galaxy(&env);
+        let name = name_of_length(&env, MAX_ALLIANCE_NAME_BYTES as usize + 1);
+
+        client.create_alliance(&Address::generate(&env), &name);
+    }
+
+    #[test]
+    #[should_panic(expected = "alliance name must be 1 to 64 bytes long")]
+    fn create_alliance_counts_the_bytes_of_a_name_and_not_its_letters() {
+        let env = Env::default();
+        let (client, _) = setup_galaxy(&env);
+        // 33 letters of two bytes each.
+        let name = String::from_str(&env, &"é".repeat(33));
+
+        client.create_alliance(&Address::generate(&env), &name);
     }
 
     // ── pause / unpause ───────────────────────────────────────────────────────
