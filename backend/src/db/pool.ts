@@ -13,6 +13,16 @@ export function createPool(connectionString: string): Pool {
   return pool;
 }
 
+/**
+ * Whether Postgres refused the values themselves: SQLSTATE class 22 (data
+ * exception) or 23 (constraint violation). Sending them again cannot help,
+ * unlike after a lost connection or a full disk.
+ */
+export function isRejectedData(err: unknown): boolean {
+  const code = (err as { code?: unknown } | null)?.code;
+  return typeof code === 'string' && /^2[23][0-9A-Z]{3}$/.test(code);
+}
+
 /** Runs `work` in one transaction: either everything it writes is kept, or nothing is. */
 export async function inTransaction<T>(db: Pool, work: (db: Pool) => Promise<T>): Promise<T> {
   const client = await db.connect();
