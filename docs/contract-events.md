@@ -486,6 +486,8 @@ console.log(
 
 If the indexer crashes or the database fails, the whole cycle is undone and read again, so no event is counted twice.
 
+If PostgreSQL refuses the data of one event, reading it again would not help. The indexer then logs `Skipped an event that cannot be stored`, undoes only that event, and goes on with the next one.
+
 **Rebuilding by hand:** some handlers add to a count (`built`, `claimed`). Before setting `last_ledger` back to replay old events, empty the tables they write to.
 
 ---

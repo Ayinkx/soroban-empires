@@ -293,15 +293,34 @@ async function processFleetReset(db: Pool, event: ContractEvent): Promise<void> 
   await clearFleetSnapshot(db, event.value);
 }
 
+/** The size of the `alliances.name` column, in characters. */
+const ALLIANCE_NAME_MAX_LENGTH = 64;
+
+/** Makes a name fit its column. Postgres text cannot hold a NUL character. */
+function toStorableAllianceName(name: string): string {
+  // Spreading counts characters the way Postgres does, and never cuts one in half.
+  const characters = [...name].filter((character) => character !== '\0');
+  return characters.slice(0, ALLIANCE_NAME_MAX_LENGTH).join('');
+}
+
 /**
  * Handles alliance_created — topic: ["alliance_created", leader],
  * value: [alliance_id, name]
+ *
+ * A name that does not fit is shortened. Skipping the alliance instead would
+ * also lose everyone who joins it later.
  */
 async function processAllianceCreated(db: Pool, event: ContractEvent): Promise<void> {
   const leader = event.topic[1];
   const [allianceId, name] = event.value;
 
-  await createAlliance(db, Number(allianceId), String(name), leader, event.ledgerSequence);
+  await createAlliance(
+    db,
+    Number(allianceId),
+    toStorableAllianceName(String(name)),
+    leader,
+    event.ledgerSequence,
+  );
 }
 
 /**

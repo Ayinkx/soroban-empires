@@ -21,6 +21,7 @@ export class AllianceClient {
   /**
    * Creates an alliance led by the player, who becomes its first member.
    *
+   * @param allianceName - 1 to 64 bytes in UTF-8. The contract rejects any other length.
    * @returns The ID of the new alliance.
    */
   async createAlliance(

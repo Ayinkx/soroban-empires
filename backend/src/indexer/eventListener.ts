@@ -2,6 +2,8 @@ import { rpc, xdr, scValToNative } from '@stellar/stellar-sdk';
 import { Pool } from 'pg';
 import { processEvent, ContractEvent, EventBroadcaster } from './processor';
 import { CircuitBreaker } from './circuitBreaker';
+import { isRejectedData } from '../db/pool';
+import { log } from '../logger';
 
 // ── Decoding ───────────────────────────────────────────────────────────
 
@@ -83,14 +85,40 @@ export async function fetchContractEvents(
 
 // ── Persisting ───────────────────────────────────────────────────────────
 
+/**
+ * Stores one event inside the cycle's transaction. If Postgres refuses its data,
+ * the event is logged and skipped, because it would be refused again every time.
+ * Any other failure undoes the whole cycle, which is then read again.
+ */
+async function persistContractEvent(
+  tx: Pool,
+  event: ContractEvent,
+  broadcast?: EventBroadcaster,
+): Promise<void> {
+  await tx.query('SAVEPOINT contract_event');
+  try {
+    await processEvent(tx, event, broadcast);
+  } catch (err) {
+    if (!isRejectedData(err)) throw err;
+    await tx.query('ROLLBACK TO SAVEPOINT contract_event');
+    log('error', 'Skipped an event that cannot be stored', {
+      contractId: event.contractId,
+      ledger: event.ledgerSequence,
+      topic: event.topic,
+      error: String(err),
+    });
+  }
+  await tx.query('RELEASE SAVEPOINT contract_event');
+}
+
 /** Hands each decoded event to the processor, in order, so DB writes stay sequential. */
 async function persistContractEvents(
-  db: Pool,
+  tx: Pool,
   events: ContractEvent[],
   broadcast?: EventBroadcaster,
 ): Promise<void> {
   for (const event of events) {
-    await processEvent(db, event, broadcast);
+    await persistContractEvent(tx, event, broadcast);
   }
 }
 
@@ -99,10 +127,13 @@ async function persistContractEvents(
 /** Ledgers to stay clear of the oldest one, which the node may drop at any moment. */
 const RETENTION_MARGIN_LEDGERS = 10;
 
-/** Runs one poll cycle, fetching and persisting all event pages for the ledger range. */
+/**
+ * Runs one poll cycle, fetching and persisting all event pages for the ledger range.
+ * `tx` must be a connection with an open transaction.
+ */
 export async function runIndexerPollCycle(
   server: rpc.Server,
-  db: Pool,
+  tx: Pool,
   contractIds: string[],
   startLedger: number,
   broadcast?: EventBroadcaster,
@@ -121,7 +152,7 @@ export async function runIndexerPollCycle(
   const response = await fetchContractEvents(server, contractIds, fromLedger, circuitBreaker);
   const events = decodeContractEvents(response.events);
 
-  await persistContractEvents(db, events, broadcast);
+  await persistContractEvents(tx, events, broadcast);
   onEvents?.(events);
 
   return response.latestLedger + 1;

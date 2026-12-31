@@ -166,6 +166,7 @@ describe('fetchContractEvents', () => {
 // ── runIndexerPollCycle ──────────────────────────────────────────────────────
 
 describe('runIndexerPollCycle', () => {
+  const tx = { query: vi.fn().mockResolvedValue({ rows: [] }) } as any;
   const getHealth = vi.fn().mockResolvedValue({ oldestLedger: 1, latestLedger: 100 });
 
   beforeEach(() => {
@@ -178,13 +179,12 @@ describe('runIndexerPollCycle', () => {
       getHealth,
       getEvents: vi.fn().mockResolvedValue({ events: [rawEvent], latestLedger: 100 }),
     } as unknown as rpc.Server;
-    const db = {} as any;
 
-    await runIndexerPollCycle(server, db, [CONTRACT_ID], 1);
+    await runIndexerPollCycle(server, tx, [CONTRACT_ID], 1);
 
     expect(processEvent).toHaveBeenCalledTimes(1);
     expect(processEvent).toHaveBeenCalledWith(
-      db,
+      tx,
       expect.objectContaining({ contractId: CONTRACT_ID }),
       undefined,
     );
@@ -201,7 +201,7 @@ describe('runIndexerPollCycle', () => {
       .mockResolvedValueOnce({ events: [makeRawEvent({ ledger: 52 })], latestLedger: 100 });
     const server = { getEvents, getHealth } as unknown as rpc.Server;
 
-    await runIndexerPollCycle(server, {} as any, [CONTRACT_ID], 50);
+    await runIndexerPollCycle(server, tx, [CONTRACT_ID], 50);
 
     expect(getEvents).toHaveBeenCalledTimes(2);
     expect(processEvent).toHaveBeenCalledTimes(2);
@@ -213,7 +213,7 @@ describe('runIndexerPollCycle', () => {
       getEvents: vi.fn().mockResolvedValue({ events: [], latestLedger: 200 }),
     } as unknown as rpc.Server;
 
-    const nextLedger = await runIndexerPollCycle(server, {} as any, [CONTRACT_ID], 1);
+    const nextLedger = await runIndexerPollCycle(server, tx, [CONTRACT_ID], 1);
 
     expect(nextLedger).toBe(201);
   });
@@ -226,7 +226,7 @@ describe('runIndexerPollCycle', () => {
     getHealth.mockResolvedValueOnce({ oldestLedger: 500, latestLedger: 900 });
     const server = { getEvents, getHealth } as unknown as rpc.Server;
 
-    await runIndexerPollCycle(server, {} as any, [CONTRACT_ID], cursor);
+    await runIndexerPollCycle(server, tx, [CONTRACT_ID], cursor);
 
     expect(getEvents).toHaveBeenCalledWith(expect.objectContaining({ startLedger: 510 }));
   });
@@ -235,11 +235,11 @@ describe('runIndexerPollCycle', () => {
     const getEvents = vi.fn().mockResolvedValue({ events: [], latestLedger: 101 });
     const server = { getEvents, getHealth } as unknown as rpc.Server;
 
-    expect(await runIndexerPollCycle(server, {} as any, [CONTRACT_ID], 101)).toBe(101);
+    expect(await runIndexerPollCycle(server, tx, [CONTRACT_ID], 101)).toBe(101);
     expect(getEvents).not.toHaveBeenCalled();
 
     getHealth.mockResolvedValueOnce({ oldestLedger: 1, latestLedger: 101 });
-    expect(await runIndexerPollCycle(server, {} as any, [CONTRACT_ID], 101)).toBe(102);
+    expect(await runIndexerPollCycle(server, tx, [CONTRACT_ID], 101)).toBe(102);
   });
 });
 

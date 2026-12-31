@@ -89,7 +89,17 @@ Value: StarSystem {
   defense_rating: u32,
   last_claimed: u64,
 }
+
+Key: Alliance (u32)
+Value: Alliance { id: u32, leader: Address, name: String, members: Vec<Address> }
+
+Key: PlayerAlliance (Address)
+Value: u32                       // ID of the alliance the player is in
 ```
+
+These entries are in persistent storage, one per system, alliance and player. Instance storage is loaded on every call and has a size limit, so it only holds single values such as the admin and the grid size.
+
+**Alliance limits:** a name is 1 to 64 bytes long (`MAX_ALLIANCE_NAME_BYTES`), which always fits the indexer's `alliances.name` column. An alliance has at most 20 members (`MAX_ALLIANCE_MEMBERS`).
 
 **Grid size limit:** `initialize` writes one persistent storage entry per system
 in a single transaction (looping `grid_size × grid_size` times). A `grid_size`
@@ -163,7 +173,7 @@ Combat algorithm:
 
 Polls Soroban RPC for contract events across configured contract IDs. Decodes and writes to PostgreSQL.
 
-Each poll cycle is one database transaction, so a cycle that fails halfway leaves nothing behind and is read again.
+Each poll cycle is one database transaction, so a cycle that fails halfway leaves nothing behind and is read again. The exception is a single event whose data PostgreSQL refuses: it is logged and skipped, and the rest of the cycle is saved.
 
 Creating the galaxy emits no events, and an RPC node only keeps recent ones. The indexer therefore reads all star systems straight from the galaxy-map contract at startup, and again after every galaxy-map event. A new database starts at the oldest ledger the node still has. Battles, resource events and fleets from before that ledger are not recovered.
 

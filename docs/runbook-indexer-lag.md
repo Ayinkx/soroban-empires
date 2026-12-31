@@ -119,6 +119,10 @@ Look for a metric like `indexer_last_poll_ms`. If it's consistently growing (e.g
 | Cursor old, permission denied in logs | Database user lacks write permission         | Grant `INSERT, UPDATE` on all tables to the indexer user |
 | High CPU in indexer process           | Event volume spike or N+1 query in processor | Check processor.ts for inefficiencies, restart indexer   |
 
+### Skipped events
+
+`Skipped an event that cannot be stored` in the logs does not mean the indexer is behind. PostgreSQL refused the data of that one event, so the indexer left it out and went on. The log line names the contract, ledger, event and database error. One known cause is a player joining an alliance that was created before the oldest ledger the RPC node still had when the database was new.
+
 ---
 
 ## Recovery

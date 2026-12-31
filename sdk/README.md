@@ -127,7 +127,7 @@ const openOffers = await trade.listOffers();
 await trade.acceptOffer(offerId, otherPlayerAddress, signAsOtherPlayer);
 await trade.cancelOffer(offerId, playerAddress, sign); // returns the held resources
 
-// Lead, join or leave an alliance.
+// Lead, join or leave an alliance. Its name is 1 to 64 bytes long.
 const allianceId = await alliance.createAlliance(playerAddress, 'Red Fleet', sign);
 await alliance.joinAlliance(otherPlayerAddress, allianceId, signAsOtherPlayer);
 await alliance.leaveAlliance(playerAddress, sign);
