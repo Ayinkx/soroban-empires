@@ -48,14 +48,22 @@ const systemClaimed = (player: string, id: number) => playerEvent('claimed', pla
 describe('indexer on a real database', () => {
   let db: Pool;
   let indexer: EventListenerHandle | undefined;
+  let runningCycles = 0;
   const onError = vi.fn();
 
   beforeAll(async () => {
     db = await createTestDb();
+    const connect = db.connect.bind(db) as () => Promise<{ query: Pool['query'] }>;
+    db.connect = (async () => {
+      runningCycles += 1;
+      return { ...(await connect()), release: () => (runningCycles -= 1) };
+    }) as never;
   }, 60_000);
 
   afterEach(async () => {
     indexer?.stop();
+    // stop() does not wait for a running cycle, which would save its cursor after the cleanup.
+    await vi.waitFor(() => expect(runningCycles).toBe(0));
     vi.restoreAllMocks();
     vi.clearAllMocks();
     await db.query('TRUNCATE players, alliances, notifications, indexer_state CASCADE');
