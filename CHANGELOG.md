@@ -3,6 +3,7 @@
 All notable changes to Soroban Empires are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+For future releases, add a version, release date, and comparison link.
 
 ---
 
@@ -68,6 +69,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [0.1.0] - 2026-12-31
+
+Baseline for the current package version at this date; this is not a tagged release.
+The older month headings are historical notes, not verified release boundaries.
+
 ## October 2026
 
 ### Added
@@ -102,7 +108,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Trustline support** — `useTrustlines` hook and `ResourceSetupBanner` component guide players through establishing trustlines before mining (#134, #135)
 - **Mining goes live on testnet** — resources contract mint/burn wired end-to-end; tested against live testnet deployment
 - **Live testnet addresses** — contract IDs documented in `docs/` for all four deployed contracts (#187)
-- **Testnet CI workflow** — GitHub Actions job runs contract tests against testnet on push to `main`
 - **Dependabot config** — automated dependency updates for npm and cargo (#158)
 - **Prettier CI** — formatting enforced in CI with `--check`; `.prettierignore` and `.prettierrc` added (#158)
 - **Dark / light mode toggle** — shared CSS design tokens and `ThemeToggle` component (#123, #124)
@@ -154,3 +159,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Frontend landing page** — hero section, feature highlights, game-loop explainer, connect-wallet stub
 - **React entry point** — Vite + React app bootstrapped with global CSS variables
 - Initial `README.md`, `docs/architecture.md`, and CI configuration
+
+[0.1.0]: https://github.com/Ayinkx/soroban-empires/compare/8b4caa946595272a9f7e97eb01fb8756156a222f...7fd9835b903755dffd6f2ee32724cf73e905fec0

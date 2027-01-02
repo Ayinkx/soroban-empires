@@ -24,4 +24,5 @@ Closes #
 - [ ] Mutation testing was performed where relevant — the new test was confirmed to fail against a deliberate mutant ([Mutation Testing](https://github.com/Ayinkx/soroban-empires/blob/main/CONTRIBUTING.md#mutation-testing))
 - [ ] CI is green (format, lint, contract tests, SDK/backend/frontend tests)
 - [ ] Docs updated where behavior or public interfaces changed
+- [ ] Changelog updated where applicable
 - [ ] Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/)
