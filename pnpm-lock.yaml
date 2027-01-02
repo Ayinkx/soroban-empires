@@ -67,6 +67,9 @@ importers:
       '@types/supertest':
         specifier: ^7.2.1
         version: 7.2.1
+      '@vitest/coverage-v8':
+        specifier: 4.1.12
+        version: 4.1.12(jsdom@29.1.1(@noble/hashes@2.5.1))(vitest@4.1.12)
       supertest:
         specifier: ^7.3.2
         version: 7.3.2(supports-color@7.2.0)
@@ -156,6 +159,9 @@ importers:
       '@types/node':
         specifier: ^20.11.0
         version: 20.19.43
+      '@vitest/coverage-v8':
+        specifier: 4.1.12
+        version: 4.1.12(jsdom@29.1.1(@noble/hashes@2.5.1))(vitest@4.1.12)
       typescript:
         specifier: ^5.3.3
         version: 5.9.3

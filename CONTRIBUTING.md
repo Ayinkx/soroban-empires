@@ -60,6 +60,12 @@ Full setup instructions: [`docs/contributing.md`](docs/contributing.md)
 
 ---
 
+## Test Coverage
+
+Run `pnpm test` from the repository root to run the SDK, backend, and frontend tests with coverage thresholds. Build the SDK first with `pnpm --filter @soroban-empires/sdk build` so the frontend can import it. To check that the thresholds catch a coverage drop, run `node --test scripts/coverage-policy.test.mjs` after installing dependencies and building the SDK.
+
+---
+
 ## End-to-End Tests
 
 The Playwright suite in `frontend/e2e/` runs the real app in headless Chromium. It needs no backend, wallet, or network: the backend API and the Freighter extension are mocked inside the test.

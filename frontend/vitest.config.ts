@@ -6,5 +6,9 @@ export default defineConfig({
     setupFiles: ['./vitest.setup.ts'],
     // Playwright specs in e2e/ run under `pnpm test:e2e`, not Vitest.
     exclude: [...configDefaults.exclude, 'e2e/**'],
+    coverage: {
+      include: ['src/**/*.{ts,tsx}'],
+      thresholds: { statements: 94, branches: 82, functions: 91, lines: 95 },
+    },
   },
 });
